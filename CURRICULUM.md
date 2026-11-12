@@ -145,7 +145,7 @@ file and changing only `IMAGE_TAG` selects a different complete release.
 
 ## Stage 6: Prepare and secure EC2
 
-**Status:** Current (Combined with Stages 4 & 5 per user request)
+**Status:** Complete
 
 Create a small Ubuntu 24.04 x86 EC2 instance and make it a predictable Docker
 host. Learn the minimum roles of a security group, SSH keys, environment
@@ -164,6 +164,8 @@ production Compose file, and respond to `/api/health` through Nginx.
 
 ## Stage 7: Deploy from main
 
+**Status:** Current (Combined with Stage 8)
+
 Finish continuous delivery with a small, visible deployment sequence. Learn
 repository secrets, SSH host verification, concurrency protection, remote
 commands, health polling, and deploy logs.
@@ -181,6 +183,8 @@ execution, and automated health polling.
 same SHA shown in GHCR, and two deployments cannot run over each other.
 
 ## Stage 8: Practice rollback and operate the pipeline
+
+**Status:** Current (Combined with Stage 7)
 
 Treat the pipeline as a system you own, not a one-time setup. Learn how to
 read Actions logs, inspect image tags, view Docker logs, distinguish build

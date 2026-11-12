@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Assessment: Production Compose Contract &amp; Secure EC2 Host · Stages 5 &amp; 6</title>
+  <title>Assessment: Continuous Deployment &amp; Pipeline Operations · Stages 7 &amp; 8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -59,93 +59,92 @@
   --font-heading: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --measure: 80ch;
-  --pad-x: clamp(1rem, 2.5vw, 2rem);
-  font-size: 17px;
+  --pad-x: clamp(1rem, 2.5vw, 2.5rem);
+  font-size: 16px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #16171b;
-    --surface: #1c1e23;
-    --surface-2: #24262c;
-    --ink: #e7e5df;
-    --ink-2: #c5c2ba;
-    --ink-muted: #9a968e;
-    --ink-faint: #6d6a64;
-    --line: #2b2d34;
-    --line-strong: #4a4d55;
+    --bg: #14171d;
+    --surface: #1a1e26;
+    --surface-2: #222733;
+    --ink: #e8ebf0;
+    --ink-2: #c4cad4;
+    --ink-muted: #959fad;
+    --ink-faint: #677180;
+    --line: #2b3342;
+    --line-strong: #465366;
 
-    --blue: #7dabef;
-    --blue-soft: rgba(125, 171, 239, 0.13);
-    --blue-line: #33517f;
-    --blue-text: #a3c4f5;
+    --blue: #6aa8f7;
+    --blue-soft: rgba(106, 168, 247, 0.12);
+    --blue-line: #294977;
+    --blue-text: #96c2f9;
 
-    --emerald: #4cc289;
-    --emerald-soft: rgba(76, 194, 137, 0.12);
-    --emerald-line: #2b6148;
-    --emerald-text: #7fd3a6;
+    --emerald: #47c98b;
+    --emerald-soft: rgba(71, 201, 139, 0.12);
+    --emerald-line: #21593e;
+    --emerald-text: #7adcb0;
 
-    --amber: #dcaf4a;
-    --amber-soft: rgba(220, 175, 74, 0.12);
-    --amber-line: #6e5722;
-    --amber-text: #e3c377;
+    --amber: #e5b349;
+    --amber-soft: rgba(229, 179, 73, 0.12);
+    --amber-line: #6c5422;
+    --amber-text: #edd082;
 
-    --rose: #e4737c;
-    --rose-soft: rgba(228, 115, 124, 0.12);
-    --rose-line: #743940;
-    --rose-text: #eda2a8;
+    --rose: #e66d77;
+    --rose-soft: rgba(230, 109, 119, 0.12);
+    --rose-line: #713137;
+    --rose-text: #f09ea5;
 
-    --purple: #ab97ea;
-    --purple-soft: rgba(171, 151, 234, 0.12);
-    --purple-line: #4a3d75;
-    --purple-text: #c3b5f1;
+    --purple: #aa98f0;
+    --purple-soft: rgba(170, 152, 240, 0.12);
+    --purple-line: #493e75;
+    --purple-text: #c7bcfa;
 
-    --code-bg: #101217;
-    --code-ink: #dcdad2;
-    --code-border: #2b2d34;
+    --code-bg: #0f1217;
+    --code-ink: #dbe0e8;
+    --code-border: #2b3342;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #16171b;
-  --surface: #1c1e23;
-  --surface-2: #24262c;
-  --ink: #e7e5df;
-  --ink-2: #c5c2ba;
-  --ink-muted: #9a968e;
-  --ink-faint: #6d6a64;
-  --line: #2b2d34;
-  --line-strong: #4a4d55;
+  --bg: #14171d;
+  --surface: #1a1e26;
+  --surface-2: #222733;
+  --ink: #e8ebf0;
+  --ink-2: #c4cad4;
+  --ink-muted: #959fad;
+  --ink-faint: #677180;
+  --line: #2b3342;
+  --line-strong: #465366;
 
-  --blue: #7dabef;
-  --blue-soft: rgba(125, 171, 239, 0.13);
-  --blue-line: #33517f;
-  --blue-text: #a3c4f5;
+  --blue: #6aa8f7;
+  --blue-soft: rgba(106, 168, 247, 0.12);
+  --blue-line: #294977;
+  --blue-text: #96c2f9;
 
-  --emerald: #4cc289;
-  --emerald-soft: rgba(76, 194, 137, 0.12);
-  --emerald-line: #2b6148;
-  --emerald-text: #7fd3a6;
+  --emerald: #47c98b;
+  --emerald-soft: rgba(71, 201, 139, 0.12);
+  --emerald-line: #21593e;
+  --emerald-text: #7adcb0;
 
-  --amber: #dcaf4a;
-  --amber-soft: rgba(220, 175, 74, 0.12);
-  --amber-line: #6e5722;
-  --amber-text: #e3c377;
+  --amber: #e5b349;
+  --amber-soft: rgba(229, 179, 73, 0.12);
+  --amber-line: #6c5422;
+  --amber-text: #edd082;
 
-  --rose: #e4737c;
-  --rose-soft: rgba(228, 115, 124, 0.12);
-  --rose-line: #743940;
-  --rose-text: #eda2a8;
+  --rose: #e66d77;
+  --rose-soft: rgba(230, 109, 119, 0.12);
+  --rose-line: #713137;
+  --rose-text: #f09ea5;
 
-  --purple: #ab97ea;
-  --purple-soft: rgba(171, 151, 234, 0.12);
-  --purple-line: #4a3d75;
-  --purple-text: #c3b5f1;
+  --purple: #aa98f0;
+  --purple-soft: rgba(170, 152, 240, 0.12);
+  --purple-line: #493e75;
+  --purple-text: #c7bcfa;
 
-  --code-bg: #101217;
-  --code-ink: #dcdad2;
-  --code-border: #2b2d34;
+  --code-bg: #0f1217;
+  --code-ink: #dbe0e8;
+  --code-border: #2b3342;
 }
 
 *, *::before, *::after {
@@ -156,7 +155,7 @@
 
 body {
   font-family: var(--font-body);
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.68;
   color: var(--ink);
   background: var(--bg);
@@ -164,42 +163,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button {
+button, select, input {
   font: inherit;
   color: inherit;
 }
 
-code {
-  font-family: var(--font-mono);
-  font-size: 0.82em;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  padding: 0.06em 0.32em;
-  color: var(--ink);
+a {
+  color: var(--blue-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
-}
-
-.skip-link {
-  position: absolute;
-  top: -48px;
-  left: 1rem;
-  background: var(--blue);
-  color: var(--bg);
-  padding: 0.5rem 1rem;
-  border-radius: 3px;
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  font-weight: 600;
-  z-index: 999;
-  text-decoration: none;
-}
-.skip-link:focus {
-  top: 1rem;
 }
 
 /* ------------------------------ Top bar ------------------------------ */
@@ -224,8 +201,7 @@ code {
 .brand-group {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
+  gap: 0.75rem;
 }
 
 .brand-spec {
@@ -244,144 +220,166 @@ code {
   letter-spacing: 0.03em;
   padding: 0.14rem 0.45rem;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 4px;
   color: var(--ink-faint);
 }
 
 .page-nav {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
-  border-left: 1px solid var(--line);
-  padding-left: 0.9rem;
-  margin-left: 0.25rem;
+  gap: 0.35rem;
+  margin-left: 0.5rem;
 }
 
 .nav-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 6px;
   font-family: var(--font-ui);
-  font-size: 0.86rem;
-  text-decoration: none;
-  padding: 0.32rem 0.65rem;
-  border-radius: 3px;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--ink-muted);
+  text-decoration: none;
+  transition: all 0.15s ease;
 }
 .nav-tab:hover {
-  color: var(--ink);
   background: var(--surface-2);
+  color: var(--ink);
 }
 .nav-tab.active {
-  color: var(--ink);
-  background: var(--surface-2);
+  background: var(--blue-soft);
+  color: var(--blue-text);
   font-weight: 600;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.65rem;
 }
 
 .btn-help {
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   color: var(--ink-2);
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 .btn-help:hover {
   background: var(--surface-2);
-}
-.btn-help[aria-expanded="true"] {
-  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .theme-picker {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
 }
 
 .theme-select {
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  padding: 0.3rem 0.45rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  padding: 0.24rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--surface);
+  font-size: 0.76rem;
   color: var(--ink);
   cursor: pointer;
 }
 
-/* ---------------------------- Help panel ----------------------------- */
+/* ------------------------------ Help Panel ------------------------------ */
 
 .help-panel {
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
 }
 .help-panel[hidden] {
   display: none !important;
 }
 
 .help-content {
-  padding: 1.1rem var(--pad-x) 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  width: 100%;
+  max-width: 660px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.5rem 1.8rem;
 }
 
 .help-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.6rem;
-  margin-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--line);
+  margin-bottom: 1.25rem;
 }
+
 .help-head h3 {
-  font-family: var(--font-ui);
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
   color: var(--ink);
 }
 
 .help-close-btn {
   background: none;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  padding: 0.12rem 0.5rem;
-  font-size: 0.8rem;
+  border: none;
+  font-size: 1.25rem;
   color: var(--ink-muted);
   cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
 }
 .help-close-btn:hover {
   background: var(--surface-2);
+  color: var(--ink);
 }
 
 .acronym-list {
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 0.55rem 2.25rem;
-  font-size: 0.87rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.acronym-list li {
+  font-size: 0.92rem;
   line-height: 1.5;
   color: var(--ink-2);
 }
+
 .acronym-list strong {
+  color: var(--blue-text);
   font-family: var(--font-mono);
-  font-size: 0.82em;
-  color: var(--ink);
 }
 
 /* ------------------------------ Layout ------------------------------- */
 
 .shell {
   padding: 2.25rem var(--pad-x) 4rem;
+  width: 100%;
 }
 
 .assessment-hero {
@@ -391,21 +389,21 @@ code {
 }
 
 .hero-eyebrow {
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--blue-text);
   margin-bottom: 0.5rem;
 }
 
 .assessment-hero h1 {
-  font-family: var(--font-body);
-  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
   font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
@@ -421,10 +419,10 @@ code {
 .scoreboard {
   display: none;
   margin-bottom: 1.9rem;
-  padding: 1.1rem 1.4rem;
+  padding: 1.25rem 1.5rem;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--ink-muted);
-  border-radius: 3px;
+  border-left: 4px solid var(--ink-muted);
+  border-radius: 8px;
   background: var(--surface);
 }
 .scoreboard.visible {
@@ -432,14 +430,16 @@ code {
 }
 .scoreboard.pass {
   border-left-color: var(--emerald);
+  background: var(--emerald-soft);
 }
 .scoreboard.review-needed {
   border-left-color: var(--amber);
+  background: var(--amber-soft);
 }
 
 .score-title {
-  font-family: var(--font-body);
-  font-size: 1.3rem;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
   font-weight: 700;
   color: var(--ink);
 }
@@ -447,7 +447,7 @@ code {
 .score-desc {
   margin-top: 0.35rem;
   font-family: var(--font-ui);
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   line-height: 1.55;
   color: var(--ink-2);
 }
@@ -462,160 +462,151 @@ code {
   gap: 0.4rem 1rem;
   margin: 2.5rem 0 1.1rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 2px solid var(--line-strong);
 }
 .questions-wrapper > .stage-section-divider:first-child {
   margin-top: 0.5rem;
 }
 
 .stage-divider-title {
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--ink);
 }
-.stage-section-divider.stage-2 .stage-divider-title { color: var(--blue-text); }
-.stage-section-divider.stage-3 .stage-divider-title { color: var(--purple-text); }
-.stage-section-divider.stage-4 .stage-divider-title { color: var(--amber-text); }
-.stage-section-divider.stage-5 .stage-divider-title { color: var(--blue-text); }
-.stage-section-divider.stage-6 .stage-divider-title { color: var(--emerald-text); }
+.stage-section-divider.stage-7 .stage-divider-title { color: var(--blue-text); }
+.stage-section-divider.stage-8 .stage-divider-title { color: var(--emerald-text); }
 
 .stage-divider-badge {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
 }
 
 /* --------------------------- Question cards -------------------------- */
 
 .question-card {
-  margin-bottom: 1.1rem;
-  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.25rem;
+  padding: 1.35rem 1.5rem;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 8px;
   background: var(--surface);
+  transition: border-color 0.15s ease;
 }
 .question-card.evaluated-correct {
-  box-shadow: inset 3px 0 0 var(--emerald);
+  border-left: 4px solid var(--emerald);
 }
-.question-card.evaluated-wrong {
-  box-shadow: inset 3px 0 0 var(--rose);
+.question-card.evaluated-incorrect {
+  border-left: 4px solid var(--rose);
 }
 
-.q-header {
+.question-header {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.3rem 1rem;
-  margin-bottom: 0.7rem;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
 }
 
-.q-number {
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
+.q-badge {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   color: var(--ink-muted);
 }
 
-.q-status-badge {
-  display: none;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.evaluated-correct .q-status-badge {
-  display: inline;
-  color: var(--emerald-text);
-}
-.evaluated-wrong .q-status-badge {
-  display: inline;
-  color: var(--rose-text);
-}
-
-.q-prompt {
+.q-text {
   font-family: var(--font-body);
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-size: 1.02rem;
+  font-weight: 600;
   color: var(--ink);
-  margin-bottom: 1rem;
+  line-height: 1.5;
 }
 
 .options-list {
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
 }
 
 .option-item {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 0.65rem;
-  align-items: start;
-  padding: 0.7rem 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--surface);
-  font-family: var(--font-ui);
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--ink-2);
   cursor: pointer;
+  transition: all 0.15s ease;
 }
-.option-item:hover:not(.locked) {
-  border-color: var(--blue-line);
-  background: var(--blue-soft);
-}
-.option-item.locked {
-  cursor: default;
+.option-item:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
 }
 .option-item.selected {
-  border-color: var(--blue);
   background: var(--blue-soft);
-  color: var(--ink);
+  border-color: var(--blue-line);
 }
 .option-item.show-correct {
-  border-color: var(--emerald);
   background: var(--emerald-soft);
-  color: var(--ink);
+  border-color: var(--emerald);
+  font-weight: 500;
 }
 .option-item.show-wrong {
-  border-color: var(--rose);
   background: var(--rose-soft);
-  color: var(--ink);
+  border-color: var(--rose);
 }
 
 .opt-letter {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  width: 22px;
-  height: 22px;
-  margin-top: 0.05rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
   color: var(--ink-muted);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.option-item.selected .opt-letter {
+  background: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
 }
 .option-item.show-correct .opt-letter {
   background: var(--emerald);
+  color: #ffffff;
   border-color: var(--emerald);
-  color: var(--bg);
 }
 .option-item.show-wrong .opt-letter {
   background: var(--rose);
+  color: #ffffff;
   border-color: var(--rose);
-  color: var(--bg);
+}
+
+.opt-text {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
 .incorrect-explanation {
-  margin-top: 0.95rem;
-  padding: 0.8rem 1rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1.1rem;
   border-left: 3px solid var(--amber);
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 6px 6px 0;
   background: var(--amber-soft);
   font-family: var(--font-ui);
   font-size: 0.88rem;
@@ -634,98 +625,69 @@ code {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.8rem 1rem;
-  margin-top: 1.9rem;
-  padding: 0.95rem 0 1.15rem;
+  margin-top: 2.5rem;
+  padding: 1rem var(--pad-x);
+  margin-left: calc(-1 * var(--pad-x));
+  margin-right: calc(-1 * var(--pad-x));
   border-top: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--surface);
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
 }
 
 .counter-info {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--ink-muted);
 }
 
 .btn-group {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.65rem;
 }
 
 .btn-retry {
   display: none;
-  min-height: 40px;
-  padding: 0.55rem 1rem;
+  padding: 0.55rem 1.1rem;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 0.88rem;
+  font-weight: 500;
   cursor: pointer;
 }
 .btn-retry.visible {
   display: inline-flex;
-  align-items: center;
 }
 .btn-retry:hover {
   background: var(--surface-2);
 }
 
 .btn-submit {
-  min-height: 40px;
-  padding: 0.55rem 1.15rem;
+  padding: 0.55rem 1.35rem;
   border: 1px solid var(--blue);
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--blue);
-  color: var(--bg);
+  color: #ffffff;
   font-family: var(--font-ui);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 .btn-submit:hover:not(:disabled) {
-  background: var(--blue-text);
-  border-color: var(--blue-text);
+  background: #174ea6;
 }
 .btn-submit:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* ------------------------ Per-stage submission ------------------------ */
-
-.stage-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  margin: 1.6rem 0 2.6rem;
-  padding: 1.15rem 1.35rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-}
-.stage-footer .scoreboard {
-  margin-bottom: 0;
-}
-.stage-footer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.7rem 1rem;
-}
-.stage-counter {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-}
-
-/* ----------------------------- Responsive ---------------------------- */
-
 @media (max-width: 640px) {
   .question-card {
-    padding: 1.05rem 1rem;
+    padding: 1.1rem 1rem;
   }
   .submit-bar {
     flex-direction: column;
@@ -737,22 +699,20 @@ code {
   .btn-retry.visible,
   .btn-submit {
     flex: 1;
-    justify-content: center;
     text-align: center;
+    justify-content: center;
   }
 }
   </style>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to main content</a>
-
   <!-- Top Navigation Header -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
         <div class="brand-spec">
-          <span>SPEC-CI-05-06</span>
-          <span class="badge-rev">STAGES 05 &amp; 06 / 08</span>
+          <span>SPEC-CI-07-08</span>
+          <span class="badge-rev">STAGES 07 &amp; 08 / 08</span>
         </div>
         <nav class="page-nav" aria-label="Page switcher">
           <a href="/index.html" class="nav-tab">Lesson</a>
@@ -776,22 +736,18 @@ code {
     <div class="help-panel" id="help-panel" hidden>
       <div class="help-content">
         <div class="help-head">
-          <h3>Stages 5 &amp; 6 Acronym Glossary</h3>
+          <h3>Stages 7 &amp; 8 Acronym Glossary</h3>
           <button class="help-close-btn" id="help-close" aria-label="Close Help">✕</button>
         </div>
         <ul class="acronym-list">
-          <li><strong>EC2</strong> — <em>Elastic Compute Cloud</em>: AWS virtual server running Ubuntu Linux for hosting Docker Compose stacks.</li>
-          <li><strong>SSH</strong> — <em>Secure Shell</em>: Cryptographic network protocol for remote command execution and configuration management.</li>
-          <li><strong>SG</strong> — <em>Security Group</em>: AWS virtual firewall regulating inbound and outbound port traffic at the host hypervisor layer.</li>
-          <li><strong>GHCR</strong> — <em>GitHub Container Registry</em>: GitHub's private OCI registry hosted at <code>ghcr.io</code> for storing and distributing versioned Docker images.</li>
-          <li><strong>PAT</strong> — <em>Personal Access Token</em>: GitHub credential scoped strictly to read-only package access (<code>read:packages</code>) on the host.</li>
-          <li><strong>OCI</strong> — <em>Open Container Initiative</em>: Open standards for container formats, runtime images, and registry specifications.</li>
-          <li><strong>SHA</strong> — <em>Commit Hash (40-char)</em>: Cryptographically unique identifier for a Git commit; used for immutable container image tags.</li>
-          <li><strong>YAML</strong> — <em>YAML Ain't Markup Language</em>: Human-readable data serialization format used to define Docker Compose contracts.</li>
-          <li><strong>DNS</strong> — <em>Domain Name System</em>: Docker's internal embedded resolver at <code>127.0.0.11</code> routing container service names.</li>
-          <li><strong>TCP</strong> — <em>Transmission Control Protocol</em>: Network transport protocol over which HTTP and database sockets communicate.</li>
-          <li><strong>HTTP</strong> — <em>Hypertext Transfer Protocol</em>: Request-response protocol validated by the public <code>/api/health</code> smoke check.</li>
-          <li><strong>ENV</strong> — <em>Environment Variables</em>: Key-value configuration pairs used in <code>release.env</code> and <code>server.env</code>.</li>
+          <li><strong>CD</strong> — <em>Continuous Delivery</em>: Automated deployment of verified commits directly to production.</li>
+          <li><strong>SSH</strong> — <em>Secure Shell</em>: Cryptographic protocol running on TCP port 22 used by GitHub Actions to deploy to EC2.</li>
+          <li><strong>MitM</strong> — <em>Man-in-the-Middle Attack</em>: Interception of network traffic; prevented by verifying host keys in <code>~/.ssh/known_hosts</code>.</li>
+          <li><strong>FIFO</strong> — <em>First-In, First-Out</em>: Strict queue ordering ensuring deployment jobs execute sequentially.</li>
+          <li><strong>OOM</strong> — <em>Out of Memory</em>: Linux kernel termination (exit code 137) when a container exceeds RAM limits.</li>
+          <li><strong>OIDC</strong> — <em>OpenID Connect</em>: Identity authentication allowing GitHub Actions to assume AWS IAM roles without static SSH keys.</li>
+          <li><strong>SSM</strong> — <em>AWS Systems Manager</em>: Cloud management service providing Session Manager shell access without opening public inbound port 22.</li>
+          <li><strong>ALB</strong> — <em>Application Load Balancer</em>: Reverse proxy balancing traffic across multiple targets to enable zero-downtime blue/green deploys.</li>
         </ul>
       </div>
     </div>
@@ -799,10 +755,10 @@ code {
 
   <main class="shell" id="main">
     <div class="assessment-hero">
-      <div class="hero-eyebrow">STAGES 05 &amp; 06 · COMPREHENSIVE CURRICULUM ASSESSMENT</div>
-      <h1>Assessment: Production Compose Contract &amp; Secure EC2 Host</h1>
+      <div class="hero-eyebrow">STAGES 07 &amp; 08 · COMPREHENSIVE CURRICULUM ASSESSMENT</div>
+      <h1>Assessment: Continuous Deployment &amp; Pipeline Operations</h1>
       <p>
-        Evaluate your mastery across Stages 5 and 6: production Compose contracts, separating source code from prebuilt images, release.env tagging, port exposure rules, EC2 host security, key-only SSH access, permission lockdown (chmod 600), and read-only GHCR token isolation. All 16 questions must be answered before submission.
+        Evaluate your mastery across Stages 7 and 8: deployment serialization, SSH host key verification (MitM defense), remote Compose execution, pre-pulling images, automated health polling, immutable tag rollbacks, failure domain triaging, and log rotation. All 16 questions must be answered before submission.
       </p>
     </div>
 
@@ -822,6 +778,7 @@ code {
       <span class="counter-info" id="answer-counter">0 of 16 answered</span>
       <div class="btn-group">
         <button class="btn-retry" id="retry-btn">Retake Assessment</button>
+        <button class="btn-submit" id="submit-btn" disabled>Submit Assessment</button>
       </div>
     </div>
   </main>
@@ -830,266 +787,263 @@ code {
     (function() {
       "use strict";
 
-      const STORAGE_KEY = "learning-ai:cicd-ghcr-ec2:stage-05-06:mcq";
+      const STORAGE_KEY = "learning-ai:cicd-ghcr-ec2:stage-07-08:mcq";
 
       const questions = [
         // =========================================================================
-        // STAGE 5: DEFINE THE PRODUCTION COMPOSE CONTRACT (Q1 - Q8)
+        // STAGE 7: DEPLOY FROM MAIN (Q1 - Q8)
         // =========================================================================
         {
           id: "q1",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "Why does compose.prod.yaml specify prebuilt GHCR images (image: ghcr.io/...:${IMAGE_TAG}) rather than containing build: . directives on the production EC2 host?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "Why is concurrency: group: production-ec2-deployment, cancel-in-progress: false critical for the deploy job, whereas cancel-in-progress: true is preferred for pull request checks?",
           options: [
-            "EC2 instances cannot install Node.js or Docker build tools due to AWS hypervisor isolation policies.",
-            "Building code on production EC2 wastes host CPU and RAM, risks build-time dependencies leaking into runtime, creates non-deterministic artifacts, and bypasses CI validation where images are already built, scanned, and tested.",
-            "Docker Compose v2 deprecated the build directive entirely in favor of Dockerfile-only single-container workflows.",
-            "GitHub Container Registry requires all images to be pushed directly by developer workstations, prohibiting CI pushes."
+            "Setting cancel-in-progress: true in production would save AWS billing hours by terminating EC2 virtual machines prematurely.",
+            "Canceling an active production deployment leaves the EC2 host in an indeterminate mid-deploy state (e.g., halfway through pulling images or restarting containers); setting cancel-in-progress: false enforces atomic, sequential executions in strict FIFO order.",
+            "GitHub Actions runners cannot open SSH connections unless all previous workflow runs are terminated with exit code 0.",
+            "Setting cancel-in-progress: false forces the Docker daemon to clear its build cache before downloading new images."
           ],
           correct: 1,
-          explanation: "Production EC2 instances are lean deployment runtimes, not build machines. Building on the host consumes precious CPU/memory (risking crashing running containers), requires full source code and build tools to live on the server, and defeats the core value of CI: validating and publishing an immutable, tested artifact before deployment."
+          explanation: "In CI (pull requests), canceling obsolete runs when a developer pushes new commits saves runner minutes. In CD (production deployment), canceling an in-flight deployment mid-stream can leave containers stopped or configuration partially written. Setting cancel-in-progress: false queues deployments so each run finishes full health verification before the next begins."
         },
         {
           id: "q2",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "In the production Compose architecture (compose.prod.yaml), how are the services networked so that external internet traffic reaches the app safely?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "Where must the EC2 SSH private key (EC2_SSH_KEY) be stored in the CI/CD pipeline, and what security boundary guarantees its isolation?",
           options: [
-            "All three services (nginx, api, and db) expose host ports to 0.0.0.0 so they can communicate over public IP addresses.",
-            "Docker Compose creates three separate isolated bridge networks with no inter-container routing permitted.",
-            "Only Nginx maps host port 80 (80:80) to the public internet; the api and db services omit public host port bindings and communicate exclusively over the internal Docker bridge network.",
-            "All traffic bypasses Docker completely and uses AWS CloudFront lambda functions to invoke Express container processes directly."
+            "Baked into the client Dockerfile as an ARG instruction so Nginx can SSH to the server container internally.",
+            "Stored in an unencrypted file inside the repository's .github/ directory so all team members have access.",
+            "Stored in encrypted GitHub Repository Secrets, accessible exclusively to trusted workflows running on the main branch, and never exposed to untrusted pull requests from forks.",
+            "Stored in the public GHCR image metadata labels for easy retrieval during container startup."
           ],
           correct: 2,
-          explanation: "Minimizing network surface area is essential: only the reverse proxy (Nginx) binds to the host port 80. The Express API and PostgreSQL database run on the private Docker bridge network where Nginx proxies /api traffic internally, preventing public internet probing or direct database brute-force attacks."
+          explanation: "Production deployment credentials must never enter Git history or container image layers. Encrypted GitHub Repository Secrets inject the private key directly into the runner's memory only during authorized runs on main, while pull requests from forks are strictly denied access to secrets."
         },
         {
           id: "q3",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "How should production secrets (such as POSTGRES_PASSWORD, DATABASE_URL, and JWT_SECRET) be managed alongside compose.prod.yaml on the EC2 host?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "When automating SSH connections in GitHub Actions, why is running ssh-keyscan -H \"${{ secrets.EC2_HOST }}\" >> ~/.ssh/known_hosts preferred over connecting with -o StrictHostKeyChecking=no?",
           options: [
-            "Stored in an uncommitted .env file on the EC2 host with restricted file permissions (chmod 600 .env), referenced dynamically by Compose at runtime rather than committed to Git or baked into images.",
-            "Committed directly into compose.prod.yaml in the Git repository so all environments share identical credentials automatically.",
-            "Baked into the Dockerfile as default ENV instructions during the GitHub Actions workflow build step.",
-            "Appended to client-side JavaScript bundles so the browser can authenticate directly with PostgreSQL."
+            "StrictHostKeyChecking=no disables cryptographic host fingerprint verification entirely, leaving the automated pipeline vulnerable to Man-in-the-Middle (MitM) and DNS spoofing attacks.",
+            "OpenSSH clients on Ubuntu refuse to connect over port 22 unless the known_hosts file is at least 1 megabyte in size.",
+            "ssh-keyscan automatically installs the Docker Engine on the target EC2 host during the handshake.",
+            "Using StrictHostKeyChecking=no causes AWS EC2 to permanently lock the ubuntu user account."
           ],
           correct: 0,
-          explanation: "Secrets must never be stored in version control or baked into immutable Docker image layers. Placing them in a secured .env file on the host (chmod 600 .env so only the owner can read it) allows Docker Compose to inject environment variables at runtime while keeping Git repositories and registry images clean."
+          explanation: "Disabling host key checking tells SSH to accept whatever server answers at that IP address without verification. An attacker intercepting network routing or spoofing DNS could impersonate the EC2 host and capture commands. Using ssh-keyscan pins the cryptographic host key in known_hosts to prevent MitM attacks."
         },
         {
           id: "q4",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "How does persistent database storage differ between local development and production in Docker Compose?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "In the automated remote deployment sequence on EC2, why does the script run docker compose pull before executing docker compose up -d --remove-orphans?",
           options: [
-            "Local development disables databases, whereas production connects directly to AWS S3 buckets for table storage.",
-            "Development uses named Docker volumes, while production uses host bind mounts to ./db-data for easier direct file editing.",
-            "Production runs PostgreSQL in RAM-only mode (tmpfs) to maximize transaction speed across reboots.",
-            "Development frequently uses host bind mounts for convenience, whereas production uses a dedicated named Docker volume (volumes: db-data:) to prevent accidental host path corruption and survive container lifecycle events."
+            "Docker Compose refuses to start any container unless an image has been pulled within the last 60 seconds.",
+            "Pre-pulling downloads the heavy image layers while the current container stack is still actively serving users, shrinking application downtime to only the few milliseconds required to swap running containers.",
+            "Pulling images automatically restarts the PostgreSQL database server to clear locks.",
+            "It forces GitHub Container Registry to delete old SHA tags to save account storage."
           ],
-          correct: 3,
-          explanation: "In production, named Docker volumes (e.g. volumes: db-data:) are managed by the Docker daemon within /var/lib/docker/volumes/. This decouples database files from container lifecycles, ensures persistence across docker compose down and docker compose up, and avoids host filesystem permission mismatches common with directory bind mounts."
+          correct: 1,
+          explanation: "If you stop or recreate containers before pulling, the application remains offline for the entire duration of the image download (often 10–30 seconds). Pre-pulling downloads all image layers in the background while existing containers continue serving traffic, reducing downtime to a near-instantaneous container recreation."
         },
         {
           id: "q5",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "Why is restart: unless-stopped (or restart: always) a standard specification for services in compose.prod.yaml?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "Why must the deployment script poll http://localhost/api/health in a retry loop rather than declaring success immediately after docker compose up -d exits with code 0?",
           options: [
-            "It forces Docker to poll GHCR every 30 seconds for newly published images.",
-            "It instructs the Docker daemon to automatically restart containers if their process crashes, encounters an OOM termination, or when the EC2 host reboots.",
-            "It prevents developers from stopping containers using standard CLI commands like docker compose stop.",
-            "It runs database migrations automatically every time an HTTP 500 error is returned."
+            "docker compose up -d only confirms that the Docker daemon initiated the container processes; polling validates that Express has finished starting, established its database pool, and is actively answering requests.",
+            "EC2 instances automatically reboot unless an HTTP request is received within 5 seconds of container startup.",
+            "Nginx will not open port 80 until it receives an internal curl request from the localhost interface.",
+            "The healthcheck retry loop is required by GitHub Actions to calculate workflow billing minutes."
           ],
-          correct: 1,
-          explanation: "restart: unless-stopped ensures production resiliency: if an unhandled Node exception or OOM kill terminates a container, or if AWS maintenance reboots the virtual machine, Docker daemon automatically revives the service containers as soon as the host is running."
+          correct: 0,
+          explanation: "A container process can launch successfully (causing docker compose up -d to return code 0) but immediately crash 2 seconds later due to a database connection timeout or runtime syntax error. Polling the deep /api/health endpoint confirms the stack is genuinely healthy before CI considers the release deployed."
         },
         {
           id: "q6",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "What does the command docker compose -f compose.prod.yaml config accomplish during deployment testing?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "Why does the GitHub Actions pipeline transfer docker-compose.prod.yml via scp rather than running git clone or git pull on the production EC2 host?",
           options: [
-            "It initializes an empty PostgreSQL database and applies all Prisma/TypeORM schema migrations.",
-            "It launches all production containers in detached background mode.",
-            "It parses the Compose file, validates YAML syntax, resolves environment variable interpolations, and outputs the final canonical specification without starting any containers.",
-            "It generates a new SSH keypair and uploads it to AWS EC2 metadata."
+            "Git cannot run on Ubuntu Linux due to license incompatibilities with AWS.",
+            "Running git pull on production requires storing Git checkout credentials and full application source code on the server, violating the principle of least privilege and treating EC2 as a build machine rather than a lean runtime host.",
+            "Docker Compose v2 files can only be executed if transferred via the SSH protocol.",
+            "scp automatically scans YAML files for database password vulnerabilities before transfer."
           ],
-          correct: 2,
-          explanation: "docker compose ... config is a dry-run linter and resolver. It catches syntax errors, missing required environment variables, and malformed volume or port declarations before you attempt to pull images or start containers on the live server."
+          correct: 1,
+          explanation: "Production servers should not contain Git repositories, source code, build tools, or repository write keys. Transferring only the declarative compose specification via scp preserves the boundary: EC2 is strictly an immutable container host, not a development workspace."
         },
         {
           id: "q7",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "In compose.prod.yaml, the image is declared as image: ghcr.io/${GH_OWNER}/todo-api:${IMAGE_TAG}. Where does Docker Compose obtain these variable values during deployment?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "In /opt/todo-app on EC2, why does the deployment automation write the new commit SHA to release.env while keeping server.env completely untouched?",
           options: [
-            "From host shell environment variables exported before the command runs, or from a local .env file in the same directory.",
-            "From the GitHub Container Registry GraphQL API queried dynamically at container start.",
-            "From the comments inside the application's package.json file.",
-            "From the Git commit message of the last commit pushed to the main branch."
+            "server.env is stored in an encrypted AWS S3 bucket that cannot be edited via SSH.",
+            "release.env controls immutable release versions (IMAGE_TAG), while server.env contains persistent runtime secrets (DATABASE_URL); decoupling them prevents deployments from accidentally overwriting or leaking database credentials.",
+            "Docker Compose does not support reading variables from files named release.env unless server.env is empty.",
+            "Linux file permissions prohibit modifying more than one .env file in the same directory per day."
           ],
-          correct: 0,
-          explanation: "Docker Compose interpolates ${VAR} placeholders using ambient environment variables exported in the host shell (e.g., export IMAGE_TAG=sha-e8f91c0) or defined in an adjacent .env file. If neither is set, Compose emits a warning or error if a default is not provided."
+          correct: 1,
+          explanation: "Decoupling release metadata from runtime secrets is a core Twelve-Factor App pattern. The deployment script only needs to update IMAGE_TAG in release.env. The production database URL and credentials remain securely locked in server.env (chmod 600) and are never exposed across CI logs or deployment scripts."
         },
         {
           id: "q8",
-          stage: 5,
-          stageTitle: "Stage 5: Define the Production Compose Contract (Questions 1–8)",
-          stageClass: "stage-5",
-          prompt: "Why must source code bind mounts (such as ./backend:/app or ./frontend/src:/app/src) be strictly excluded from production Compose files?",
+          stage: 7,
+          stageTitle: "Stage 7: Deploy from Main (Questions 1–8)",
+          stageClass: "stage-7",
+          prompt: "What prevents an unauthorized pull request created by an external fork from deploying malicious containers to your EC2 production host?",
           options: [
-            "Linux kernel filesystem drivers cannot read directories mounted from outside /etc.",
-            "Bind mounts disable HTTP/2 and WebSocket protocol support inside Node.js applications.",
-            "Docker Compose automatically converts all host directories into read-only squashfs images.",
-            "Bind mounts shadow the immutable image contents with host files, destroying reproducibility, reintroducing host environment drift, and requiring full source code and build tools to be stored on the EC2 host."
+            "Docker Engine on EC2 automatically rejects images that contain modified Git author names.",
+            "GitHub Actions security policies automatically block workflows on pull requests from forks from accessing repository secrets, and the deploy job has an explicit condition: if: github.event_name == 'push' && github.ref == 'refs/heads/main'.",
+            "AWS Security Groups block inbound SSH connections from all IP addresses outside the United States.",
+            "Pull requests are evaluated only by local developer IDEs and never trigger GitHub Actions runners."
           ],
-          correct: 3,
-          explanation: "Development bind mounts exist to allow hot reloading. In production, having host bind mounts overwrites the carefully verified code baked inside the container image, makes deployments dependent on server directory files, and defeats the entire guarantee of deploying immutable, CI-tested images."
+          correct: 1,
+          explanation: "Two distinct security layers protect the deployment: first, GitHub Actions never exposes repository secrets to pull requests from forks. Second, the deploy job specifies an explicit gate (if: github.event_name == 'push' && github.ref == 'refs/heads/main'), ensuring code only deploys after it has been reviewed and merged into main."
         },
+
         // =========================================================================
-        // STAGE 6: PREPARE AND SECURE EC2 (Q9 - Q16)
+        // STAGE 8: ROLLBACK & PIPELINE OPERATIONS (Q9 - Q16)
         // =========================================================================
         {
           id: "q9",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "What is the recommended, least-privilege AWS Security Group ingress configuration for an EC2 instance hosting this containerized application?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "How does the automated deployment script implement fast rollback when the post-deployment healthcheck times out?",
           options: [
-            "Allow inbound 0.0.0.0/0 on all ports (0–65535) so that APIs, databases, and monitoring agents never suffer connection drops.",
-            "Allow inbound port 80 (HTTP) from 0.0.0.0/0 for web traffic; restrict port 22 (SSH) to the administrator's specific IP or CIDR; ensure backend (3000) and database (5432) ports are completely closed to inbound internet traffic.",
-            "Allow inbound port 5432 from 0.0.0.0/0 so developers can run migrations and debug database issues directly from local laptops.",
-            "Allow inbound port 22 from 0.0.0.0/0 with password authentication enabled on the root account."
+            "It sends an emergency SMS to AWS support to restore the EC2 instance from an EBS snapshot taken 24 hours ago.",
+            "Prior to updating release.env, it backs up the current tag to rollback.env; upon healthcheck timeout, it restores rollback.env, re-runs docker compose up -d to revive the previous known-good containers, and exits with code 1.",
+            "It runs git checkout HEAD~1 on the host and recompiles TypeScript directly in production.",
+            "It deletes the /opt/todo-app directory and halts the EC2 virtual machine."
           ],
           correct: 1,
-          explanation: "Security Groups act as a stateful host firewall. Ingress must follow least privilege: port 80/443 open to the public for HTTP traffic, port 22 restricted strictly to trusted administrative IP addresses (or AWS Systems Manager), and internal application ports (3000, 5432) completely blocked from the public internet."
+          explanation: "A robust CD script preserves the previously running configuration (cp release.env rollback.env). If smoke checks fail, the failure trap immediately restores rollback.env and relaunches the prior known-good tag, recovering service in seconds before notifying the engineering team with an exit code 1."
         },
         {
           id: "q10",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "When preparing an SSH private key (todo-deploy-key.pem or id_ed25519) on your machine to connect to EC2, why does OpenSSH fail with 'UNPROTECTED PRIVATE KEY FILE!' if permissions are not set to chmod 600 or chmod 400?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "Why is rolling back a containerized release using an immutable GHCR SHA tag fundamentally faster and safer than running git revert in source code and re-running CI?",
           options: [
-            "AWS IAM services actively monitor workstation filesystems and revoke credentials that have read permissions.",
-            "Linux file permissions must be even numbers in order to load into OpenSSL memory buffers.",
-            "OpenSSH client software deliberately refuses to use private keys that are readable by group members or other local users on the workstation, guarding against credential theft.",
-            "The private key must be made executable (chmod +x) before SSH can negotiate the cryptographic handshake."
+            "Tag-based rollback requires no code compilation, test suite runs, or image publishing; Docker simply swaps containers to previous image layers that are already verified and cached on the host disk.",
+            "git revert modifies database schema tables automatically, risking data corruption.",
+            "GitHub Container Registry charges extra fees whenever git revert is executed in a repository.",
+            "Immutable images automatically fix runtime syntax errors when restarted."
           ],
-          correct: 2,
-          explanation: "OpenSSH requires private keys to be protected against unauthorized access on multi-user systems. If permissions are too open (e.g., readable by others or group), ssh aborts connection attempts with an explicit warning to prevent compromised key usage."
+          correct: 0,
+          explanation: "In an emergency outage, running git revert requires running through the entire CI test suite, building new container images, and pushing to GHCR (5–10 minutes). With immutable SHA tagging, the previous image is already cached on the EC2 host; rolling back is an instantaneous, one-line tag reversion that restores service in under 2 seconds."
         },
         {
           id: "q11",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "Why should Docker Engine and the Docker Compose plugin on Ubuntu EC2 instances be installed from Docker's official apt repository (download.docker.com) rather than using apt-get install docker.io from standard Ubuntu repos?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "An engineer reports that a merged commit failed during CI with: denied: installation not allowed to Write organization package. Which failure domain does this represent, and what is the fix?",
           options: [
-            "Official Docker repositories provide the modern docker compose v2 CLI plugin, up-to-date container runtimes, and critical security patches, whereas docker.io is often outdated and bundles deprecated Python v1 docker-compose.",
-            "Ubuntu's standard docker.io package only supports ARM architectures and cannot run on AWS x86_64 instances.",
-            "Official Docker packages bypass the Linux kernel cgroups controller to avoid memory limits.",
-            "Ubuntu package repositories do not allow pulling images from GitHub Container Registry."
+            "Ingress Firewall failure: AWS Security Group port 80 must be opened to 0.0.0.0/0.",
+            "Registry Authorization failure: The GitHub Actions workflow permissions block lacks packages: write, or the GITHUB_TOKEN has insufficient scope to push images to ghcr.io.",
+            "Database Connectivity failure: The Neon PostgreSQL connection string lacks sslmode=require.",
+            "Host Resource failure: The EC2 instance ran out of disk space in /opt/todo-app."
           ],
-          correct: 0,
-          explanation: "Distribution packages like docker.io often lag multiple versions behind, miss CVE patches, and use legacy package structures. Installing from download.docker.com provides modern Docker CE and the integrated docker compose (Compose v2) plugin."
+          correct: 1,
+          explanation: "denied: installation not allowed to Write organization package is an OCI registry authentication error. It indicates the workflow's publish-images job does not have write permissions for GitHub Container Registry packages. The fix is declaring permissions: { packages: write } in the workflow file."
         },
         {
           id: "q12",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "What is the primary operational reason for adding the EC2 non-root user to the docker group (sudo usermod -aG docker ubuntu)?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "After a deployment, docker compose ps reveals that the server container terminated with STATUS: Exited (137). What is the root cause of exit code 137?",
           options: [
-            "It enables hardware virtualization acceleration inside Docker containers.",
-            "It allows Docker containers to write directly to AWS CloudWatch logs without IAM roles.",
-            "It eliminates the need for an SSH keypair when connecting to the EC2 instance.",
-            "It allows the user and automated deployment scripts to interact with the Docker Unix socket without prefixing every command with sudo."
+            "The Express server crashed due to an unhandled JavaScript SyntaxError.",
+            "The container was terminated by the Linux kernel Out-Of-Memory (OOM) killer because its process exceeded host memory limits (Signal 9 SIGKILL: 128 + 9 = 137).",
+            "Nginx refused to proxy requests because port 5000 was already in use by Apache.",
+            "The SSH session timed out while waiting for a password."
           ],
-          correct: 3,
-          explanation: "By default, the Docker daemon socket (/var/run/docker.sock) is owned by root:docker. Adding the deployment user to the docker group permits running docker and docker compose commands directly, simplifying deployment scripts and CI automation without requiring passwordless root sudo escalation."
+          correct: 1,
+          explanation: "Exit code 137 represents a process killed by SIGKILL (signal 9, calculation: 128 + 9 = 137). In Docker environments, this is almost universally the Linux kernel OOM Killer terminating a container that exceeded its cgroup memory limit or exhausted host RAM."
         },
         {
           id: "q13",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "When authenticating the EC2 host to pull private container images from GitHub Container Registry (ghcr.io), which token configuration follows the principle of least privilege?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "Why is the logging configuration (driver: 'json-file', options: { max-size: '10m', max-file: '3' }) essential in docker-compose.prod.yml on production EC2 instances?",
           options: [
-            "Using the GitHub user's personal password with two-factor authentication recovery codes.",
-            "A GitHub Personal Access Token (classic or fine-grained) scoped strictly to read:packages, avoiding full repository write or administrative privileges.",
-            "A Personal Access Token granted repo, admin:org, and delete:packages scopes so deployment scripts have emergency administrative override capabilities.",
-            "Disabling GitHub Container Registry authentication entirely so that anyone on the internet can pull the container images."
+            "Without log rotation limits, Docker container logs grow indefinitely in /var/lib/docker/containers/, eventually consuming 100% of host disk space and freezing the host operating system.",
+            "Nginx cannot log HTTP 200 response codes unless log files are split into exactly 3 chunks.",
+            "AWS charges penalties if an EC2 instance writes more than 10 megabytes of text to console output.",
+            "Docker Compose requires json-file drivers in order to execute healthchecks."
           ],
-          correct: 1,
-          explanation: "If an EC2 host is compromised, any stored credentials risk exfiltration. A token granted only read:packages can only pull container images. It cannot modify repositories, read private source code, push rogue images, or alter organization settings."
+          correct: 0,
+          explanation: "By default, Docker's json-file logging driver keeps stdout/stderr logs indefinitely with no size ceiling. In production, a chatty service can fill an 8–20 GB root volume within weeks, causing the disk to reach 100% utilization, corrupting databases, and preventing SSH access. Setting max-size and max-file caps log footprint permanently."
         },
         {
           id: "q14",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "When logging in to GHCR on the EC2 command line, why is echo $GHCR_PAT | docker login ghcr.io -u USERNAME --password-stdin strongly recommended over docker login ghcr.io -u USERNAME -p $GHCR_PAT?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "When rolling back an application container to an earlier image tag, what critical architectural constraint must be respected regarding database schema changes?",
           options: [
-            "The -p flag is not supported on Linux operating systems.",
-            "Piping via stdin automatically encrypts the password with RSA-4096 before sending to the registry.",
-            "Passing passwords in command-line arguments exposes them in plain text in process listings (ps aux), /proc, shell history files (~/.bash_history), and system logging daemons.",
-            "Docker rejects any password passed through a flag that contains numbers or symbols."
+            "Database schemas must be deleted and recreated from scratch on every rollback.",
+            "Schema migrations must follow the expand-and-contract pattern (backward compatibility) so that older application container code can still run against the existing database tables without crashing.",
+            "PostgreSQL automatically rolls back table columns whenever an older Docker image tag is detected.",
+            "Database migrations must only be written in raw bash scripts rather than SQL."
           ],
-          correct: 2,
-          explanation: "Command-line flags are visible to any user or monitoring tool with access to ps or process tables, and are logged into shell history files. Using --password-stdin passes the secret over a standard input stream without exposing it in process tables or history logs."
+          correct: 1,
+          explanation: "Container rollbacks only revert application code, not database schemas. If a release dropped a column or renamed a table, rolling back to an older container will crash because the old code expects the previous column. Production migrations must be backward-compatible (expand-and-contract) so old code can run safely until schemas are updated."
         },
         {
           id: "q15",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "What is the role of an application healthcheck endpoint (such as GET /api/health) during manual and automated smoke testing on EC2?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "In enterprise cloud architectures, how do organizations eliminate the security liability of opening inbound SSH port 22 and distributing long-lived SSH private keys?",
           options: [
-            "It validates the end-to-end operational health of the stack (routing via Nginx, backend process responsiveness, and database query capability) rather than merely confirming that container processes are alive.",
-            "It triggers automatic scaling of the EC2 instance to a larger instance type when CPU load is high.",
-            "It re-downloads and re-installs all npm dependencies inside the running container.",
-            "It clears the PostgreSQL transaction log to free disk space after each deployment."
+            "By embedding root passwords into GitHub commit messages.",
+            "By deploying AWS Systems Manager (SSM) Session Manager and GitHub Actions OIDC, allowing instances to run in private subnets with no open inbound ports while CI assumes short-lived IAM roles.",
+            "By disabling firewalls and using HTTP GET requests to send shell scripts to port 80.",
+            "By running Docker containers directly on developer workstations instead of cloud servers."
           ],
-          correct: 0,
-          explanation: "A process can be running in Docker while internally wedged, misconfigured, or unable to reach the database. A comprehensive /api/health endpoint verifies end-to-end functionality (Nginx routing, Express handling, database SELECT 1;), proving the application stack is genuinely functional."
+          correct: 1,
+          explanation: "AWS SSM Session Manager communicates over outbound HTTPS via the SSM Agent, eliminating the need to expose inbound port 22 to the internet. Paired with GitHub Actions OIDC, workflows authenticate using short-lived cryptographically signed tokens instead of static SSH keys."
         },
         {
           id: "q16",
-          stage: 6,
-          stageTitle: "Stage 6: Prepare and Secure EC2 (Questions 9–16)",
-          stageClass: "stage-6",
-          prompt: "After running docker compose -f compose.prod.yaml up -d on EC2, curl http://localhost/api/health succeeds from within the EC2 terminal, but an external browser accessing http://<EC2-PUBLIC-IP>/api/health hangs and times out. What is the most likely diagnosis?",
+          stage: 8,
+          stageTitle: "Stage 8: Rollback & Pipeline Operations (Questions 9–16)",
+          stageClass: "stage-8",
+          prompt: "What infrastructure component is required to evolve this single-host Compose restart model into true zero-downtime blue/green continuous deployment?",
           options: [
-            "The Express application has crashed and needs to be rebuilt with Docker Buildx.",
-            "The AWS Security Group inbound rules block port 80 from the external client IP, preventing incoming TCP packets from reaching the EC2 network interface.",
-            "Nginx refuses to serve web traffic over public IP addresses unless an SSL certificate is already installed.",
-            "The PostgreSQL container is rejecting incoming connections from the Nginx reverse proxy."
+            "An Application Load Balancer (ALB) or reverse proxy that routes live traffic between two independent host/container environments (Blue and Green), shifting traffic only after the new target passes deep health checks.",
+            "A second SSH key pair so GitHub Actions can connect to port 22 and port 23 simultaneously.",
+            "A cron job that reboots the EC2 instance every 5 minutes.",
+            "A larger root EBS volume formatted with the FAT32 filesystem."
           ],
-          correct: 1,
-          explanation: "If curl http://localhost succeeds on the host, the container stack, Nginx reverse proxy, and local port binding (80:80) are working correctly. A timeout from an external client indicates that packets are being silently dropped before reaching the host OS—the classic signature of an AWS Security Group missing an inbound allow rule on port 80."
+          correct: 0,
+          explanation: "Single-host container swapping causes a brief TCP connection drop while Nginx switches ports. True zero-downtime blue/green deployment uses an Application Load Balancer (ALB) fronting two separate target groups. Traffic continues flowing to Blue while Green boots and passes health checks, after which the ALB shifts traffic seamlessly with zero dropped packets."
         }
       ];
 
       const letters = ["A", "B", "C", "D"];
 
-      const stageNumbers = [...new Set(questions.map((q) => q.stage))];
-      const questionsForStage = (s) => questions.filter((q) => q.stage === s);
-      const isStageSubmitted = (s) => !!state.submittedStages[s];
-
       let state = {
         answers: {},
-        submittedStages: {},
+        submitted: false,
         theme: "system"
       };
 
@@ -1098,323 +1052,214 @@ code {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
-            if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
-            // Migration: the old format graded all stages with a single flag
-            if (parsed.submitted === true) {
-              stageNumbers.forEach((s) => { state.submittedStages[s] = true; });
-            }
-            if (parsed.submittedStages && typeof parsed.submittedStages === "object") {
-              stageNumbers.forEach((s) => {
-                if (parsed.submittedStages[s]) state.submittedStages[s] = true;
-              });
-            }
-            if (["system", "light", "dark"].includes(parsed.theme)) state.theme = parsed.theme;
+            state = { ...state, ...parsed };
           }
         }
       } catch (err) {
-        console.warn("Storage error:", err);
+        console.warn("Could not load MCQ state", err);
       }
 
-      const qContainer = document.getElementById("questions-container");
+      // DOM Elements
+      const questionsContainer = document.getElementById("questions-container");
+      const answerCounter = document.getElementById("answer-counter");
+      const submitBtn = document.getElementById("submit-btn");
       const retryBtn = document.getElementById("retry-btn");
-      const counterSpan = document.getElementById("answer-counter");
       const scoreboard = document.getElementById("scoreboard");
       const scoreHeadline = document.getElementById("score-headline");
       const scoreSub = document.getElementById("score-sub");
       const themeSelect = document.getElementById("theme-select");
+      const helpToggle = document.getElementById("help-toggle");
+      const helpPanel = document.getElementById("help-panel");
+      const helpClose = document.getElementById("help-close");
+
+      // Theme Management
+      function applyTheme(theme) {
+        const activeTheme = theme || state.theme || "system";
+        themeSelect.value = activeTheme;
+        if (activeTheme === "system") {
+          document.documentElement.removeAttribute("data-theme");
+        } else {
+          document.documentElement.setAttribute("data-theme", activeTheme);
+        }
+      }
+
+      themeSelect.addEventListener("change", (e) => {
+        state.theme = e.target.value;
+        saveState();
+        applyTheme(state.theme);
+      });
+
+      // Help Modal
+      helpToggle.addEventListener("click", () => {
+        helpPanel.hidden = false;
+        helpToggle.setAttribute("aria-expanded", "true");
+      });
+      helpClose.addEventListener("click", () => {
+        helpPanel.hidden = true;
+        helpToggle.setAttribute("aria-expanded", "false");
+      });
+      helpPanel.addEventListener("click", (e) => {
+        if (e.target === helpPanel) {
+          helpPanel.hidden = true;
+          helpToggle.setAttribute("aria-expanded", "false");
+        }
+      });
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
-          console.warn("Save failed:", err);
+          console.warn("Could not save MCQ state", err);
         }
       }
 
-      function applyTheme() {
-        if (state.theme === "system") {
-          document.documentElement.removeAttribute("data-theme");
-        } else {
-          document.documentElement.dataset.theme = state.theme;
-        }
-        themeSelect.value = state.theme;
+      function updateCounter() {
+        const answeredCount = Object.keys(state.answers).length;
+        const total = questions.length;
+        answerCounter.textContent = `${answeredCount} of ${total} answered`;
+        submitBtn.disabled = answeredCount < total || state.submitted;
       }
 
       function renderQuestions() {
-        qContainer.innerHTML = "";
-        let lastStage = null;
+        questionsContainer.innerHTML = "";
+        let currentStage = null;
 
-        questions.forEach((q, qIndex) => {
-          // Render Stage Section Header if entering a new stage
-          if (q.stage !== lastStage) {
-            lastStage = q.stage;
+        questions.forEach((q, idx) => {
+          if (q.stage !== currentStage) {
+            currentStage = q.stage;
             const divider = document.createElement("div");
             divider.className = `stage-section-divider ${q.stageClass}`;
-            
-            const titleSpan = document.createElement("span");
-            titleSpan.className = "stage-divider-title";
-            titleSpan.textContent = q.stageTitle;
-
-            const badgeSpan = document.createElement("span");
-            badgeSpan.className = "stage-divider-badge";
-            badgeSpan.textContent = `STAGE 0${q.stage} / 08`;
-
-            divider.appendChild(titleSpan);
-            divider.appendChild(badgeSpan);
-            qContainer.appendChild(divider);
+            divider.innerHTML = `
+              <h2 class="stage-divider-title">${q.stageTitle}</h2>
+              <span class="stage-divider-badge">STAGE 0${q.stage} / 08</span>
+            `;
+            questionsContainer.appendChild(divider);
           }
 
-          const card = document.createElement("article");
+          const card = document.createElement("div");
           card.className = "question-card";
           card.id = `card-${q.id}`;
 
+          const isAnswered = state.answers[q.id] !== undefined;
           const userChoice = state.answers[q.id];
-          const hasAnswered = userChoice !== undefined;
           const isCorrect = userChoice === q.correct;
-          const isSubmitted = isStageSubmitted(q.stage);
 
-          if (isSubmitted) {
-            if (isCorrect) {
-              card.classList.add("evaluated-correct");
-            } else {
-              card.classList.add("evaluated-wrong");
-            }
+          if (state.submitted) {
+            card.classList.toggle("evaluated-correct", isCorrect);
+            card.classList.toggle("evaluated-incorrect", !isCorrect);
           }
 
           const header = document.createElement("div");
-          header.className = "q-header";
-          
-          const numSpan = document.createElement("span");
-          numSpan.className = "q-number";
-          numSpan.textContent = `Question ${qIndex + 1} of ${questions.length}`;
-
-          const statusBadge = document.createElement("span");
-          statusBadge.className = "q-status-badge";
-          statusBadge.textContent = isCorrect ? "✓ Correct" : "✗ Incorrect";
-
-          header.appendChild(numSpan);
-          header.appendChild(statusBadge);
+          header.className = "question-header";
+          header.innerHTML = `
+            <span class="q-badge">Q${idx + 1}</span>
+            <div class="q-text">${q.prompt}</div>
+          `;
           card.appendChild(header);
 
-          const promptEl = document.createElement("div");
-          promptEl.className = "q-prompt";
-          promptEl.textContent = q.prompt;
-          card.appendChild(promptEl);
-
-          const optsList = document.createElement("div");
-          optsList.className = "options-list";
+          const list = document.createElement("ul");
+          list.className = "options-list";
 
           q.options.forEach((optText, optIdx) => {
-            const optBtn = document.createElement("div");
-            optBtn.className = "option-item";
-            if (isSubmitted) optBtn.classList.add("locked");
+            const item = document.createElement("li");
+            item.className = "option-item";
 
             if (userChoice === optIdx) {
-              optBtn.classList.add("selected");
+              item.classList.add("selected");
             }
 
-            if (isSubmitted) {
+            if (state.submitted) {
               if (optIdx === q.correct) {
-                optBtn.classList.add("show-correct");
+                item.classList.add("show-correct");
               } else if (userChoice === optIdx && !isCorrect) {
-                optBtn.classList.add("show-wrong");
+                item.classList.add("show-wrong");
               }
             }
 
-            const badge = document.createElement("span");
-            badge.className = "opt-letter";
-            badge.textContent = letters[optIdx];
+            item.innerHTML = `
+              <span class="opt-letter">${letters[optIdx]}</span>
+              <span class="opt-text">${optText}</span>
+            `;
 
-            const textSpan = document.createElement("span");
-            textSpan.textContent = optText;
-
-            optBtn.appendChild(badge);
-            optBtn.appendChild(textSpan);
-
-            if (!isSubmitted) {
-              optBtn.addEventListener("click", () => {
+            if (!state.submitted) {
+              item.addEventListener("click", () => {
                 state.answers[q.id] = optIdx;
                 saveState();
-                render();
+                renderQuestions();
+                updateCounter();
               });
             }
 
-            optsList.appendChild(optBtn);
+            list.appendChild(item);
           });
-          card.appendChild(optsList);
 
-          if (isSubmitted && !isCorrect) {
-            const expBox = document.createElement("div");
-            expBox.className = "incorrect-explanation";
-            expBox.innerHTML = `<strong>Concept Clarification:</strong> ${q.explanation}`;
-            card.appendChild(expBox);
+          card.appendChild(list);
+
+          // If evaluated and incorrect, display the concise rationale
+          if (state.submitted && !isCorrect) {
+            const expl = document.createElement("div");
+            expl.className = "incorrect-explanation";
+            expl.innerHTML = `<strong>Architectural Rationale:</strong> ${q.explanation}`;
+            card.appendChild(expl);
           }
 
-          qContainer.appendChild(card);
-
-          // Close the stage section with its own submit / result footer
-          const next = questions[qIndex + 1];
-          if (!next || next.stage !== q.stage) {
-            qContainer.appendChild(buildStageFooter(q.stage));
-          }
+          questionsContainer.appendChild(card);
         });
-      }
 
-      function buildStageFooter(stage) {
-        const sQuestions = questionsForStage(stage);
-        const answered = sQuestions.filter((q) => state.answers[q.id] !== undefined).length;
-        const submitted = isStageSubmitted(stage);
-
-        const footer = document.createElement("div");
-        footer.className = "stage-footer";
-
-        if (submitted) {
-          const correct = sQuestions.filter((q) => state.answers[q.id] === q.correct).length;
-          const total = sQuestions.length;
-          const pct = Math.round((correct / total) * 100);
-
-          const banner = document.createElement("div");
-          banner.className = `scoreboard visible ${correct === total ? "pass" : "review-needed"}`;
-          banner.id = `stage-scoreboard-${stage}`;
-
-          const head = document.createElement("div");
-          head.className = "score-title";
-          head.textContent = `Stage 0${stage} result: ${correct} / ${total} (${pct}%)`;
-
-          const sub = document.createElement("p");
-          sub.className = "score-desc";
-          sub.textContent = correct === total
-            ? `Stage 0${stage} mastered — every concept in this section is solid. You can move on to the next stage whenever you are ready.`
-            : `Review the highlighted Stage 0${stage} questions above, then retake just this stage.`;
-
-          banner.appendChild(head);
-          banner.appendChild(sub);
-          footer.appendChild(banner);
-
-          const row = document.createElement("div");
-          row.className = "stage-footer-row";
-
-          const info = document.createElement("span");
-          info.className = "stage-counter";
-          info.textContent = `Stage 0${stage} is graded and locked.`;
-
-          const retake = document.createElement("button");
-          retake.type = "button";
-          retake.className = "btn-retry visible";
-          retake.textContent = `Retake Stage 0${stage}`;
-          retake.addEventListener("click", () => {
-            sQuestions.forEach((q) => { delete state.answers[q.id]; });
-            delete state.submittedStages[stage];
-            saveState();
-            render();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          });
-
-          row.appendChild(info);
-          row.appendChild(retake);
-          footer.appendChild(row);
-        } else {
-          const row = document.createElement("div");
-          row.className = "stage-footer-row";
-
-          const info = document.createElement("span");
-          info.className = "stage-counter";
-          info.textContent = `Stage 0${stage}: ${answered} of ${sQuestions.length} answered`;
-
-          const submitStage = document.createElement("button");
-          submitStage.type = "button";
-          submitStage.className = "btn-submit";
-          submitStage.id = `submit-stage-${stage}`;
-          submitStage.textContent = `Submit Stage 0${stage} Answers`;
-          submitStage.disabled = answered < sQuestions.length;
-          submitStage.addEventListener("click", () => {
-            if (answered < sQuestions.length) return;
-            state.submittedStages[stage] = true;
-            saveState();
-            render();
-            const banner = document.getElementById(`stage-scoreboard-${stage}`);
-            if (banner) banner.scrollIntoView({ behavior: "smooth", block: "center" });
-          });
-
-          row.appendChild(info);
-          row.appendChild(submitStage);
-          footer.appendChild(row);
-        }
-
-        return footer;
-      }
-
-      function updateControls() {
-        const answeredCount = Object.keys(state.answers).length;
-        const total = questions.length;
-        const gradedStages = stageNumbers.filter(isStageSubmitted).length;
-        counterSpan.textContent = `${answeredCount} of ${total} answered · ${gradedStages} of ${stageNumbers.length} stages graded`;
-
-        // The top scoreboard is the final aggregate: it only appears once
-        // every stage has been submitted individually.
-        if (gradedStages === stageNumbers.length) {
+        if (state.submitted) {
+          evaluateScoreboard();
           retryBtn.classList.add("visible");
-
-          let correctCount = 0;
-          questions.forEach(q => {
-            if (state.answers[q.id] === q.correct) correctCount++;
-          });
-
-          scoreboard.classList.add("visible");
-          const pct = Math.round((correctCount / total) * 100);
-          scoreHeadline.textContent = `Final score: ${correctCount} / ${total} (${pct}%)`;
-
-          if (correctCount === total) {
-            scoreboard.className = "scoreboard visible pass";
-            scoreSub.textContent = "Outstanding! You scored 100% (16/16) and demonstrated complete mastery of the Production Compose Contract (Stage 5) and EC2 Host Hardening & Security (Stage 6). You are fully prepared to advance to Stage 7: Continuous Deployment Pipeline!";
-          } else {
-            scoreboard.className = "scoreboard visible review-needed";
-            scoreSub.textContent = `Review the highlighted concepts for the ${total - correctCount} question(s) you missed below, then retake the stages you want to improve.`;
-          }
+          submitBtn.disabled = true;
         } else {
-          retryBtn.classList.remove("visible");
           scoreboard.classList.remove("visible");
+          retryBtn.classList.remove("visible");
+        }
+
+        updateCounter();
+      }
+
+      function evaluateScoreboard() {
+        let correctCount = 0;
+        questions.forEach((q) => {
+          if (state.answers[q.id] === q.correct) correctCount++;
+        });
+
+        const total = questions.length;
+        const pct = Math.round((correctCount / total) * 100);
+
+        scoreHeadline.textContent = `Final Score: ${correctCount} / ${total} (${pct}%)`;
+
+        scoreboard.classList.add("visible");
+        scoreboard.classList.remove("pass", "review-needed");
+
+        if (pct >= 85) {
+          scoreboard.classList.add("pass");
+          scoreSub.innerHTML = `<strong>Production Ready!</strong> You demonstrated thorough command of GitHub Actions deployment serialization, SSH known_hosts pinning, automated health polling, and fast tag rollbacks.`;
+        } else {
+          scoreboard.classList.add("review-needed");
+          scoreSub.innerHTML = `<strong>Review Required:</strong> Review the highlighted explanations below for your incorrect selections before promoting changes to production.`;
         }
       }
 
-      function render() {
-        renderQuestions();
-        updateControls();
-      }
-
-      retryBtn.addEventListener("click", () => {
-        state.answers = {};
-        state.submittedStages = {};
+      submitBtn.addEventListener("click", () => {
+        if (Object.keys(state.answers).length < questions.length) return;
+        state.submitted = true;
         saveState();
-        render();
+        renderQuestions();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
-      const helpToggle = document.getElementById("help-toggle");
-      const helpPanel = document.getElementById("help-panel");
-      const helpClose = document.getElementById("help-close");
-
-      function toggleHelp(show) {
-        const isHidden = show !== undefined ? !show : !helpPanel.hidden;
-        helpPanel.hidden = isHidden;
-        helpToggle.setAttribute("aria-expanded", String(!isHidden));
-      }
-
-      if (helpToggle && helpPanel) {
-        helpToggle.addEventListener("click", () => toggleHelp());
-      }
-      if (helpClose) {
-        helpClose.addEventListener("click", () => toggleHelp(false));
-      }
-
-      themeSelect.addEventListener("change", (e) => {
-        state.theme = e.target.value;
-        applyTheme();
+      retryBtn.addEventListener("click", () => {
+        state.answers = {};
+        state.submitted = false;
         saveState();
+        renderQuestions();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
-      applyTheme();
-      render();
+      // Initial run
+      applyTheme(state.theme);
+      renderQuestions();
     })();
   </script>
 </body>
