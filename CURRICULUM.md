@@ -1,216 +1,265 @@
-# CI/CD for the Docker Todo app
+# Production Reverse Proxy for the Docker Todo App
 
 ## Track outcome
 
-You will add a GitHub Actions delivery pipeline to
-`docker-beginner-simulation`. The project will test pull requests, publish
-private client and server images to GitHub Container Registry, and deploy the
-approved `main` commit to one AWS EC2 instance.
+You will add a dedicated production reverse proxy to
+`docker-beginner-simulation`. The project currently bundles static file
+serving and API proxying inside the same client container's Nginx config.
+By the end of this track the architecture separates those concerns into a
+gateway container that owns TLS termination, security headers, rate
+limiting, and upstream routing — while the client and server containers
+stay internal.
 
-This is a project-first track for a software engineer who understands why CI
-and CD exist but has not wired a pipeline together before. Every stage changes
-or verifies a real part of the Todo app. The final result is intentionally
-small enough to run and debug yourself, while using the habits that matter in
-production: isolated tests, immutable releases, secrets outside images,
-health checks, serialized deployments, and a rollback path.
+This is a project-first track for a software engineer who completed the
+CI/CD capstone and wants to understand how Nginx reverse proxies work in
+production. Every stage modifies a real part of the Todo app running on
+EC2 at `s3nsh1-dev.online`. The final result is deliberately scoped to a
+single-server deployment but uses the configuration patterns found in
+production systems: named upstreams, `X-Forwarded-*` header propagation,
+security header hardening, Let's Encrypt TLS, and graceful reloads.
 
 ## Capstone contract
 
-- Pull requests run quality, integration, and end-to-end checks. They never
-  publish images or use deployment secrets.
-- A merge to `main` runs the same checks, publishes two GHCR images tagged
-  with the Git commit SHA, then deploys that exact tag.
-- EC2 pulls private images, keeps `DATABASE_URL` in a host-only environment
-  file, and exposes only the Nginx frontend on port 80.
-- A short restart during deployment is acceptable. A domain, TLS, load
-  balancer, and zero-downtime deployment are follow-up work.
+- The gateway container is the only service exposing host ports (80 and
+  443). The client and server containers have no published ports.
+- HTTP requests on port 80 redirect unconditionally to HTTPS on port 443.
+- The gateway terminates TLS with a valid Let's Encrypt certificate for
+  `s3nsh1-dev.online`.
+- `/api/*` requests are proxied to the Express server container. All
+  other requests serve the React static build from the client container.
+- Security headers (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`,
+  `Content-Security-Policy`), rate limiting on `/api/`, gzip compression,
+  and asset caching are enforced at the gateway level.
+- The existing CI/CD pipeline deploys the updated 3-container stack.
+- A bad Nginx configuration is caught before deployment reaches EC2.
 
 ## Prerequisites
 
-- A GitHub account and access to the `s3nsh1-dev/docker-beginner-simulation`
-  repository.
-- Docker Desktop or Docker Engine with Docker Compose.
-- Node 24 with Corepack and pnpm 12.4.2.
-- An AWS account for the final EC2 stage. You do not need an instance yet.
+- Completed CI/CD capstone (Stages 1–7) with a working pipeline
+  deploying to EC2.
+- A running EC2 instance at `3.7.136.55` with Docker, Compose, and the
+  Todo app stack.
+- The domain `s3nsh1-dev.online` with DNS managed via Hostinger.
+- GitHub repository `s3nsh1-dev/docker-beginner-simulation`.
 
 ## Acceptance criteria
 
-- The lesson page renders correctly at desktop and phone widths, preserves topic state, requires explicit completion, and has working keyboard controls.
-- A broken pull request fails CI without publishing an image or reaching EC2.
-- CI uses only disposable Postgres data, never the production Neon database.
-- A merged main commit publishes both SHA-tagged images, deploys those exact tags, and passes the public health endpoint.
-- A deliberately bad release triggers automatic restoration of the prior tag.
-- Deployment logs contain no database URL, GitHub token, or SSH key.
+- The lesson page renders correctly at desktop and phone widths, preserves
+  topic state, requires explicit completion, and has working keyboard
+  controls.
+- `docker compose config` validates the production file with three
+  services: `gateway`, `client`, and `server`.
+- `curl -I https://s3nsh1-dev.online` returns `200` with the full set of
+  security headers and a valid TLS certificate.
+- `curl -I http://s3nsh1-dev.online` returns a `301` redirect to the
+  HTTPS URL.
+- A deliberately invalid Nginx config fails CI before reaching EC2.
+- The CI/CD rollback safety net (from the CI/CD track) still functions
+  when the gateway container fails its healthcheck.
 
 ## Stages
 
-## Stage 1: Map the delivery system
+## Stage 1: Deconstruct the current architecture
 
-**Status:** Complete
+**Status:** Current
 
-Learn how this specific Todo app moves from a feature branch to a running
-container stack. Identify the React and Nginx client image, Express server
-image, Neon database, health endpoint, GitHub Actions runner, GHCR, and EC2.
+Understand why the current single-container Nginx setup works for
+development but creates problems in production. Learn the gateway
+pattern: one container owns the public edge (ports, TLS, headers), while
+backend containers stay internal and replaceable.
 
-**Capstone work:** Draw the delivery path and separate the untrusted pull
-request path from the trusted `main` deployment path. Decide which data stays
-on EC2 and which values must never enter a Docker image or Git repository.
+**Capstone work:** Map the current Nginx config inside the client
+container. Identify every responsibility it currently holds (static file
+serving, `proxy_pass` to Express, port 80 exposure). Draw the boundary
+between what belongs to a gateway and what stays in the client.
 
-**Stage assessment (MCQ.html):** Complete the Stage 1 assessment in `MCQ.html`
-covering the 8 stations, PR isolation, immutable commit SHAs, secret boundaries,
-and internal Express networking. Review any incorrect answers before advancing
-to Stage 2.
+**Stage assessment (MCQ.html):** Complete the Stage 1 assessment covering
+single-responsibility containers, Docker internal DNS, the gateway
+pattern, and why mixing concerns in one Nginx config creates coupling.
 
-**Ready to continue when:** You can explain why the client and server are
-separate images, why the server has no public host port, and why a commit SHA
-is safer than `latest` for deployment.
+**Ready to continue when:** You can explain why adding TLS to the current
+client container would force a rebuild of the React app's image every
+time a certificate renews.
 
-## Stage 2: Make tests safe and repeatable
+## Stage 2: The dedicated reverse proxy container
 
-**Status:** Complete
+**Status:** Current
 
-Turn the existing checks into reliable CI inputs. The current server test
-writes to its configured database, and the browser tests need a full stack.
+Split the gateway into its own service in `docker-compose.prod.yml`.
+Learn how Docker Compose internal DNS resolves service names, how
+`depends_on` controls startup order, and how the client container
+simplifies to a pure static file server.
 
-**Capstone work:** Create an ephemeral PostgreSQL test environment, replace
-console-only assertions with failing assertions, clean up test data, and run
-Playwright against the Dockerized client, server, and disposable database.
+**Capstone work:** Create a `gateway/` directory with its own
+`Dockerfile` and `nginx.conf`. Update `docker-compose.prod.yml` to add
+the `gateway` service as the only container exposing port 80. Remove the
+`proxy_pass` directive and port mapping from the client container. Verify
+the stack starts and serves both static files and API responses through
+the gateway.
 
-**Stage assessment (MCQ.html):** Complete the Stage 2 assessment in `MCQ.html`
-covering disposable PostgreSQL test isolation, assertion failure modes, cleanup
-guarantees, and full-stack Dockerized test execution.
+**Stage assessment (MCQ.html):** Complete the Stage 2 assessment covering
+Compose service networking, DNS resolution by service name, `depends_on`
+semantics, and the split between gateway and client Nginx configs.
 
-**Ready to continue when:** Tests never reach Neon production data, pass from
-a clean checkout, and leave no containers or test data behind.
+**Ready to continue when:** `docker compose up` starts three containers,
+only the gateway binds to port 80, and both `http://localhost/` and
+`http://localhost/api/health` respond correctly.
 
-## Stage 3: Build the pull-request CI gate
+## Stage 3: Upstream routing, headers, and error pages
 
-**Status:** Complete
+**Status:** Pending
 
-Create the first version of the GitHub Actions workflow. Learn triggers,
-jobs, permissions, dependency caching, service containers, artifacts, and
-failure logs.
+Configure the gateway to be a proper reverse proxy: named upstreams,
+forwarded client identity, timeouts that protect backends from slow
+clients, and custom error pages that don't leak internal details.
 
-**Capstone work:** Run client lint and build checks, server typecheck, build,
-and integration tests, then run full-stack end-to-end tests. Trigger them for
-pull requests and pushes to `main`.
+**Capstone work:** Define `upstream` blocks for `client` and `server`.
+Add `proxy_set_header` for `Host`, `X-Real-IP`, `X-Forwarded-For`, and
+`X-Forwarded-Proto`. Set `proxy_connect_timeout`, `proxy_read_timeout`,
+and `proxy_send_timeout`. Configure `proxy_buffering` and buffer sizes.
+Create custom `502.html` and `504.html` error pages that display a
+user-friendly message without revealing container names or stack details.
 
-**Stage assessment (MCQ.html):** Complete the Stage 3 assessment in `MCQ.html`
-covering GitHub Actions triggers, job dependencies, service containers, caching,
-and pull-request gate security.
+**Stage assessment (MCQ.html):** Complete the Stage 3 assessment covering
+`upstream` blocks, `X-Forwarded-*` header semantics, timeout tuning,
+buffering trade-offs, and information leakage through error pages.
 
-**Ready to continue when:** A deliberately broken pull request fails in
-GitHub before it can be merged, while a green pull request has not published
-or deployed anything.
+**Ready to continue when:** The Express server logs show
+`X-Forwarded-For` with the real client IP, not the Docker bridge IP, and
+stopping the server container shows a clean 502 page instead of the
+default Nginx error.
 
-## Stage 4: Publish immutable images to GHCR
+## Stage 4: Compression and asset caching
 
-**Status:** Complete
+**Status:** Pending
 
-Package the client and server only after trusted checks pass. Learn registry
-authentication, job permissions, build cache, image labels, and immutable
-tags.
+Reduce bandwidth and accelerate page loads by compressing responses at
+the gateway and setting cache headers that let browsers skip redundant
+downloads.
 
-**Capstone work:** Build and push private images named
-`ghcr.io/s3nsh1-dev/docker-beginner-simulation-client` and
-`ghcr.io/s3nsh1-dev/docker-beginner-simulation-server`, each tagged with the
-merged commit SHA.
+**Capstone work:** Enable `gzip` for `text/html`, `application/json`,
+`text/css`, `application/javascript`, and `image/svg+xml`. Set
+`gzip_min_length` to skip tiny responses. Add `Cache-Control` headers:
+`public, max-age=31536000, immutable` for Vite's hashed asset filenames,
+and `no-cache` for `index.html` so users always get the latest app shell.
+Verify with `curl -H "Accept-Encoding: gzip" -I` that responses include
+`Content-Encoding: gzip`.
 
-**Stage assessment (MCQ.html):** Complete the Stage 4 assessment in `MCQ.html`
-covering GITHUB_TOKEN permissions, registry authentication, multi-platform
-image tagging, and immutability guarantees.
+**Stage assessment (MCQ.html):** Complete the Stage 4 assessment covering
+gzip MIME types, `gzip_min_length` trade-offs, content-hash cache
+busting, and why `index.html` must never be cached immutably.
 
-**Ready to continue when:** Both images can be found in GHCR and their tags
-identify the exact commit that created them. Pull requests still cannot push
-packages.
+**Ready to continue when:** Hashed `.js` and `.css` files return a
+1-year `Cache-Control` header, `index.html` returns `no-cache`, and JSON
+API responses are gzip-compressed.
 
-## Stage 5: Define the production Compose contract
+## Stage 5: Security hardening and rate limiting
 
-**Status:** Complete
+**Status:** Pending
 
-Split local Docker development from production deployment. Learn why
-production pulls prebuilt images instead of building source code on EC2.
+Protect the Express API from abuse and configure the security headers
+that browsers rely on to prevent XSS, clickjacking, and MIME sniffing.
 
-**Capstone work:** Keep the existing local Compose setup, add a production
-Compose file that consumes GHCR images, reads `IMAGE_TAG` from `release.env`,
-reads runtime secrets from a host-only `server.env`, exposes Nginx on port 80,
-and keeps the API internal.
+**Capstone work:** Add `limit_req_zone` scoped to `/api/` endpoints with
+a reasonable burst. Hide server identity with `server_tokens off`. Add
+response headers: `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
+and a starter `Content-Security-Policy`. Verify rate limiting by sending
+rapid requests with a shell loop and confirming `429 Too Many Requests`.
 
-**Stage assessment (MCQ.html):** Complete the Stage 5 assessment in `MCQ.html`
-covering production Compose contracts, separating source from prebuilt images,
-`release.env` tagging, and port exposure rules.
+**Stage assessment (MCQ.html):** Complete the Stage 5 assessment covering
+`limit_req_zone` mechanics, burst vs. delay, `server_tokens`, each
+security header's purpose, and CSP directive scoping.
 
-**Ready to continue when:** `docker compose config` validates the production
-file and changing only `IMAGE_TAG` selects a different complete release.
+**Ready to continue when:** `curl -I` shows all five security headers,
+rapid API requests return `429`, and `Server:` no longer reveals the
+Nginx version.
 
-## Stage 6: Prepare and secure EC2
+## Stage 6: DNS and TLS termination with Let's Encrypt
 
-**Status:** Complete
+**Status:** Pending
 
-Create a small Ubuntu 24.04 x86 EC2 instance and make it a predictable Docker
-host. Learn the minimum roles of a security group, SSH keys, environment
-files, Docker Compose, and registry login.
+Point your domain to EC2, obtain a real TLS certificate, and configure
+the gateway to terminate HTTPS and redirect all HTTP traffic.
 
-**Capstone work:** Install Docker and Compose, create `/opt/todo-app`, store
-the database URL in a permission-restricted `server.env`, and authenticate the
-host to private GHCR images with a read-only package token.
+**Capstone work:** Add an A record for `s3nsh1-dev.online` pointing to
+`3.7.136.55` in Hostinger DNS. Open port 443 in the EC2 security group.
+Use Certbot (standalone or webroot) to obtain a Let's Encrypt
+certificate. Configure the gateway's Nginx to listen on port 443 with
+`ssl_certificate` and `ssl_certificate_key`. Add a port 80 server block
+that returns `301` to the HTTPS URL. Generate Diffie-Hellman parameters
+for forward secrecy. Verify with `curl -I https://s3nsh1-dev.online`.
 
-**Stage assessment (MCQ.html):** Complete the Stage 6 assessment in `MCQ.html`
-covering EC2 host security, key-only SSH access, file permissions (`chmod 600`),
-and read-only GHCR token isolation.
+**Stage assessment (MCQ.html):** Complete the Stage 6 assessment covering
+DNS A records, ACME challenge flow, TLS termination placement,
+`ssl_protocols` and `ssl_ciphers`, HTTP-to-HTTPS redirection, and
+certificate renewal automation.
 
-**Ready to continue when:** EC2 can pull an image manually, start the
-production Compose file, and respond to `/api/health` through Nginx.
+**Ready to continue when:** `https://s3nsh1-dev.online` serves the Todo
+app with a valid certificate, `http://s3nsh1-dev.online` redirects to
+HTTPS, and `certbot renew --dry-run` succeeds.
 
-## Stage 7: Deploy from main
+## Stage 7: Zero-downtime configuration reloads
 
-**Status:** Current (Combined with Stage 8)
+**Status:** Pending
 
-Finish continuous delivery with a small, visible deployment sequence. Learn
-repository secrets, SSH host verification, concurrency protection, remote
-commands, health polling, and deploy logs.
+Learn how to update proxy rules, rotate certificates, and change rate
+limits without restarting containers or dropping active connections.
 
-**Capstone work:** After the publish jobs succeed on `main`, copy the
-production Compose file to EC2, write the release SHA, pull the two images,
-recreate the services, and verify the health endpoint. Keep the previous tag
-for rollback.
+**Capstone work:** Modify a gateway config value (e.g., rate limit
+burst). Validate with `nginx -t` before applying. Reload the running
+gateway with `docker compose exec gateway nginx -s reload`. Verify that
+existing connections are not interrupted and the new config takes effect.
+Add an `nginx -t` validation step to the CI pipeline so invalid configs
+never reach EC2.
 
-**Stage assessment (MCQ.html):** Complete the Stage 7 assessment in `MCQ.html`
-covering deployment serialization, SSH host key verification, remote Compose
-execution, and automated health polling.
+**Stage assessment (MCQ.html):** Complete the Stage 7 assessment covering
+`nginx -t` validation, `nginx -s reload` signal handling, worker process
+graceful shutdown, and CI-gated config validation.
 
-**Ready to continue when:** Merging a green pull request updates EC2 to the
-same SHA shown in GHCR, and two deployments cannot run over each other.
+**Ready to continue when:** You can change a rate limit, validate the
+config, and reload the gateway without any container restart or
+connection drop.
 
-## Stage 8: Practice rollback and operate the pipeline
+## Stage 8: Combined capstone — pipeline and proxy operations
 
-**Status:** Current (Combined with Stage 7)
+**Status:** Pending
 
-Treat the pipeline as a system you own, not a one-time setup. Learn how to
-read Actions logs, inspect image tags, view Docker logs, distinguish build
-failures from deployment failures, and recover safely.
+Treat the full system (CI/CD pipeline + reverse proxy + TLS) as one
+operational unit. This stage combines the postponed CI/CD Stage 8
+(rollback and pipeline operations) with a production proxy operations
+drill.
 
-**Capstone work:** Simulate a failing health check, restore the previous
-release tag, review logs, document the recovery commands, and verify the
-normal delivery path once more.
+**Capstone work:**
+1. Push the 3-container production stack through the CI/CD pipeline and
+   verify end-to-end HTTPS delivery.
+2. Simulate a broken health check: temporarily break `/api/health`,
+   push to `main`, observe the CI/CD auto-rollback restoring the
+   previous healthy release.
+3. Simulate a bad Nginx config: introduce a syntax error in the gateway
+   config, verify `nginx -t` catches it in CI before deployment.
+4. Verify the full security surface: HTTPS redirect, valid certificate,
+   all security headers present, rate limiting active, gzip enabled.
+5. Document the recovery playbook: which logs to check, how to identify
+   which layer failed, and the manual rollback commands.
 
-**Stage assessment (MCQ.html):** Complete the Stage 8 assessment in `MCQ.html`
-covering diagnosis workflows, automated rollback execution, log inspection,
-and production hardening trade-offs.
+**Stage assessment (MCQ.html):** Complete the final capstone assessment
+covering end-to-end deployment verification, multi-layer failure
+diagnosis, rollback execution, TLS renewal operations, and the
+production hardening checklist.
 
-**Ready to finish when:** You can diagnose which stage failed, roll back to a
-known-good SHA, and explain what would need to change before adding TLS or
-zero-downtime deployment.
+**Ready to finish when:** You can deploy through the pipeline, diagnose
+which layer failed (CI, registry, SSH, container, or proxy), roll back
+to a known-good SHA, and explain every security header the gateway sends.
 
 ## Security boundaries for this capstone
 
-The CI runner receives only the permissions it needs. Pull request jobs do not
-receive package-write or deployment credentials. The Actions token publishes
-GHCR images, while EC2 uses its own read-only registry credential. The
-database URL exists only in an ignored local environment file and in the
-restricted EC2 `server.env` file.
-
-The deployment lesson uses SSH because it is the most approachable route for
-this small project. It still uses key-only login, a dedicated deploy key, and
-a verified host key. A later advanced track can replace this with AWS Systems
-Manager and GitHub OIDC to avoid automation over public SSH.
+The gateway container handles TLS termination and is the only service
+with host-published ports. Backend containers communicate over the
+internal Docker Compose network and are not reachable from the internet.
+The TLS certificate private key lives only on the EC2 host filesystem
+and is bind-mounted into the gateway container as a read-only volume.
+Rate limiting at the gateway protects the Express API from being
+overwhelmed before requests reach application code. Security headers are
+set at the gateway so they apply uniformly to all responses regardless
+of which backend generated them.

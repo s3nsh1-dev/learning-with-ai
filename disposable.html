@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stage 6 Practical Guide · EC2 Provisioning &amp; Smoke Test</title>
+    <title>CI/CD Stage 8: Rollback &amp; Pipeline Operations · Visual Reference</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -12,7 +12,7 @@
     />
     <style>
       /* ==================================================================
-         Visual Explainer Stylesheet — Stage 6 Practical Walkthrough
+         Learning Reader — Minimal Reading-First Stylesheet (CI/CD Stage 8)
          Standard Lexend typography across body, controls, and headings.
          Fluid, full-width responsive layout (Strictly no centered shells or max-width).
          ================================================================== */
@@ -347,7 +347,7 @@
         border-radius: 12px;
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
         width: 100%;
-        max-width: 640px;
+        max-width: 660px;
         max-height: 85vh;
         overflow-y: auto;
         padding: 1.5rem 1.8rem;
@@ -453,11 +453,11 @@
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: var(--emerald-text);
-        background: var(--emerald-soft);
+        color: var(--rose-text);
+        background: var(--rose-soft);
         padding: 0.15rem 0.45rem;
         border-radius: 4px;
-        border: 1px solid var(--emerald-line);
+        border: 1px solid var(--rose-line);
       }
 
       .sidebar-close-btn {
@@ -500,32 +500,29 @@
         font-size: 0.76rem;
         font-weight: 500;
         color: var(--ink-muted);
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.4rem;
       }
 
-      .progress-track {
-        display: block;
+      .progress-bar-track {
         height: 6px;
-        border-radius: 999px;
         background: var(--line);
+        border-radius: 3px;
         overflow: hidden;
       }
 
       .progress-bar-fill {
-        display: block;
         height: 100%;
+        background: var(--rose);
+        border-radius: 3px;
         width: 0%;
-        background: linear-gradient(90deg, var(--emerald), #22c55e);
-        border-radius: 999px;
-        transition: width 0.3s ease;
+        transition: width 0.25s ease;
       }
 
       .topic-nav {
+        margin-top: 1.25rem;
         display: flex;
         flex-direction: column;
-        gap: 0.3rem;
-        margin-top: 1rem;
-        flex: 1;
+        gap: 0.35rem;
       }
 
       .topic-nav-btn {
@@ -533,28 +530,31 @@
         align-items: center;
         gap: 0.65rem;
         width: 100%;
-        text-align: left;
         padding: 0.6rem 0.75rem;
+        text-align: left;
         border: 1px solid transparent;
-        border-radius: 8px;
+        border-radius: 6px;
         background: transparent;
-        font-family: var(--font-ui);
-        font-size: 0.86rem;
-        line-height: 1.35;
         color: var(--ink-2);
+        font-family: var(--font-ui);
+        font-size: 0.84rem;
+        font-weight: 500;
         cursor: pointer;
         transition: all 0.15s ease;
       }
       .topic-nav-btn:hover {
         background: var(--surface-2);
         color: var(--ink);
-        border-color: var(--line);
       }
       .topic-nav-btn.active {
-        background: var(--blue-soft);
-        color: var(--blue-text);
-        border-color: var(--blue-line);
+        background: var(--rose-soft);
+        color: var(--rose-text);
+        border-color: var(--rose-line);
         font-weight: 600;
+      }
+      .topic-nav-btn.completed .topic-num {
+        background: var(--emerald);
+        color: #ffffff;
       }
 
       .topic-num {
@@ -565,22 +565,12 @@
         height: 22px;
         border-radius: 50%;
         background: var(--surface-2);
-        border: 1px solid var(--line);
         font-family: var(--font-mono);
         font-size: 0.72rem;
         font-weight: 600;
         color: var(--ink-muted);
         flex-shrink: 0;
-      }
-      .topic-nav-btn.active .topic-num {
-        background: var(--blue);
-        color: #ffffff;
-        border-color: var(--blue);
-      }
-      .topic-nav-btn.completed .topic-num {
-        background: var(--emerald-soft);
-        color: var(--emerald-text);
-        border-color: var(--emerald-line);
+        transition: all 0.15s ease;
       }
 
       .topic-nav-title {
@@ -591,9 +581,10 @@
       }
 
       .topic-check-icon {
-        font-size: 0.78rem;
-        color: var(--emerald);
         opacity: 0;
+        color: var(--emerald);
+        font-size: 0.9rem;
+        font-weight: 700;
         transition: opacity 0.15s ease;
       }
       .topic-nav-btn.completed .topic-check-icon {
@@ -601,17 +592,12 @@
       }
 
       .sidebar-footnote {
-        font-size: 0.76rem;
-        color: var(--ink-muted);
-        padding-top: 1rem;
+        margin-top: auto;
+        padding-top: 1.25rem;
+        font-size: 0.72rem;
+        color: var(--ink-faint);
+        line-height: 1.5;
         border-top: 1px solid var(--line);
-        margin-top: 1rem;
-        line-height: 1.45;
-      }
-
-      /* Collapsed sidebar state */
-      .shell.sidebar-collapsed .sidebar {
-        margin-left: -320px;
       }
 
       /* ------------------------------ Main Content ------------------------------ */
@@ -619,8 +605,11 @@
       main {
         flex: 1;
         min-width: 0;
-        background: var(--bg);
-        padding: 1.5rem var(--pad-x) 4rem var(--pad-x);
+        padding: 2.25rem var(--pad-x) 4rem;
+      }
+
+      .shell.sidebar-collapsed .sidebar {
+        margin-left: -320px;
       }
 
       .lesson-frame {
@@ -628,39 +617,38 @@
       }
 
       .lesson-header {
+        margin-bottom: 2.5rem;
         padding-bottom: 1.5rem;
         border-bottom: 1px solid var(--line);
-        margin-bottom: 2rem;
       }
 
       .lesson-badge-row {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.5rem;
         margin-bottom: 0.75rem;
       }
 
       .meta-tag {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: 0.72rem;
         font-weight: 600;
+        letter-spacing: 0.05em;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
         padding: 0.18rem 0.5rem;
         border-radius: 4px;
         border: 1px solid var(--line);
-        background: var(--surface);
-        color: var(--ink-muted);
+      }
+      .meta-tag.rose {
+        background: var(--rose-soft);
+        color: var(--rose-text);
+        border-color: var(--rose-line);
       }
       .meta-tag.emerald {
         background: var(--emerald-soft);
         color: var(--emerald-text);
         border-color: var(--emerald-line);
-      }
-      .meta-tag.blue {
-        background: var(--blue-soft);
-        color: var(--blue-text);
-        border-color: var(--blue-line);
       }
       .meta-tag.amber {
         background: var(--amber-soft);
@@ -670,7 +658,7 @@
 
       h1 {
         font-family: var(--font-heading);
-        font-size: clamp(1.6rem, 3vw, 2.3rem);
+        font-size: clamp(1.6rem, 3.2vw, 2.35rem);
         font-weight: 700;
         line-height: 1.25;
         color: var(--ink);
@@ -680,8 +668,8 @@
 
       .lesson-lead {
         font-size: 1.08rem;
+        line-height: 1.65;
         color: var(--ink-2);
-        line-height: 1.6;
       }
 
       /* ------------------------------ Topic Sections ------------------------------ */
@@ -691,7 +679,7 @@
       }
       .topic-section.active {
         display: block;
-        animation: fadeIn 0.2s ease-in-out;
+        animation: fadeIn 0.2s ease;
       }
 
       @keyframes fadeIn {
@@ -711,7 +699,7 @@
         font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--blue-text);
+        color: var(--rose-text);
         margin-bottom: 0.35rem;
       }
 
@@ -881,9 +869,9 @@
         border-bottom: none;
       }
 
-      /* ------------------------------ Interactive Diagrams ------------------------------ */
+      /* ------------------------------ Visual Figures & Diagrams ------------------------------ */
 
-      .interactive-diagram {
+      .diagram-figure {
         margin: 2rem 0;
         background: var(--surface);
         border: 1px solid var(--line);
@@ -929,9 +917,9 @@
         color: var(--ink);
       }
       .sim-btn.active {
-        background: var(--blue-soft);
-        color: var(--blue-text);
-        border-color: var(--blue-line);
+        background: var(--rose-soft);
+        color: var(--rose-text);
+        border-color: var(--rose-line);
         font-weight: 600;
       }
 
@@ -943,6 +931,7 @@
         font-size: 0.85rem;
         margin-bottom: 1.25rem;
         color: var(--ink-2);
+        line-height: 1.5;
       }
 
       /* ------------------------------ Footer Navigation ------------------------------ */
@@ -1012,13 +1001,13 @@
         cursor: not-allowed;
       }
       .btn-nav.primary {
-        background: var(--blue);
+        background: var(--rose);
         color: #ffffff;
-        border-color: var(--blue);
+        border-color: var(--rose);
         font-weight: 600;
       }
       .btn-nav.primary:hover:not(:disabled) {
-        background: #174ea6;
+        background: #991f26;
       }
 
       .status-announcer {
@@ -1032,8 +1021,6 @@
         white-space: nowrap;
         border: 0;
       }
-
-      /* ------------------------------ Responsive Media Queries ------------------------------ */
 
       @media (max-width: 860px) {
         .shell {
@@ -1068,7 +1055,7 @@
     </style>
   </head>
   <body>
-    <!-- Top Bar Navigation -->
+    <!-- Top Navigation Header -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-group">
@@ -1095,15 +1082,13 @@
             <span>Topics</span>
           </button>
           <div class="brand-spec">
-            <span>PRACTICAL EXECUTION</span>
-            <span class="badge-rev">STAGE 06 / 08</span>
+            <span>CI/CD CAPSTONE REFERENCE</span>
+            <span class="badge-rev">STAGE 08 / 08</span>
           </div>
           <nav class="page-nav" aria-label="Page switcher">
             <a href="/index.html" class="nav-tab">Lesson</a>
             <a href="/MCQ.html" class="nav-tab">Assessment</a>
-            <a href="/disposable.html" class="nav-tab active" aria-current="page"
-              >Scratchpad</a
-            >
+            <a href="/disposable.html" class="nav-tab active" aria-current="page">Scratchpad</a>
           </nav>
         </div>
         <div class="topbar-actions">
@@ -1134,7 +1119,7 @@
       <div class="help-panel" id="help-panel" hidden>
         <div class="help-content">
           <div class="help-head">
-            <h3>Stage 6 Practical Technical Glossary</h3>
+            <h3>Stage 8 Plain-English Glossary</h3>
             <button
               class="help-close-btn"
               id="help-close"
@@ -1145,102 +1130,69 @@
           </div>
           <ul class="acronym-list">
             <li>
-              <strong>EC2</strong> — <em>Elastic Compute Cloud</em>: AWS virtual machines running an Ubuntu 24.04 LTS host to run our Docker container stack.
+              <strong>Rollback</strong> — <em>The Undo Button</em>: Restoring the previous working container tag immediately when a new release breaks or crashes.
             </li>
             <li>
-              <strong>SG</strong> — <em>Security Group</em>: AWS hypervisor-level virtual firewall regulating inbound traffic (HTTP port 80, SSH port 22) and dropping unauthorized probes.
+              <strong>OOM</strong> — <em>Out of Memory (Exit Code 137)</em>: When a container consumes more RAM than the host possesses, and the Linux kernel forcefully terminates the process with SIGKILL (9).
             </li>
             <li>
-              <strong>SSH</strong> — <em>Secure Shell</em>: Cryptographically secured protocol on TCP port 22 using private keys (<code>.pem</code>) to manage remote hosts.
+              <strong>Healthcheck</strong> — <em>The Doorbell Knock</em>: An automated probe testing if Nginx, Express, and PostgreSQL can talk to each other before routing visitor traffic.
             </li>
             <li>
-              <strong>GHCR</strong> — <em>GitHub Container Registry</em>: GitHub's private OCI registry (<code>ghcr.io</code>) hosting our SHA-tagged Docker images.
+              <strong>Failure Domain</strong> — <em>The Crime Scene</em>: The isolated infrastructure layer where an error originated (Factory, Warehouse, Highway, Kitchen, Front Door).
             </li>
             <li>
-              <strong>PAT</strong> — <em>Personal Access Token</em>: GitHub authentication secret scoped strictly to <code>read:packages</code> so EC2 can pull private images without repo write access.
+              <strong>Log Rotation</strong> — <em>The Paper Shredder</em>: Docker logging policy capping disk usage by automatically archiving and deleting ancient log lines.
             </li>
             <li>
-              <strong>CIDR</strong> — <em>Classless Inter-Domain Routing</em>: IP address range notation (e.g., <code>0.0.0.0/0</code> for public internet, <code>IP/32</code> for a single host).
-            </li>
-            <li>
-              <strong>APT</strong> — <em>Advanced Package Tool</em>: Debian/Ubuntu package manager used to install Docker Engine from the official upstream repository.
-            </li>
-            <li>
-              <strong>chmod 400</strong> — <em>Owner Read-Only</em>: Mandatory permission for private SSH keys; OpenSSH refuses connections if permissions are wider.
-            </li>
-            <li>
-              <strong>chmod 600</strong> — <em>Owner Read-Write</em>: Secure permission for <code>server.env</code> and <code>release.env</code> so non-root processes cannot read database secrets.
+              <strong>OIDC (OpenID Connect)</strong> — <em>The Digital Passport</em>: Authenticating GitHub Actions to AWS via short-lived cryptographically signed tokens, storing zero static secrets.
             </li>
           </ul>
         </div>
       </div>
     </header>
 
-    <div
-      class="sidebar-backdrop"
-      id="sidebar-backdrop"
-      aria-hidden="true"
-    ></div>
-
+    <!-- Content Shell -->
     <div class="shell" id="shell">
-      <!-- Collapsible Sidebar -->
-      <aside class="sidebar" id="sidebar" aria-label="Practical Topics Navigation">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
         <div class="sidebar-inner">
           <div class="sidebar-head">
             <div class="sidebar-header-row">
-              <span class="stage-tag">Stage 6 Hands-On</span>
+              <span class="stage-tag">STAGE 08</span>
               <button
                 class="sidebar-close-btn"
                 id="sidebar-close-btn"
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
+                aria-label="Close Sidebar"
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
+                ✕
               </button>
             </div>
-            <h2 class="stage-name">Stage 6 Execution Playbook</h2>
+            <div class="stage-name">Rollback &amp; Pipeline Operations</div>
 
             <div class="progress-box">
               <div class="progress-labels">
-                <span>Practical Progress</span>
+                <span>PROGRESS</span>
                 <span id="progress-text">0 / 5 complete</span>
               </div>
-              <div
-                class="progress-track"
-                role="progressbar"
-                aria-label="Stage 6 practical progress"
-                aria-valuemin="0"
-                aria-valuemax="5"
-                aria-valuenow="0"
-              >
-                <span class="progress-bar-fill" id="progress-bar"></span>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progress-bar"></div>
               </div>
             </div>
           </div>
 
           <nav
             class="topic-nav"
-            aria-label="Stage 6 Practical Topics"
+            aria-label="Stage Topics"
             id="topic-nav-container"
           >
             <!-- Generated dynamically -->
           </nav>
 
           <div class="sidebar-footnote">
-            <strong>Explicit Completion Rule:</strong> Topics are marked complete only when you click the complete button after executing the step.
+            <strong>Explicit Completion Rule:</strong> Visiting a topic does not complete it. Click "Mark Topic Complete" when you understand the mechanics.
           </div>
         </div>
       </aside>
@@ -1250,638 +1202,760 @@
         <article class="lesson-frame">
           <header class="lesson-header">
             <div class="lesson-badge-row">
-              <span class="meta-tag emerald">PRACTICAL STEP-BY-STEP</span>
-              <span class="meta-tag blue">AWS EC2 HARDENING</span>
-              <span class="meta-tag amber">GHCR PULL &amp; SMOKE TEST</span>
+              <span class="meta-tag rose">CI/CD STAGE 08</span>
+              <span class="meta-tag emerald">AUTOMATED ROLLBACK</span>
+              <span class="meta-tag amber">DEEP VISUAL REFERENCE</span>
             </div>
-            <h1>Docker Beginner Simulation: Stage 6 Practical Execution</h1>
+            <h1>Stage 8: Practice Rollback and Operate the Pipeline</h1>
             <p class="lesson-lead">
-              You have completed the theoretical principles for Stages 4, 5, and 6. Here is the exact, concrete sequence of terminal commands and cloud configurations required to provision, secure, authenticate, and smoke-test your real EC2 host using your real repository artifacts.
+              Anyone can deploy when code works. A real production engineer shines when things break. This reference guide breaks down the operational systems behind continuous delivery: instant container rollbacks, triaging across 5 failure domains, diagnosing Linux exit 137 OOM crashes, log rotation, and enterprise zero-secret architectures.
             </p>
           </header>
 
           <!-- ============================================================
-               TOPIC 1: REPOSITORY & GHCR READINESS
+               TOPIC 1: WHAT IS A ROLLBACK? (THE UNDO BUTTON)
                ============================================================ -->
           <section
             class="topic-section active"
-            data-id="topic-ghcr-readiness"
-            data-title="1. Repo &amp; GHCR Image Verification"
+            data-id="topic-what-is-rollback"
+            data-title="1. What is a Rollback? (The Undo Button)"
           >
-            <div class="topic-eyebrow">Step 01 / Prerequisites</div>
-            <h2 class="topic-heading">Current Repository Status &amp; GHCR Verification</h2>
+            <div class="topic-eyebrow">01 / The Core Idea</div>
+            <h2 class="topic-heading">What is a Rollback? The "Ctrl+Z" for Production</h2>
 
+            <p class="lead-paragraph">
+              Imagine you are editing an important essay on your computer. You accidentally delete three paragraphs. What do you do? You hit <strong>Ctrl + Z</strong> (Undo), and everything instantly returns to the way it was.
+            </p>
             <p>
-              In your <code>docker-beginner-simulation</code> project, the infrastructure artifacts are already authored:
+              In software deployment, a <strong>Rollback</strong> is that exact same "Undo" button.
+            </p>
+
+            <!-- DIAGRAM 1: Instant Tag Reversion vs. Code Recompilation -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Mechanism: 15-Minute Recompilation Nightmare vs. 2-Second Tag Reversion</span>
+              </div>
+              <div class="diagram-caption">
+                <strong>Why Containers Enable Instant Rollback:</strong> In traditional server setups (top), reverting requires Git reverts, npm installs, and recompilation while customers suffer downtime. In Docker Compose (bottom), the previous image layers are <em>already cached on EC2 disk</em>. Swapping <code>IMAGE_TAG</code> in <code>release.env</code> boots the good container in under 2 seconds!
+              </div>
+
+              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Rollback Mechanism Comparison Diagram">
+                <defs>
+                  <marker id="d1-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
+                  </marker>
+                  <marker id="d1-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
+                  </marker>
+                </defs>
+
+                <!-- TOP: TRADITIONAL RECOMPILATION -->
+                <rect x="15" y="15" width="910" height="125" rx="10" fill="var(--rose-soft)" stroke="var(--rose-line)" stroke-width="1.5" />
+                <text x="35" y="40" font-size="12" font-weight="700" fill="var(--rose-text)">TRADITIONAL SERVER DEPLOYMENT: THE 15-MINUTE PANIC</text>
+
+                <rect x="35" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
+                <text x="120" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Production Down</text>
+                <text x="120" y="100" text-anchor="middle" font-size="9" fill="var(--rose)">Bug deployed to live host</text>
+
+                <path d="M 205 87 L 245 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
+
+                <rect x="250" y="55" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.5" />
+                <text x="360" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">2. Git Revert &amp; Recompile</text>
+                <text x="360" y="95" text-anchor="middle" font-size="9" fill="var(--ink-2)">git checkout, pnpm install</text>
+                <text x="360" y="110" text-anchor="middle" font-size="9" fill="var(--rose)">tsc + vite build on EC2 (12 mins)</text>
+
+                <path d="M 470 87 L 510 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
+
+                <rect x="515" y="55" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
+                <text x="605" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. Host Process Restart</text>
+                <text x="605" y="100" text-anchor="middle" font-size="9" fill="var(--ink-muted)">pm2 restart / systemctl</text>
+
+                <path d="M 695 87 L 735 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
+
+                <rect x="740" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="2" />
+                <text x="825" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">💥 Prolonged Outage</text>
+                <text x="825" y="100" text-anchor="middle" font-size="9" fill="var(--rose-text)">Users see errors for 15m+</text>
+
+                <!-- BOTTOM: CONTAINER TAG ROLLBACK -->
+                <rect x="15" y="160" width="910" height="135" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
+                <text x="35" y="185" font-size="12" font-weight="700" fill="var(--emerald-text)">DOCKER IMMUTABLE TAG ROLLBACK: 2-SECOND TAG RESTORATION</text>
+
+                <rect x="35" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
+                <text x="120" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Healthcheck Fails</text>
+                <text x="120" y="245" text-anchor="middle" font-size="9" fill="var(--rose)">Polling probe detects 500</text>
+
+                <path d="M 205 232 L 245 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
+
+                <rect x="250" y="200" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+                <text x="360" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">2. Automated Tag Swap</text>
+                <text x="360" y="240" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--code-ink)">cp rollback.env release.env</text>
+                <text x="360" y="255" text-anchor="middle" font-size="8.5" fill="var(--ink-muted)">Restores sha-0f55b41 (0.01s)</text>
+
+                <path d="M 470 232 L 510 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
+
+                <rect x="515" y="200" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+                <text x="605" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">3. Docker Compose Swap</text>
+                <text x="605" y="240" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--code-ink)">docker compose up -d</text>
+                <text x="605" y="255" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Reuses cached layers on disk!</text>
+
+                <path d="M 695 232 L 735 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
+
+                <rect x="740" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="2" />
+                <text x="825" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">✓ Recovered in &lt;2s</text>
+                <text x="825" y="245" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Zero download, zero compile</text>
+              </svg>
+            </figure>
+
+            <h3>The Nightmare: How People Used to Roll Back</h3>
+            <p>
+              Before Docker containers, when a bad release broke production, panic ensued:
             </p>
             <ul>
-              <li><code>.github/workflows/ci.yml</code> defines the automated CI test pipeline and the <code>publish-images</code> job targeting <code>ghcr.io/s3nsh1-dev/docker-beginner-simulation-client</code> and <code>server</code> with immutable SHA tags.</li>
-              <li><code>docker-compose.prod.yml</code> defines the production contract: client on port 80, Express on private port 5000, and <code>env_file: ./server.env</code>.</li>
-              <li><code>server.env</code> points to your active Neon PostgreSQL database.</li>
-              <li><code>release.env</code> holds the release variable <code>IMAGE_TAG=sha-b94f0e5</code>.</li>
+              <li>Engineers scrambled to write a new "revert" commit in Git.</li>
+              <li>They waited 10 to 15 minutes for the server to download npm packages and recompile TypeScript while customers stared at broken screens.</li>
+              <li>Sometimes the recompile failed because the server was in a weird state!</li>
             </ul>
 
-            <div class="callout amber">
-              <div class="callout-title">⚠️ The Golden Rule: Publish Before Pulling</div>
-              <p>
-                The EC2 host cannot build images from source. Before starting EC2, the client and server images <strong>must exist in GitHub Container Registry</strong>. The <code>publish-images</code> job in <code>ci.yml</code> triggers on pushes to the <code>main</code> branch.
-              </p>
-            </div>
-
-            <h3>Action 1: Confirm or Trigger GHCR Image Publication</h3>
+            <h3>The Container Superpower: Instant Tag Reversion</h3>
             <p>
-              Ensure all your committed work is pushed to the <code>main</code> branch of your GitHub repository:
+              In our Todo App pipeline, we use <strong>immutable Docker images tagged with commit SHAs</strong> (like <code>sha-0f55b41</code>).
             </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Local Workstation (docker-beginner-simulation repo)</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># Check current git status
-git status
-
-# If you have pending commits, commit and push to main:
-git add .
-git commit -m "feat(ci): complete stage 4 and 5 production artifacts"
-git push origin main</code></pre>
-            </div>
-
-            <p>
-              Open GitHub in your browser: <code>https://github.com/s3nsh1-dev/docker-beginner-simulation/actions</code>. Confirm that the latest run on <code>main</code> ran all checks (Client, Server, E2E) and succeeded at <strong>Build &amp; Publish GHCR Images</strong>.
-            </p>
-
-            <h3>Action 2: Note Your Published Commit SHA Tag</h3>
-            <p>
-              Check the short Git commit SHA of that commit (e.g. <code>b94f0e5</code>). The published container tags in GHCR will be:
-            </p>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">GHCR Image Identifiers</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>ghcr.io/s3nsh1-dev/docker-beginner-simulation-client:sha-&lt;SHORT_SHA&gt;
-ghcr.io/s3nsh1-dev/docker-beginner-simulation-server:sha-&lt;SHORT_SHA&gt;
-
-# Example matching release.env:
-ghcr.io/s3nsh1-dev/docker-beginner-simulation-client:sha-b94f0e5
-ghcr.io/s3nsh1-dev/docker-beginner-simulation-server:sha-b94f0e5</code></pre>
-            </div>
-
-            <h3>Action 3: Generate a Least-Privilege Personal Access Token (PAT)</h3>
-            <p>
-              EC2 needs credentials to pull private GHCR packages. Never use your main account password or a token with repository write permissions.
-            </p>
-            <ol>
-              <li>Go to GitHub &rarr; <strong>Settings</strong> &rarr; <strong>Developer Settings</strong> &rarr; <strong>Personal Access Tokens</strong> &rarr; <strong>Tokens (classic)</strong>.</li>
-              <li>Click <strong>Generate new token (classic)</strong>.</li>
-              <li>Note: <code>ec2-todo-deploy-token</code>. Expiration: 30 days (or 90 days).</li>
-              <li>Under Scopes, check <strong>ONLY</strong>: <code>read:packages</code> (Download packages from GitHub Package Registry).</li>
-              <li>Generate and copy the token (starts with <code>ghp_...</code>). Keep it safe on your workstation for Step 3.</li>
-            </ol>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 2: AWS EC2 & SECURITY GROUP
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-ec2-setup"
-            data-title="2. AWS EC2 &amp; Security Group Setup"
-          >
-            <div class="topic-eyebrow">Step 02 / Cloud Perimeter</div>
-            <h2 class="topic-heading">AWS EC2 Launch &amp; Security Group Hardening</h2>
-
-            <p>
-              We launch a single Ubuntu 24.04 LTS instance. We configure AWS Security Groups at the hypervisor level to enforce the principle of least network privilege.
-            </p>
-
-            <div class="table-frame">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Setting</th>
-                    <th>Recommended Value</th>
-                    <th>Why This Choice</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>AMI</strong></td>
-                    <td><code>Ubuntu Server 24.04 LTS (HVM), SSD Volume Type</code></td>
-                    <td>Official modern Linux base, x86_64 architecture.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Instance Type</strong></td>
-                    <td><code>t3.micro</code> (or <code>t2.micro</code>)</td>
-                    <td>AWS Free Tier eligible, 1 vCPU, 1 GB RAM (sufficient for React Nginx + Express).</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Key Pair</strong></td>
-                    <td><code>todo-deploy-key.pem</code> (RSA / OpenSSH)</td>
-                    <td>Provides key-only SSH access. Never allow password authentication.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Storage</strong></td>
-                    <td><code>16 GiB gp3</code></td>
-                    <td>Provides ample space for Docker layers and cached images.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h3>Action 1: Configure Security Group Ingress Rules</h3>
-            <p>
-              When launching the instance, create a new Security Group named <code>todo-app-sg</code> with these exact rules:
-            </p>
-
-            <div class="table-frame">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th>Protocol &amp; Port</th>
-                    <th>Source</th>
-                    <th>Purpose</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>SSH</strong></td>
-                    <td><code>TCP 22</code></td>
-                    <td><code>My IP</code> (e.g. <code>203.0.113.50/32</code>)</td>
-                    <td>Restricts administrative shell access exclusively to your workstation.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>HTTP</strong></td>
-                    <td><code>TCP 80</code></td>
-                    <td><code>0.0.0.0/0</code> (Anywhere IPv4)</td>
-                    <td>Allows public visitors to reach your Nginx reverse proxy.</td>
-                  </tr>
-                  <tr style="background: var(--rose-soft); color: var(--rose-text);">
-                    <td><strong>CUSTOM</strong></td>
-                    <td><code>TCP 5432 &amp; 5000</code></td>
-                    <td><strong>BLOCKED (Do NOT add)</strong></td>
-                    <td>Database &amp; Express API remain isolated on the private Docker bridge network.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h3>Action 2: Harden SSH Key Permissions Locally</h3>
-            <p>
-              OpenSSH requires that private key files are readable <em>only</em> by their owner. If permissions are too open (<code>0644</code>), OpenSSH will reject the key with <code>WARNING: UNPROTECTED PRIVATE KEY FILE!</code>.
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Local Workstation Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># Move the downloaded key to your secure SSH folder
-mkdir -p ~/.ssh
-mv ~/Downloads/todo-deploy-key.pem ~/.ssh/
-
-# Apply mandatory owner-read-only permissions (chmod 400)
-chmod 400 ~/.ssh/todo-deploy-key.pem
-
-# Connect to your newly launched instance
-# (Replace &lt;EC2_PUBLIC_IP&gt; with your instance's IPv4 address from AWS Console)
-ssh -i ~/.ssh/todo-deploy-key.pem ubuntu@&lt;EC2_PUBLIC_IP&gt;</code></pre>
-            </div>
-
             <div class="callout emerald">
-              <div class="callout-title">✓ Connection Checkpoint</div>
+              <div class="callout-title">💡 The Key Insight</div>
               <p>
-                When prompted: <code>Are you sure you want to continue connecting (yes/no/[fingerprint])?</code> type <code>yes</code>. You are now inside your EC2 host terminal: <code>ubuntu@ip-172-31-xx-xx:~$</code>.
+                When you deploy a new container, the previous working container image is <strong>still sitting safely on your EC2 hard drive</strong>! It was never deleted.
               </p>
             </div>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 3: DOCKER & GHCR AUTH
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-docker-provisioning"
-            data-title="3. Docker Engine &amp; GHCR Authentication"
-          >
-            <div class="topic-eyebrow">Step 03 / Host Runtime</div>
-            <h2 class="topic-heading">Docker Engine Installation &amp; Private Registry Login</h2>
-
             <p>
-              Now that you are connected via SSH, provision the container engine. <strong>Do not run <code>apt install docker.io</code></strong> — that installs Ubuntu's outdated snapshot lacking the Compose v2 CLI plugin. We install official Docker CE directly from Docker's upstream repository.
-            </p>
-
-            <h3>Action 1: Install Official Docker CE &amp; Compose Plugin</h3>
-            <p>
-              Run this complete provisioning block inside the EC2 SSH session:
+              To undo a broken deployment, you don't rebuild anything. You simply change one line in <code>/opt/todo-app/release.env</code> back to the old tag:
             </p>
 
             <div class="code-snippet">
               <div class="code-header">
-                <span class="code-file">EC2 Host Terminal (Ubuntu 24.04 LTS)</span>
+                <span class="code-file">EC2 Host: Instant 2-Second Rollback</span>
                 <button class="copy-btn">Copy</button>
               </div>
-              <pre><code># 1. Update system package index and install prerequisite tools
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl gnupg
+              <pre><code># Point the tag back to the previous known-good commit
+echo "IMAGE_TAG=sha-0f55b41" > /opt/todo-app/release.env
 
-# 2. Add Docker's official GPG signing key
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
-
-# 3. Add official Docker repository to Apt sources
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
-  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-
-# 4. Install Docker Engine, CLI, Containerd, and Compose Plugin
-sudo apt-get update
-sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-
-# 5. Add 'ubuntu' user to docker group (enables non-root docker commands)
-sudo usermod -aG docker ubuntu
-
-# 6. Activate group permissions immediately in current shell
-newgrp docker
-
-# 7. Verify Docker works without sudo
-docker version
-docker compose version</code></pre>
+# Tell Docker Compose to swap the containers
+docker compose -f /opt/todo-app/docker-compose.prod.yml --env-file /opt/todo-app/release.env up -d</code></pre>
             </div>
-
-            <h3>Action 2: Authenticate with GHCR using <code>--password-stdin</code></h3>
             <p>
-              Log in to GitHub Container Registry using the Personal Access Token (PAT) you generated in Step 1.
-            </p>
-            <div class="callout rose">
-              <div class="callout-title">⚠️ Security Warning: Never use -p &lt;token&gt;</div>
-              <p>
-                Using <code>-p $TOKEN</code> reveals the credential to anyone running <code>ps aux</code> and logs it in <code>~/.bash_history</code>. Always pipe the token into <code>--password-stdin</code>.
-              </p>
-            </div>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host Terminal (Secure GHCR Login)</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># Replace YOUR_GITHUB_USERNAME with your GitHub handle (e.g. s3nsh1-dev)
-# Replace ghp_xxxx with your PAT token
-echo "ghp_YOUR_TOKEN_HERE" | docker login ghcr.io -u s3nsh1-dev --password-stdin</code></pre>
-            </div>
-
-            <p>
-              You should see the confirmation: <code>Login Succeeded</code>. Docker stores the authentication token in <code>~/.docker/config.json</code>.
+              Because Docker already has the old image layers cached on disk, it stops the broken container and boots the good one in <strong>less than 2 seconds</strong>. No compiling, no downloading, no panic.
             </p>
 
-            <h3>Action 3: Verify Image Pull from GHCR</h3>
+            <h3>How Our Pipeline Automates This: <code>rollback.env</code></h3>
             <p>
-              Prove that your credentials can pull the private images published by CI:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># Pull both images using your release SHA tag (e.g. sha-b94f0e5)
-docker pull ghcr.io/s3nsh1-dev/docker-beginner-simulation-client:sha-b94f0e5
-docker pull ghcr.io/s3nsh1-dev/docker-beginner-simulation-server:sha-b94f0e5
-
-# Verify images are stored on host disk
-docker images</code></pre>
-            </div>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 4: FILE DEPLOYMENT & PERMISSIONS
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-file-deployment"
-            data-title="4. Deployment Directory &amp; Permissions"
-          >
-            <div class="topic-eyebrow">Step 04 / Configuration</div>
-            <h2 class="topic-heading">Setting Up <code>/opt/todo-app</code> &amp; File Permissions</h2>
-
-            <p>
-              In production, we maintain a dedicated root directory <code>/opt/todo-app</code>. It contains only three configuration files:
+              In [`.github/workflows/ci.yml`](file:///home/user228/Local_Storage/development/WebDev/intentional-projects/docker-beginner-simulation/.github/workflows/ci.yml), our script creates a safety net before doing anything else:
             </p>
             <ol>
-              <li><code>docker-compose.prod.yml</code> — Defines the multi-container topology.</li>
-              <li><code>release.env</code> — Declares the current immutable <code>IMAGE_TAG</code>.</li>
-              <li><code>server.env</code> — Contains the Neon PostgreSQL database URL and port.</li>
+              <li>Before writing the new SHA, it makes a backup: <code>cp release.env rollback.env</code>.</li>
+              <li>It starts the new container and tests it.</li>
+              <li>If the health check fails, the <code>trap</code> triggers: <code>cp rollback.env release.env && docker compose up -d</code>.</li>
+              <li>Your users never suffer extended downtime!</li>
             </ol>
-
-            <h3>Action 1: Create Host Directory</h3>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>sudo mkdir -p /opt/todo-app
-sudo chown -R ubuntu:ubuntu /opt/todo-app
-cd /opt/todo-app</code></pre>
-            </div>
-
-            <h3>Action 2: Copy Deployment Files to EC2</h3>
-            <p>
-              You can transfer the files from your <strong>local workstation</strong> via <code>scp</code>, or create them directly in the EC2 terminal:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Option A: From Local Workstation via SCP</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># Run from inside docker-beginner-simulation on your local laptop:
-scp -i ~/.ssh/todo-deploy-key.pem \
-  docker-compose.prod.yml release.env server.env \
-  ubuntu@&lt;EC2_PUBLIC_IP&gt;:/opt/todo-app/</code></pre>
-            </div>
-
-            <p>
-              Alternatively, create them directly on the EC2 host:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Option B: Directly on EC2 Host Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># 1. Create docker-compose.prod.yml
-cat << 'EOF' > /opt/todo-app/docker-compose.prod.yml
-services:
-  client:
-    image: ghcr.io/s3nsh1-dev/docker-beginner-simulation-client:${IMAGE_TAG}
-    init: true
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    depends_on:
-      server:
-        condition: service_healthy
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  server:
-    image: ghcr.io/s3nsh1-dev/docker-beginner-simulation-server:${IMAGE_TAG}
-    restart: unless-stopped
-    expose:
-      - "5000"
-    env_file:
-      - ./server.env
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          'node -e "fetch(''http://localhost:5000/api/health'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"',
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-EOF
-
-# 2. Create release.env
-cat << 'EOF' > /opt/todo-app/release.env
-IMAGE_TAG=sha-b94f0e5
-EOF
-
-# 3. Create server.env (Neon PostgreSQL connection)
-cat << 'EOF' > /opt/todo-app/server.env
-DATABASE_URL=postgresql://neondb_owner:npg_XLH6srTOnD5J@ep-tiny-snow-b3xbjqhp-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-PORT=5000
-EOF</code></pre>
-            </div>
-
-            <h3>Action 3: Restrict File Permissions (chmod 600)</h3>
-            <p>
-              <code>server.env</code> contains your production database credentials. Lock it down so other users and processes cannot read it:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>chmod 600 /opt/todo-app/server.env
-chmod 600 /opt/todo-app/release.env
-ls -la /opt/todo-app</code></pre>
-            </div>
-
-            <h3>Action 4: Validate Configuration Dry-Run</h3>
-            <p>
-              Before launching, test that Docker Compose successfully resolves the environment variables without syntax errors:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>cd /opt/todo-app
-docker compose -f docker-compose.prod.yml --env-file release.env config</code></pre>
-            </div>
-
-            <p>
-              The output will display the fully rendered YAML specification with <code>${IMAGE_TAG}</code> replaced by <code>sha-b94f0e5</code>.
-            </p>
           </section>
 
           <!-- ============================================================
-               TOPIC 5: STACK LAUNCH & SMOKE TEST
+               TOPIC 2: SIMULATING A BREAKDOWN (THE FIRE DRILL)
                ============================================================ -->
           <section
             class="topic-section"
-            data-id="topic-smoke-testing"
-            data-title="5. Launch Stack &amp; 4-Tier Smoke Testing"
+            data-id="topic-fire-drill"
+            data-title="2. Simulating a Breakdown (The Fire Drill)"
           >
-            <div class="topic-eyebrow">Step 05 / Verification</div>
-            <h2 class="topic-heading">Stack Startup &amp; 4-Tier Smoke Test Verification</h2>
+            <div class="topic-eyebrow">02 / Hands-On Practice</div>
+            <h2 class="topic-heading">Simulating a Breakdown: Testing the Safety Net</h2>
 
-            <p>
-              With the files in place, launch the containers in detached mode and execute the four verification tiers required to prove Stage 6 acceptance criteria.
+            <p class="lead-paragraph">
+              You don't wait for a real building fire to find out if your fire alarm works. You run a fire drill. In Stage 8, we intentionally push a broken release to prove our automatic rollback safety net works under pressure.
             </p>
 
-            <h3>Action 1: Start Production Stack</h3>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>cd /opt/todo-app
-docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></pre>
-            </div>
-
-            <!-- Interactive Architecture Diagram -->
-            <div class="interactive-diagram">
+            <!-- Interactive Diagram -->
+            <figure class="diagram-figure">
               <div class="diagram-toolbar">
-                <span class="diagram-title">Interactive Mechanism: 4-Tier Verification Architecture</span>
-                <div class="sim-btn-group" id="diag-btn-group">
-                  <button class="sim-btn active" data-flow="all">Full Architecture</button>
-                  <button class="sim-btn" data-flow="tier1">Tier 1: Containers</button>
-                  <button class="sim-btn" data-flow="tier23">Tiers 2 &amp; 3: Local Probe</button>
-                  <button class="sim-btn" data-flow="tier4">Tier 4: Public Ingress</button>
+                <span class="diagram-title">Interactive Simulation: Normal Release vs. Broken Drill</span>
+                <div class="sim-btn-group" id="drill-btn-group">
+                  <button class="sim-btn active" data-flow="good">Normal Release (Green)</button>
+                  <button class="sim-btn" data-flow="bad">Broken Release (Drill)</button>
+                  <button class="sim-btn" data-flow="recovered">Auto-Rollback Triggered</button>
                 </div>
               </div>
 
-              <div class="diagram-caption" id="diag-caption">
-                <strong>Full Architecture:</strong> Traffic hits Security Group port 80 &rarr; Nginx container &rarr; private bridge network &rarr; Express server &rarr; remote Neon PostgreSQL database over SSL.
+              <div class="diagram-caption" id="drill-caption">
+                <strong>Normal Release:</strong> GitHub Actions pushes new image &rarr; EC2 starts container &rarr; Healthcheck probe returns 200 OK &rarr; Deployment passes!
               </div>
 
-              <svg viewBox="0 0 920 280" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" aria-label="EC2 Deployment Verification Architecture">
+              <svg viewBox="0 0 920 250" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" aria-label="Drill Simulation Flow Diagram">
                 <defs>
-                  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="d-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
                   </marker>
-                  <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="d-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
                   </marker>
-                  <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="d-arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
+                  </marker>
+                </defs>
+
+                <!-- Box 1: Commit -->
+                <g id="d-node-commit">
+                  <rect x="20" y="35" width="150" height="70" rx="8" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
+                  <text x="95" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--blue-text)">Merged Commit</text>
+                  <text id="d-txt-commit" x="95" y="80" text-anchor="middle" font-size="10" fill="var(--ink-muted)">main (sha-0f55b41)</text>
+                </g>
+
+                <!-- Box 2: Actions Runner -->
+                <g id="d-node-runner">
+                  <rect x="220" y="35" width="160" height="70" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5" />
+                  <text x="300" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">GitHub Actions</text>
+                  <text x="300" y="80" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Publish GHCR &amp; SSH Deploy</text>
+                </g>
+
+                <!-- Box 3: EC2 Host -->
+                <g id="d-node-ec2">
+                  <rect x="430" y="25" width="220" height="190" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2" />
+                  <text x="540" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">EC2 /opt/todo-app</text>
+                  
+                  <rect id="d-box-curr" x="450" y="65" width="180" height="35" rx="5" fill="var(--emerald-soft)" stroke="var(--emerald-line)" />
+                  <text id="d-txt-curr" x="540" y="87" text-anchor="middle" font-size="10" font-weight="600" fill="var(--emerald-text)">release.env (sha-0f55b41)</text>
+
+                  <rect id="d-box-back" x="450" y="110" width="180" height="35" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
+                  <text id="d-txt-back" x="540" y="132" text-anchor="middle" font-size="9" fill="var(--ink-muted)">rollback.env (sha-backup)</text>
+
+                  <rect id="d-box-status" x="450" y="155" width="180" height="40" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
+                  <text id="d-txt-status" x="540" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-muted)">Stack Running</text>
+                </g>
+
+                <!-- Box 4: Health Check Probe -->
+                <g id="d-node-health">
+                  <rect id="d-box-probe" x="700" y="35" width="190" height="70" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
+                  <text id="d-txt-health-h" x="795" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">GET /api/health</text>
+                  <text id="d-txt-health-s" x="795" y="80" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Status: 200 OK (Healthy)</text>
+                </g>
+
+                <!-- Wires -->
+                <path id="d-wire-1" d="M 170 70 L 220 70" stroke="var(--blue)" stroke-width="2" marker-end="url(#d-arrow-blue)" fill="none" />
+                <path id="d-wire-2" d="M 380 70 L 430 70" stroke="var(--blue)" stroke-width="2" marker-end="url(#d-arrow-blue)" fill="none" />
+                <path id="d-wire-3" d="M 650 70 L 700 70" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d-arrow-emerald)" fill="none" />
+              </svg>
+            </figure>
+
+            <h3>How to Perform the Drill</h3>
+            <p>
+              In our Todo server code, look at [`server/src/index.ts`](file:///home/user228/Local_Storage/development/WebDev/intentional-projects/docker-beginner-simulation/server/src/index.ts). The healthcheck endpoint is:
+            </p>
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">Normal /api/health endpoint</span>
+              </div>
+              <pre><code>app.get('/api/health', async (req, res) => {
+  // Checks PostgreSQL connection
+  const dbOk = await testDbConnection();
+  res.status(200).json({ status: 'ok', db: 'connected' });
+});</code></pre>
+            </div>
+
+            <p>
+              If you intentionally change that endpoint to throw an error:
+            </p>
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">Simulated Bug: server/src/index.ts</span>
+                <button class="copy-btn">Copy</button>
+              </div>
+              <pre><code>app.get('/api/health', (req, res) => {
+  // Simulating a critical database crash on boot!
+  res.status(500).json({ status: 'error', reason: 'simulated crash' });
+});</code></pre>
+            </div>
+
+            <h3>What Happens During the Drill</h3>
+            <ol>
+              <li>You commit and push the bug to <code>main</code>.</li>
+              <li>GitHub Actions builds the new image and tags it with the new SHA.</li>
+              <li>GHA SSHs into EC2: it saves <code>rollback.env</code>, pulls the buggy image, and starts it.</li>
+              <li>
+                The polling loop begins knocking on the door:
+                <br /><code>Waiting for stack to become healthy (attempt 1/12)...</code>
+                <br /><code>Waiting for stack to become healthy (attempt 2/12)...</code>
+                <br /><code>...attempt 12/12: Healthcheck failed!</code>
+              </li>
+              <li>
+                <strong>The Trap Activates:</strong> The script executes:
+                <br /><code>cp rollback.env release.env && docker compose up -d</code>
+              </li>
+              <li>
+                The previous working release is restored immediately!
+              </li>
+              <li>GitHub Actions exits with code 1, turning the pipeline badge <strong>RED</strong> to alert you that the release failed, but your users experienced zero outage.</li>
+            </ol>
+          </section>
+
+          <!-- ============================================================
+               TOPIC 3: THE 5 CRIME SCENES (FAILURE DOMAINS)
+               ============================================================ -->
+          <section
+            class="topic-section"
+            data-id="topic-failure-domains"
+            data-title="3. The 5 Crime Scenes (Failure Domains)"
+          >
+            <div class="topic-eyebrow">03 / Triaging</div>
+            <h2 class="topic-heading">The 5 Crime Scenes: Finding Where It Broke</h2>
+
+            <p class="lead-paragraph">
+              When a junior engineer says "deployment is broken!", they often guess randomly. A seasoned DevOps engineer thinks like a detective: <em>Which crime scene am I looking at?</em>
+            </p>
+
+            <p>
+              There are only 5 places where a CI/CD pipeline can fail:
+            </p>
+
+            <!-- DIAGRAM 3: Interactive Crime Scene Detective Board -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Interactive Detective Board: Inspecting the 5 Failure Domains</span>
+                <div class="sim-btn-group" id="crime-btn-group">
+                  <button class="sim-btn active" data-scene="1">1. Factory (CI)</button>
+                  <button class="sim-btn" data-scene="2">2. Warehouse (GHCR)</button>
+                  <button class="sim-btn" data-scene="3">3. Highway (SSH)</button>
+                  <button class="sim-btn" data-scene="4">4. Kitchen (Runtime)</button>
+                  <button class="sim-btn" data-scene="5">5. Front Door (Port 80)</button>
+                </div>
+              </div>
+
+              <div class="diagram-caption" id="crime-caption">
+                <strong>Crime Scene 1 (The Factory / CI Gate):</strong> TypeScript compiler errors, Playwright browser failures, or lint issues. The delivery truck never leaves; zero images are pushed to GHCR.
+              </div>
+
+              <svg viewBox="0 0 940 280" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="5 Crime Scenes Failure Domains Diagram">
+                <defs>
+                  <marker id="cs-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-muted)" />
+                  </marker>
+                </defs>
+
+                <!-- 5 Stations along the Pipeline Highway -->
+                <!-- Station 1 -->
+                <g id="cs-box-1">
+                  <rect x="15" y="40" width="165" height="130" rx="8" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2" />
+                  <text x="97" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">1. The Factory</text>
+                  <text x="97" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">GitHub Actions CI</text>
+                  <rect x="25" y="100" width="145" height="55" rx="5" fill="var(--surface)" stroke="var(--line)" />
+                  <text x="97" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--rose-text)">npm test / lint</text>
+                  <text x="97" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Pre-merge safety gate</text>
+                </g>
+
+                <path d="M 180 105 L 205 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
+
+                <!-- Station 2 -->
+                <g id="cs-box-2">
+                  <rect x="205" y="40" width="165" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+                  <text x="287" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">2. The Warehouse</text>
+                  <text x="287" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">GHCR Registry</text>
+                  <rect x="215" y="100" width="145" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
+                  <text x="287" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">docker push / pull</text>
+                  <text x="287" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Package permissions</text>
+                </g>
+
+                <path d="M 370 105 L 395 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
+
+                <!-- Station 3 -->
+                <g id="cs-box-3">
+                  <rect x="395" y="40" width="165" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+                  <text x="477" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. The Highway</text>
+                  <text x="477" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">SSH &amp; Security Group</text>
+                  <rect x="405" y="100" width="145" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
+                  <text x="477" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">port 22 / JIT IP</text>
+                  <text x="477" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Key &amp; Firewall rules</text>
+                </g>
+
+                <path d="M 560 105 L 585 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
+
+                <!-- Station 4 -->
+                <g id="cs-box-4">
+                  <rect x="585" y="40" width="165" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+                  <text x="667" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">4. The Kitchen</text>
+                  <text x="667" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">Container &amp; Database</text>
+                  <rect x="595" y="100" width="145" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
+                  <text x="667" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">server.env / Neon</text>
+                  <text x="667" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Runtime DB connection</text>
+                </g>
+
+                <path d="M 750 105 L 775 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
+
+                <!-- Station 5 -->
+                <g id="cs-box-5">
+                  <rect x="775" y="40" width="150" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+                  <text x="850" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">5. The Front Door</text>
+                  <text x="850" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">Public Ingress</text>
+                  <rect x="785" y="100" width="130" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
+                  <text x="850" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">Port 80 / 443</text>
+                  <text x="850" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Browser &amp; Phone traffic</text>
+                </g>
+
+                <!-- Diagnostic Inspector Bar -->
+                <rect x="15" y="195" width="910" height="70" rx="8" fill="var(--surface-2)" stroke="var(--line)" />
+                <text x="35" y="222" font-size="11" font-weight="700" fill="var(--ink)">Detective Diagnostic:</text>
+                <text id="cs-txt-error" x="180" y="222" font-size="10.5" font-family="var(--font-mono)" font-weight="600" fill="var(--rose-text)">Error: TypeError in TypeScript / Failing assertion in tests</text>
+                <text x="35" y="247" font-size="10" font-weight="600" fill="var(--ink-muted)">Fix Command:</text>
+                <text id="cs-txt-fix" x="180" y="247" font-size="10" font-family="var(--font-mono)" fill="var(--ink-2)">Run 'pnpm test' locally; fix code bugs before pushing to Git.</text>
+              </svg>
+            </figure>
+
+            <div class="table-frame">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Crime Scene</th>
+                    <th>Everyday Analogy</th>
+                    <th>What the Error Looks Like</th>
+                    <th>Where to Fix It</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. The Factory (CI Gate)</strong></td>
+                    <td>A part failed safety testing before leaving the assembly line.</td>
+                    <td>TypeScript compiler error, failing Playwright browser test, lint error.</td>
+                    <td>Fix the bug in your local code. Images are never built or pushed.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. The Warehouse (GHCR Registry)</strong></td>
+                    <td>The delivery truck driver forgot their security badge at the warehouse door.</td>
+                    <td><code>denied: installation not allowed to Write organization package</code> or <code>403 Forbidden</code>.</td>
+                    <td>Check GitHub token permissions: job needs <code>packages: write</code>, EC2 needs <code>read:packages</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. The Highway (SSH &amp; Firewall)</strong></td>
+                    <td>The highway has a roadblock and the delivery truck can't reach the city.</td>
+                    <td><code>ssh: connect to host ... port 22: Connection timed out</code> or <code>Permission denied (publickey)</code>.</td>
+                    <td>AWS Security Group port 22 closed to the runner, or wrong private key permissions (needs <code>chmod 400</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. The Kitchen (Runtime Container)</strong></td>
+                    <td>The stove won't light because the gas valve is turned off.</td>
+                    <td>Container boots and immediately exits. Server logs show <code>password authentication failed for user "neondb_owner"</code>.</td>
+                    <td>Check <code>/opt/todo-app/server.env</code> on EC2: bad <code>DATABASE_URL</code> or missing <code>sslmode=require</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>5. The Front Door (Public Ingress)</strong></td>
+                    <td>The restaurant is cooking food inside, but the front security gate is padlocked shut.</td>
+                    <td><code>curl http://localhost/api/health</code> works inside the EC2 terminal, but your phone browser hangs and times out.</td>
+                    <td>AWS Security Group inbound rules: Port 80 (HTTP) must be allowed for <code>0.0.0.0/0</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout blue">
+              <div class="callout-title">🔍 Detective's Rule of Thumb</div>
+              <p>
+                <strong>Never restart the server until you check the logs.</strong> If the failure is at the Warehouse (GHCR), restarting EC2 won't help. If the failure is at the Front Door (Security Group), editing Docker Compose won't help. Always identify the crime scene first!
+              </p>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               TOPIC 4: READING THE BLACK BOX (LOGS & EXIT 137)
+               ============================================================ -->
+          <section
+            class="topic-section"
+            data-id="topic-docker-logs"
+            data-title="4. Reading the Black Box &amp; The Exit 137 Mystery"
+          >
+            <div class="topic-eyebrow">04 / Host Hygiene</div>
+            <h2 class="topic-heading">Reading the Black Box: Logs &amp; The Exit 137 Mystery</h2>
+
+            <p class="lead-paragraph">
+              When an airplane has an issue, investigators recover the black box flight recorder. On an EC2 container host, Docker's logs are your black box.
+            </p>
+
+            <!-- DIAGRAM 4: Exit Code 137 Math & Log Rotation -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Mechanism: Exit Code 137 Math (OOM Killer) &amp; Circular Log Rotation</span>
+              </div>
+              <div class="diagram-caption">
+                <strong>Host Memory &amp; Disk Hygiene:</strong> Left: A <code>t3.micro</code> instance with 1GB RAM triggers the Linux OOM Killer (Signal 9 / Exit 137) when memory runs dry. Right: Docker's 30MB circular log buffer (<code>max-size: 10m</code>, <code>max-file: 3</code>) permanently shields the 8GB root disk from filling up.
+              </div>
+
+              <svg viewBox="0 0 940 300" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Exit 137 OOM and Log Rotation Diagram">
+                <!-- LEFT: EXIT 137 OOM KILLER -->
+                <rect x="20" y="20" width="435" height="260" rx="10" fill="var(--rose-soft)" stroke="var(--rose-line)" stroke-width="1.5" />
+                <text x="40" y="50" font-size="12" font-weight="700" fill="var(--rose-text)">THE MYSTERY OF EXIT CODE 137 (OOM KILLER)</text>
+
+                <!-- RAM Gauge Bar -->
+                <text x="40" y="80" font-size="10" font-weight="600" fill="var(--ink)">t3.micro Physical RAM (1,024 MB Total)</text>
+                
+                <rect x="40" y="90" width="395" height="30" rx="5" fill="var(--surface)" stroke="var(--line-strong)" />
+                <rect x="40" y="90" width="375" height="30" rx="5" fill="var(--rose)" />
+                <text x="237" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">98% Memory Consumed (Node.js Leak)</text>
+
+                <!-- Linux Kernel Callout -->
+                <rect x="40" y="140" width="395" height="120" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                <text x="55" y="165" font-size="10.5" font-weight="700" fill="var(--ink)">Kernel Decision: Out-Of-Memory Panic Avoidance</text>
+                
+                <text x="55" y="190" font-size="9.5" fill="var(--ink-2)">1. Host RAM reaches 0 MB; OS stability threatened.</text>
+                <text x="55" y="210" font-size="9.5" fill="var(--ink-2)">2. Kernel sends <strong style="color:var(--rose-text)">SIGKILL (Signal 9)</strong> to highest memory process.</text>
+                
+                <!-- Math Formula Badge -->
+                <rect x="55" y="222" width="365" height="28" rx="4" fill="var(--rose-soft)" stroke="var(--rose-line)" />
+                <text x="237" y="241" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--rose-text)">Linux Formula: 128 + 9 (SIGKILL) = Exit 137</text>
+
+                <!-- RIGHT: LOG ROTATION SHREDDER -->
+                <rect x="485" y="20" width="435" height="260" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
+                <text x="505" y="50" font-size="12" font-weight="700" fill="var(--emerald-text)">PREVENTING DISK FREEZE: 30 MB LOG ROTATION</text>
+
+                <text x="505" y="80" font-size="10" font-weight="600" fill="var(--ink)">/var/lib/docker/containers/ Log Archiving</text>
+
+                <!-- 3 Circular Log Files -->
+                <!-- File 1 (Oldest) -->
+                <g id="log-f1">
+                  <rect x="505" y="95" width="120" height="75" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                  <text x="565" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-muted)">server-1.log</text>
+                  <text x="565" y="140" text-anchor="middle" font-size="9" fill="var(--ink-muted)">10.0 MB (Archived)</text>
+                  <text x="565" y="155" text-anchor="middle" font-size="8.5" fill="var(--rose-text)">Auto-Deleted Next</text>
+                </g>
+
+                <!-- File 2 -->
+                <g id="log-f2">
+                  <rect x="642" y="95" width="120" height="75" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                  <text x="702" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">server-2.log</text>
+                  <text x="702" y="140" text-anchor="middle" font-size="9" fill="var(--ink-muted)">10.0 MB (Archived)</text>
+                  <text x="702" y="155" text-anchor="middle" font-size="8.5" fill="var(--blue)">Retained</text>
+                </g>
+
+                <!-- File 3 (Active) -->
+                <g id="log-f3">
+                  <rect x="780" y="95" width="120" height="75" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="2" />
+                  <text x="840" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">server-3.log</text>
+                  <text x="840" y="140" text-anchor="middle" font-size="9" fill="var(--emerald-text)">4.2 MB (Active)</text>
+                  <text x="840" y="155" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Currently Writing</text>
+                </g>
+
+                <!-- Summary Callout -->
+                <rect x="505" y="185" width="395" height="75" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                <text x="520" y="210" font-size="10" font-weight="700" fill="var(--ink)">Compose Policy: max-size: "10m", max-file: "3"</text>
+                <text x="520" y="230" font-size="9" fill="var(--ink-2)">• Total container logs can never exceed 30 MB.</text>
+                <text x="520" y="247" font-size="9" fill="var(--emerald-text)">✓ 8 GB root EBS disk never freezes due to console logging.</text>
+              </svg>
+            </figure>
+
+            <h3>How to Read Container Logs on EC2</h3>
+            <p>
+              Connect to your EC2 instance via SSH and run:
+            </p>
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">EC2 Host Terminal</span>
+                <button class="copy-btn">Copy</button>
+              </div>
+              <pre><code># 1. See all running and stopped containers
+docker compose -f /opt/todo-app/docker-compose.prod.yml ps -a
+
+# 2. Follow live logs from the backend Express server
+docker compose -f /opt/todo-app/docker-compose.prod.yml logs -f server
+
+# 3. View the last 50 lines of Nginx access logs
+docker compose -f /opt/todo-app/docker-compose.prod.yml logs --tail=50 client</code></pre>
+            </div>
+
+            <h3>The Mystery of Exit Code 137 (OOM Killer)</h3>
+            <p>
+              One day you run <code>docker compose ps</code> and see:
+            </p>
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">Terminal Output</span>
+              </div>
+              <pre><code>NAME                  STATUS
+todo-app-server-1     Exited (137) 2 minutes ago</code></pre>
+            </div>
+
+            <p>
+              Why <strong>137</strong>?
+            </p>
+            <ul>
+              <li>In Linux, when a program crashes normally, it exits with <code>1</code>.</li>
+              <li>When the operating system sends a forceful termination signal (<strong>SIGKILL</strong>, which is signal number <code>9</code>), Linux adds 128 to the signal number: <strong>128 + 9 = 137</strong>!</li>
+              <li>Exit code 137 means: <strong>The Linux kernel Out-Of-Memory (OOM) Killer stepped in and assassinated your container process!</strong></li>
+            </ul>
+
+            <div class="callout rose">
+              <div class="callout-title">🧠 The Memory Crunch on t3.micro</div>
+              <p>
+                A free-tier <code>t3.micro</code> instance has only <strong>1 GB of physical RAM</strong>. If Node.js experiences a memory leak, or if you run heavy database queries without limits, the host RAM drops to 0 MB. To save the operating system from crashing completely, Linux instantly kills the container using the most memory.
+              </p>
+            </div>
+
+            <h3>Preventing Disk Full Freezes: Log Rotation</h3>
+            <p>
+              Imagine an office where nobody ever empties the paper shredder or trash can. Eventually, paper piles up to the ceiling, blocking the doors!
+            </p>
+            <p>
+              By default, Docker saves every line of console text to <code>/var/lib/docker/containers/</code> forever. On an 8 GB disk, an active app can fill 100% of the hard drive in a few weeks. When disk usage reaches 100%, Docker freezes and SSH stops accepting logins!
+            </p>
+            <p>
+              This is why our [`docker-compose.prod.yml`](file:///home/user228/Local_Storage/development/WebDev/intentional-projects/docker-beginner-simulation/docker-compose.prod.yml) has an automatic garbage disposal policy on both services:
+            </p>
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">docker-compose.prod.yml (Automatic Log Shredder)</span>
+              </div>
+              <pre><code>logging:
+  driver: "json-file"
+  options:
+    max-size: "10m"   # Cap single log file at 10 MB
+    max-file: "3"     # Keep maximum 3 historical files (30 MB total)</code></pre>
+            </div>
+            <p>
+              Once a log file hits 10 MB, Docker archives it. When it reaches 3 files, it automatically deletes the oldest one. Your 8 GB disk is permanently safe.
+            </p>
+          </section>
+
+          <!-- ============================================================
+               TOPIC 5: THE ENTERPRISE ROADMAP (OIDC, SSM & ALB)
+               ============================================================ -->
+          <section
+            class="topic-section"
+            data-id="topic-enterprise-future"
+            data-title="5. The Enterprise Roadmap (OIDC, SSM &amp; Zero-Downtime)"
+          >
+            <div class="topic-eyebrow">05 / The Senior Engineer View</div>
+            <h2 class="topic-heading">The Enterprise Roadmap: How Tech Giants Deploy</h2>
+
+            <p class="lead-paragraph">
+              Congratulations! You have built a complete, production-grade delivery pipeline. To think like a Senior DevOps Engineer, here is how large technology companies evolve this exact foundation into enterprise-scale infrastructure.
+            </p>
+
+            <!-- DIAGRAM 5: Enterprise Architecture Trio -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Enterprise Security Architecture: OIDC, SSM &amp; Blue/Green Deployments</span>
+              </div>
+              <div class="diagram-caption">
+                <strong>From Startup to Enterprise Scale:</strong> Top: GitHub Actions OIDC replaces static IAM secrets with temporary cryptographically signed JWTs. Middle: AWS Systems Manager (SSM) closes public SSH port 22 entirely. Bottom: ALB Blue/Green deployment routes traffic between identical environments with 0 dropped packets.
+              </div>
+
+              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Enterprise OIDC SSM and Blue-Green Architecture Diagram">
+                <defs>
+                  <marker id="ent-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
+                  </marker>
+                  <marker id="ent-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
+                  </marker>
+                  <marker id="ent-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
                   </marker>
                 </defs>
 
-                <!-- Internet User -->
-                <g id="diag-node-browser">
-                  <rect x="20" y="40" width="140" height="60" rx="8" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
-                  <text x="90" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="var(--blue-text)">Web Browser</text>
-                  <text x="90" y="84" text-anchor="middle" font-size="10" fill="var(--ink-muted)">http://&lt;EC2_IP&gt;</text>
-                </g>
+                <!-- COLUMN 1: ZERO-SECRET OIDC -->
+                <rect x="15" y="25" width="290" height="260" rx="10" fill="var(--blue-soft)" stroke="var(--blue-line)" stroke-width="1.5" />
+                <text x="160" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--blue-text)">1. GitHub Actions OIDC</text>
+                <text x="160" y="70" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Zero Stored Static Secrets</text>
 
-                <!-- AWS SG Firewall -->
-                <g id="diag-node-sg">
-                  <rect x="200" y="25" width="120" height="230" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2" />
-                  <text x="260" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">SECURITY GROUP</text>
-                  <rect x="215" y="65" width="90" height="40" rx="5" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5" />
-                  <text x="260" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="var(--emerald-text)">ALLOW: 80</text>
-                  <text x="260" y="98" text-anchor="middle" font-size="8" fill="var(--ink-muted)">0.0.0.0/0</text>
-                  <rect x="215" y="125" width="90" height="40" rx="5" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5" />
-                  <text x="260" y="145" text-anchor="middle" font-size="10" font-weight="600" fill="var(--blue-text)">ALLOW: 22</text>
-                  <text x="260" y="158" text-anchor="middle" font-size="8" fill="var(--ink-muted)">My IP/32</text>
-                  <rect x="215" y="185" width="90" height="45" rx="5" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.5" />
-                  <text x="260" y="205" text-anchor="middle" font-size="9" font-weight="600" fill="var(--rose-text)">DROP: 5432</text>
-                  <text x="260" y="220" text-anchor="middle" font-size="8" fill="var(--rose-text)">No rule</text>
-                </g>
+                <rect x="30" y="85" width="260" height="50" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                <text x="160" y="105" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">GitHub OIDC Token Exchange</text>
+                <text x="160" y="122" text-anchor="middle" font-size="8.5" fill="var(--blue-text)">Cryptographic JWT signed by GitHub</text>
 
-                <!-- EC2 Docker Host -->
-                <rect x="360" y="25" width="360" height="230" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2" />
-                <text x="540" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">EC2 HOST (Ubuntu 24.04 · /opt/todo-app)</text>
+                <path d="M 160 135 L 160 160" stroke="var(--blue)" stroke-width="2" marker-end="url(#ent-arr-blue)" />
 
-                <!-- Client Container -->
-                <g id="diag-node-client">
-                  <rect x="385" y="70" width="140" height="70" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
-                  <text x="455" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">Client (Nginx)</text>
-                  <text x="455" y="112" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Port 80:80</text>
-                  <text x="455" y="127" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Static /dist + Proxy</text>
-                </g>
+                <rect x="30" y="165" width="260" height="105" rx="6" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.5" />
+                <text x="160" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">AWS IAM Role Assumption</text>
+                <text x="160" y="208" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• AWS verifies token signature</text>
+                <text x="160" y="225" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• Generates 15-minute temporary STS keys</text>
+                <text x="160" y="250" text-anchor="middle" font-size="9" font-weight="700" fill="var(--emerald-text)">✓ Zero secrets in repo settings!</text>
 
-                <!-- Server Container -->
-                <g id="diag-node-server">
-                  <rect x="560" y="70" width="140" height="70" rx="6" fill="var(--purple-soft)" stroke="var(--purple-line)" stroke-width="1.5" />
-                  <text x="630" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="var(--purple-text)">Server (Express 5)</text>
-                  <text x="630" y="112" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Expose 5000 (Internal)</text>
-                  <text x="630" y="127" text-anchor="middle" font-size="9" fill="var(--purple-text)">Healthcheck: /api/health</text>
-                </g>
+                <!-- COLUMN 2: ZERO-PORT AWS SSM -->
+                <rect x="325" y="25" width="290" height="260" rx="10" fill="var(--purple-soft)" stroke="var(--purple-line)" stroke-width="1.5" />
+                <text x="470" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--purple-text)">2. AWS SSM Session Manager</text>
+                <text x="470" y="70" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Zero Public Inbound Ports</text>
 
-                <!-- Docker Bridge Network Box -->
-                <rect x="385" y="165" width="315" height="45" rx="5" fill="var(--surface-2)" stroke="var(--line)" stroke-dasharray="3 3" />
-                <text x="542" y="192" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink-muted)">Docker Default Bridge Network (Private Inter-Container DNS)</text>
+                <rect x="340" y="85" width="260" height="50" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                <text x="470" y="105" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">Port 22 (SSH) DELETED</text>
+                <text x="470" y="122" text-anchor="middle" font-size="8.5" fill="var(--rose-text)">0.0.0.0/0 inbound rules eliminated</text>
 
-                <!-- Neon DB (External) -->
-                <g id="diag-node-db">
-                  <rect x="760" y="75" width="135" height="60" rx="8" fill="var(--amber-soft)" stroke="var(--amber-line)" stroke-width="1.5" />
-                  <text x="827" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-text)">Neon Postgres</text>
-                  <text x="827" y="118" text-anchor="middle" font-size="9" fill="var(--ink-muted)">SSL Port 5432</text>
-                </g>
+                <path d="M 470 135 L 470 160" stroke="var(--purple)" stroke-width="2" marker-end="url(#ent-arr-purple)" />
 
-                <!-- Connection Wires -->
-                <path id="wire-browser-sg" d="M 160 70 L 215 80" stroke="var(--blue)" stroke-width="2" marker-end="url(#arrow-blue)" fill="none" />
-                <path id="wire-sg-nginx" d="M 305 85 L 385 100" stroke="var(--emerald)" stroke-width="2" marker-end="url(#arrow-emerald)" fill="none" />
-                <path id="wire-nginx-server" d="M 525 105 L 560 105" stroke="var(--purple)" stroke-width="2" marker-end="url(#arrow-purple)" fill="none" />
-                <path id="wire-server-db" d="M 700 105 L 760 105" stroke="var(--amber)" stroke-width="2" fill="none" />
+                <rect x="340" y="165" width="260" height="105" rx="6" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.5" />
+                <text x="470" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="var(--purple-text)">Outbound Polling Agent</text>
+                <text x="470" y="208" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• EC2 dials outbound to AWS control plane</text>
+                <text x="470" y="225" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• Commands execute via encrypted channel</text>
+                <text x="470" y="250" text-anchor="middle" font-size="9" font-weight="700" fill="var(--purple-text)">✓ Immune to internet port scans</text>
+
+                <!-- COLUMN 3: BLUE/GREEN ZERO DOWNTIME -->
+                <rect x="635" y="25" width="290" height="260" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
+                <text x="780" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-text)">3. ALB Blue/Green Routing</text>
+                <text x="780" y="70" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Zero-Millisecond Downtime</text>
+
+                <!-- Load Balancer -->
+                <rect x="650" y="85" width="260" height="45" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+                <text x="780" y="105" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">Application Load Balancer (ALB)</text>
+                <text x="780" y="120" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Instant 100% target group weight shift</text>
+
+                <!-- Two Stacks -->
+                <rect x="650" y="145" width="125" height="120" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                <text x="712" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink-muted)">Blue Stack (Old)</text>
+                <text x="712" y="188" text-anchor="middle" font-size="8.5" fill="var(--ink-faint)">Active release</text>
+                <text x="712" y="235" text-anchor="middle" font-size="8.5" fill="var(--rose-text)">Drains traffic &rarr;</text>
+                <text x="712" y="252" text-anchor="middle" font-size="8.5" fill="var(--ink-muted)">Gracefully dies</text>
+
+                <rect x="785" y="145" width="125" height="120" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+                <text x="847" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--emerald-text)">Green Stack (New)</text>
+                <text x="847" y="188" text-anchor="middle" font-size="8.5" fill="var(--emerald)">Boots in isolation</text>
+                <text x="847" y="235" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Healthcheck 200 OK</text>
+                <text x="847" y="252" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--emerald-text)">Receives 100% traffic</text>
               </svg>
-            </div>
+            </figure>
 
-            <h3>Action 2: Execute the 4-Tier Verification Suite</h3>
+            <h3>1. No Passwords, No Keys: GitHub Actions OIDC</h3>
+            <p>
+              In Stage 7, we stored an AWS Access Key in GitHub Secrets. But what if someone leaks that secret?
+            </p>
+            <p>
+              Enterprises use <strong>OpenID Connect (OIDC)</strong>. Think of OIDC like a digital passport:
+            </p>
+            <ul>
+              <li>When the runner boots, GitHub signs a temporary digital badge saying: <em>"This is repo s3nsh1-dev running on main."</em></li>
+              <li>The runner hands the badge to AWS IAM. AWS verifies GitHub's signature and gives the runner temporary credentials valid for just 15 minutes.</li>
+              <li><strong>Zero static passwords or keys are stored in GitHub Secrets!</strong></li>
+            </ul>
 
-            <div class="callout blue" style="margin-bottom: 1.5rem;">
-              <div class="callout-title">Tier 1: Container Lifecycle &amp; Health Probe</div>
-              <p>Inside the EC2 terminal, verify that both containers are running and the server healthcheck has transitioned to <code>healthy</code>:</p>
-              <div class="code-snippet">
-                <pre><code>docker compose -f docker-compose.prod.yml --env-file release.env ps
+            <h3>2. Zero Open Doors: AWS Systems Manager (SSM)</h3>
+            <p>
+              In our project, we use Just-In-Time whitelisting for port 22. In enterprise banking or healthcare clouds, <strong>port 22 is deleted completely</strong>:
+            </p>
+            <ul>
+              <li>The EC2 server sits inside a private cloud network with no public IP address.</li>
+              <li>It connects <em>outbound</em> to AWS Systems Manager.</li>
+              <li>Deployment commands are sent through AWS's encrypted internal control plane via <code>aws ssm send-command</code>. Hackers on the internet see 0 open ports.</li>
+            </ul>
 
-# Expected Output:
-# NAME                   IMAGE                                                    COMMAND                  SERVICE   STATUS                    PORTS
-# todo-app-client-1      ghcr.io/s3nsh1-dev/docker-beginner-simulation-client:... "/docker-entrypoint.…"   client    running                   0.0.0.0:80->80/tcp
-# todo-app-server-1      ghcr.io/s3nsh1-dev/docker-beginner-simulation-server:... "node dist/index.js"     server    running (healthy)         5000/tcp</code></pre>
-              </div>
-            </div>
+            <h3>3. The Two-Room Analogy: Blue-Green Zero Downtime</h3>
+            <p>
+              When <code>docker compose up -d</code> swaps containers, there is a tiny split-second hiccup (a few milliseconds) while Nginx rebinds.
+            </p>
+            <p>
+              To eliminate even a millisecond of dropped connections, companies use <strong>Blue-Green Deployments</strong>:
+            </p>
+            <ul>
+              <li><strong>The Analogy:</strong> Instead of redecorating a restaurant dining room while guests are eating dinner, you prepare a second identical dining room next door ("Green Room"). Once the food is ready and inspected, you politely guide new guests into the Green Room and quietly clean up the old Blue Room.</li>
+              <li><strong>In AWS:</strong> An <strong>Application Load Balancer (ALB)</strong> routes all live web traffic. A brand new EC2 stack boots the new release. Only after the healthcheck returns <code>200 OK</code> does the load balancer instantly flip traffic over to the new stack with zero dropped packets.</li>
+            </ul>
 
-            <div class="callout blue" style="margin-bottom: 1.5rem;">
-              <div class="callout-title">Tier 2: Host Localhost Nginx Port 80 Response</div>
-              <p>Confirm Nginx is actively listening and responding on port 80 inside the host:</p>
-              <div class="code-snippet">
-                <pre><code>curl -I http://localhost
-
-# Expected Output:
-# HTTP/1.1 200 OK
-# Server: nginx/...
-# Content-Type: text/html</code></pre>
-              </div>
-            </div>
-
-            <div class="callout emerald" style="margin-bottom: 1.5rem;">
-              <div class="callout-title">Tier 3: Deep Database Query via Reverse Proxy</div>
-              <p>Hit the health endpoint through Nginx. This exercises Nginx &rarr; Express 5 &rarr; Neon PostgreSQL (running <code>SELECT 1;</code>):</p>
-              <div class="code-snippet">
-                <pre><code>curl -s http://localhost/api/health
-
-# Expected Output:
-# {"status":"ok","db":"connected","timestamp":"2026-11-12T..."}</code></pre>
-              </div>
-            </div>
-
-            <div class="callout emerald" style="margin-bottom: 1.5rem;">
-              <div class="callout-title">Tier 4: External Public IP Ingress &amp; Full CRUD</div>
-              <p>From your <strong>local laptop browser</strong>, navigate to your EC2 instance's public IPv4 address:</p>
-              <div class="code-snippet">
-                <pre><code>http://&lt;EC2_PUBLIC_IP&gt;</code></pre>
-              </div>
+            <div class="callout emerald">
+              <div class="callout-title">🎓 Curriculum Fully Complete!</div>
               <p>
-                <strong>Perform final UI checks:</strong>
+                From writing your first multi-stage Dockerfile and building disposable integration tests to publishing immutable SHA packages on GHCR, securing AWS firewalls, automating continuous delivery, and mastering rollbacks—you now possess the complete end-to-end container delivery skillset!
               </p>
-              <ol>
-                <li>The React Todo dashboard renders cleanly.</li>
-                <li>Add a test task: <code>"Verify Stage 6 EC2 deployment"</code>.</li>
-                <li>Toggle the task to completed.</li>
-                <li>Refresh the browser page: confirm the task state persists from Neon PostgreSQL!</li>
-              </ol>
             </div>
-
-            <h3>Stage 6 Complete: Ready for Stage 7 Continuous Deployment</h3>
-            <p>
-              Congratulations! Your EC2 instance is fully hardened, Docker Engine is installed via upstream repositories, GHCR authentication is isolated with a read-only token, file permissions are locked down with <code>chmod 600</code>, and the multi-container stack passes all four healthcheck tiers.
-            </p>
-            <p>
-              You are now ready to take the <strong>Stage 6 Assessment in MCQ.html</strong> and proceed to <strong>Stage 7</strong> (Automating SSH deployment directly from GitHub Actions)!
-            </p>
           </section>
 
-          <!-- Footer Navigation -->
+          <!-- Footer Actions -->
           <footer class="lesson-footer">
             <button class="btn-complete" id="complete-btn" aria-pressed="false">
               <span class="btn-check-icon" aria-hidden="true">✓</span>
@@ -1910,9 +1984,10 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
       (function () {
         "use strict";
 
-        const STORAGE_KEY_TOPIC = "learning-ai:stage-6-practical:active-topic";
-        const STORAGE_KEY_PROGRESS = "learning-ai:stage-6-practical:completed-topics";
-        const STORAGE_KEY_THEME = "learning-ai:stage-6-practical:theme";
+        const STORAGE_KEY = "learning-ai:cicd-ghcr-ec2:stage-08-reference";
+        const STORAGE_KEY_TOPIC = `${STORAGE_KEY}:topic`;
+        const STORAGE_KEY_PROGRESS = `${STORAGE_KEY}:progress`;
+        const STORAGE_KEY_THEME = `${STORAGE_KEY}:theme`;
 
         const topicSections = Array.from(document.querySelectorAll(".topic-section"));
         const topicIds = topicSections.map((sec) => sec.dataset.id);
@@ -1933,7 +2008,7 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
           currentTopic = savedTopic;
         }
 
-        // DOM elements
+        // DOM Elements
         const navContainer = document.getElementById("topic-nav-container");
         const progressBar = document.getElementById("progress-bar");
         const progressText = document.getElementById("progress-text");
@@ -1951,7 +2026,7 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
         const helpClose = document.getElementById("help-close");
         const themeSelect = document.getElementById("theme-select");
 
-        // Theme Handling
+        // Theme management
         function applyTheme(theme) {
           const activeTheme = theme || localStorage.getItem(STORAGE_KEY_THEME) || "system";
           themeSelect.value = activeTheme;
@@ -1968,7 +2043,7 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
           applyTheme(val);
         });
 
-        // Sidebar Toggle
+        // Sidebar toggle
         sidebarToggleBtn.addEventListener("click", () => {
           if (window.innerWidth <= 860) {
             shell.classList.toggle("sidebar-open");
@@ -1989,7 +2064,7 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
           shell.classList.remove("sidebar-open");
         });
 
-        // Help Panel
+        // Help panel
         helpToggle.addEventListener("click", () => {
           helpPanel.hidden = false;
           helpToggle.setAttribute("aria-expanded", "true");
@@ -2007,7 +2082,7 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
           }
         });
 
-        // Build Nav Buttons
+        // Generate navigation buttons
         topicSections.forEach((sec, idx) => {
           const btn = document.createElement("button");
           btn.className = "topic-nav-btn";
@@ -2070,7 +2145,8 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
           });
 
           document.querySelectorAll(".topic-nav-btn").forEach((btn) => {
-            const isActive = btn.dataset.id === currentTopic;
+            const id = btn.dataset.id;
+            const isActive = id === currentTopic;
             btn.classList.toggle("active", isActive);
             btn.setAttribute("aria-selected", String(isActive));
           });
@@ -2136,7 +2212,7 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
           }
         });
 
-        // Copy Code Buttons
+        // Copy buttons
         document.querySelectorAll(".copy-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const pre = btn.closest(".code-snippet").querySelector("pre code");
@@ -2156,50 +2232,155 @@ docker compose -f docker-compose.prod.yml --env-file release.env up -d</code></p
           });
         });
 
-        // Interactive Mechanism Diagram Switcher
-        const diagBtns = Array.from(document.querySelectorAll("#diag-btn-group .sim-btn"));
-        const diagCaption = document.getElementById("diag-caption");
-        const wireBrowserSg = document.getElementById("wire-browser-sg");
-        const wireSgNginx = document.getElementById("wire-sg-nginx");
-        const wireNginxServer = document.getElementById("wire-nginx-server");
-        const wireServerDb = document.getElementById("wire-server-db");
+        // Interactive Drill Diagram Switcher (Topic 2)
+        const drillBtns = Array.from(document.querySelectorAll("#drill-btn-group .sim-btn"));
+        const drillCaption = document.getElementById("drill-caption");
+        const boxCurr = document.getElementById("d-box-curr");
+        const txtCurr = document.getElementById("d-txt-curr");
+        const boxBack = document.getElementById("d-box-back");
+        const txtBack = document.getElementById("d-txt-back");
+        const boxProbe = document.getElementById("d-box-probe");
+        const txtHealthH = document.getElementById("d-txt-health-h");
+        const txtHealthS = document.getElementById("d-txt-health-s");
+        const wire3 = document.getElementById("d-wire-3");
+        const txtCommit = document.getElementById("d-txt-commit");
 
-        const diagDescriptions = {
-          all: "<strong>Full Architecture:</strong> Traffic hits Security Group port 80 &rarr; Nginx container &rarr; private bridge network &rarr; Express server &rarr; remote Neon PostgreSQL database over SSL.",
-          tier1: "<strong>Tier 1 (Host Containers):</strong> Both client and server containers are running under Docker daemon. The server healthcheck runs locally inside the container every 10 seconds.",
-          tier23: "<strong>Tiers 2 &amp; 3 (Local Probes):</strong> <code>curl -I http://localhost</code> tests Nginx port 80 binding. <code>curl http://localhost/api/health</code> exercises Nginx proxy &rarr; Express API &rarr; Neon PostgreSQL <code>SELECT 1;</code>.",
-          tier4: "<strong>Tier 4 (Public Ingress):</strong> Remote browser sends HTTP request to EC2 Public IPv4 on port 80. Security Group allows port 80; Nginx serves the React bundle and proxies API requests seamlessly."
+        const drillDescriptions = {
+          good: "<strong>Normal Release:</strong> GitHub Actions pushes new image &rarr; EC2 starts container &rarr; Healthcheck probe returns 200 OK &rarr; Deployment passes!",
+          bad: "<strong>Broken Release (The Fire Drill):</strong> Buggy container starts. The healthcheck probe fails 12 times in a row. GHA detects the failure and enters the rescue block.",
+          recovered: "<strong>Automatic Rollback Triggered:</strong> Script restores <code>rollback.env</code>, relaunches the previous healthy container in &lt;2s, and exits 1 to alert developers without dropping users."
         };
 
-        diagBtns.forEach((btn) => {
+        drillBtns.forEach((btn) => {
           btn.addEventListener("click", () => {
             const flow = btn.dataset.flow;
-            diagBtns.forEach((b) => b.classList.toggle("active", b === btn));
-            if (diagCaption && diagDescriptions[flow]) {
-              diagCaption.innerHTML = diagDescriptions[flow];
+            drillBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            if (drillCaption && drillDescriptions[flow]) {
+              drillCaption.innerHTML = drillDescriptions[flow];
             }
 
-            if (wireBrowserSg && wireSgNginx && wireNginxServer && wireServerDb) {
-              if (flow === "tier1") {
-                wireBrowserSg.style.opacity = "0.2";
-                wireSgNginx.style.opacity = "0.2";
-                wireNginxServer.style.opacity = "1";
-                wireServerDb.style.opacity = "0.2";
-              } else if (flow === "tier23") {
-                wireBrowserSg.style.opacity = "0.2";
-                wireSgNginx.style.opacity = "1";
-                wireNginxServer.style.opacity = "1";
-                wireServerDb.style.opacity = "1";
-              } else if (flow === "tier4") {
-                wireBrowserSg.style.opacity = "1";
-                wireSgNginx.style.opacity = "1";
-                wireNginxServer.style.opacity = "0.2";
-                wireServerDb.style.opacity = "0.2";
-              } else {
-                wireBrowserSg.style.opacity = "1";
-                wireSgNginx.style.opacity = "1";
-                wireNginxServer.style.opacity = "1";
-                wireServerDb.style.opacity = "1";
+            if (flow === "bad") {
+              txtCommit.textContent = "broken-fix (sha-bad999)";
+              boxCurr.setAttribute("fill", "var(--rose-soft)");
+              boxCurr.setAttribute("stroke", "var(--rose)");
+              txtCurr.textContent = "release.env (sha-bad999)";
+              txtCurr.setAttribute("fill", "var(--rose-text)");
+
+              boxBack.setAttribute("fill", "var(--emerald-soft)");
+              boxBack.setAttribute("stroke", "var(--emerald-line)");
+              txtBack.textContent = "rollback.env (sha-0f55b41 ✓)";
+              txtBack.setAttribute("fill", "var(--emerald-text)");
+
+              boxProbe.setAttribute("fill", "var(--rose-soft)");
+              boxProbe.setAttribute("stroke", "var(--rose)");
+              txtHealthH.setAttribute("fill", "var(--rose-text)");
+              txtHealthS.setAttribute("fill", "var(--rose-text)");
+              txtHealthS.textContent = "Status: 500 FAIL (Attempt 12/12)";
+
+              wire3.setAttribute("stroke", "var(--rose)");
+              wire3.setAttribute("marker-end", "url(#d-arrow-rose)");
+            } else if (flow === "recovered") {
+              txtCommit.textContent = "Rollback Engaged";
+              boxCurr.setAttribute("fill", "var(--emerald-soft)");
+              boxCurr.setAttribute("stroke", "var(--emerald)");
+              txtCurr.textContent = "release.env (sha-0f55b41 Restored)";
+              txtCurr.setAttribute("fill", "var(--emerald-text)");
+
+              boxBack.setAttribute("fill", "var(--surface-2)");
+              boxBack.setAttribute("stroke", "var(--line)");
+              txtBack.textContent = "rollback.env (Standby)";
+              txtBack.setAttribute("fill", "var(--ink-muted)");
+
+              boxProbe.setAttribute("fill", "var(--emerald-soft)");
+              boxProbe.setAttribute("stroke", "var(--emerald)");
+              txtHealthH.setAttribute("fill", "var(--emerald-text)");
+              txtHealthS.setAttribute("fill", "var(--emerald-text)");
+              txtHealthS.textContent = "Status: 200 OK (Restored Live)";
+
+              wire3.setAttribute("stroke", "var(--emerald)");
+              wire3.setAttribute("marker-end", "url(#d-arrow-emerald)");
+            } else {
+              txtCommit.textContent = "main (sha-0f55b41)";
+              boxCurr.setAttribute("fill", "var(--emerald-soft)");
+              boxCurr.setAttribute("stroke", "var(--emerald-line)");
+              txtCurr.textContent = "release.env (sha-0f55b41)";
+              txtCurr.setAttribute("fill", "var(--emerald-text)");
+
+              boxBack.setAttribute("fill", "var(--surface-2)");
+              boxBack.setAttribute("stroke", "var(--line)");
+              txtBack.textContent = "rollback.env (Backup)";
+              txtBack.setAttribute("fill", "var(--ink-muted)");
+
+              boxProbe.setAttribute("fill", "var(--emerald-soft)");
+              boxProbe.setAttribute("stroke", "var(--emerald)");
+              txtHealthH.setAttribute("fill", "var(--emerald-text)");
+              txtHealthS.setAttribute("fill", "var(--emerald-text)");
+              txtHealthS.textContent = "Status: 200 OK (Healthy)";
+
+              wire3.setAttribute("stroke", "var(--emerald)");
+              wire3.setAttribute("marker-end", "url(#d-arrow-emerald)");
+            }
+          });
+        });
+
+        // Interactive Crime Scene Detective Board (Topic 3)
+        const crimeBtns = Array.from(document.querySelectorAll("#crime-btn-group .sim-btn"));
+        const crimeCaption = document.getElementById("crime-caption");
+        const txtError = document.getElementById("cs-txt-error");
+        const txtFix = document.getElementById("cs-txt-fix");
+
+        const crimeData = {
+          "1": {
+            caption: "<strong>Crime Scene 1 (The Factory / CI Gate):</strong> TypeScript compiler errors, Playwright browser failures, or lint issues. The delivery truck never leaves; zero images are pushed to GHCR.",
+            error: "TypeError: Property 'name' does not exist / Failing assertion in Playwright test",
+            fix: "Run 'pnpm test' locally; fix code bugs in local repo before pushing."
+          },
+          "2": {
+            caption: "<strong>Crime Scene 2 (The Warehouse / GHCR Registry):</strong> Registry authentication failures. GitHub token permissions lack 'packages: write' on CI runner or 'read:packages' on EC2.",
+            error: "denied: installation not allowed to Write organization package / 403 Forbidden",
+            fix: "Verify workflow has 'permissions: packages: write' and EC2 has valid read-only GHCR token."
+          },
+          "3": {
+            caption: "<strong>Crime Scene 3 (The Highway / SSH & Firewall):</strong> Network transport failures. Port 22 is blocked in the AWS Security Group or the private key has incorrect file permissions.",
+            error: "ssh: connect to host 3.7.136.55 port 22: Connection timed out / Permission denied (publickey)",
+            fix: "Ensure JIT IP whitelisting runs, verify EC2_SSH_KEY in GitHub secrets, run chmod 400 on key."
+          },
+          "4": {
+            caption: "<strong>Crime Scene 4 (The Kitchen / Runtime Container):</strong> Application boot crash. Container starts and immediately halts due to bad database credentials or missing SSL flags.",
+            error: "password authentication failed for user 'neondb_owner' / neon connection error",
+            fix: "Inspect /opt/todo-app/server.env on EC2; verify DATABASE_URL and sslmode=require."
+          },
+          "5": {
+            caption: "<strong>Crime Scene 5 (The Front Door / Public Ingress):</strong> Inbound network firewall block. Container stack is healthy internally, but port 80 is not open to 0.0.0.0/0.",
+            error: "curl http://localhost/api/health succeeds on EC2, but external browser times out",
+            fix: "Open AWS EC2 Security Group inbound rules: Allow HTTP (port 80) from 0.0.0.0/0."
+          }
+        };
+
+        crimeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const scene = btn.dataset.scene;
+            crimeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+
+            if (crimeCaption && crimeData[scene]) {
+              crimeCaption.innerHTML = crimeData[scene].caption;
+              txtError.textContent = crimeData[scene].error;
+              txtFix.textContent = crimeData[scene].fix;
+            }
+
+            // Highlight the active station in the SVG
+            for (let i = 1; i <= 5; i++) {
+              const box = document.querySelector(`#cs-box-${i} rect:first-child`);
+              if (box) {
+                if (String(i) === scene) {
+                  box.setAttribute("fill", "var(--rose-soft)");
+                  box.setAttribute("stroke", "var(--rose)");
+                  box.setAttribute("stroke-width", "2");
+                } else {
+                  box.setAttribute("fill", "var(--surface)");
+                  box.setAttribute("stroke", "var(--line-strong)");
+                  box.setAttribute("stroke-width", "1.5");
+                }
               }
             }
           });

@@ -1,1 +1,1 @@
-Stages 7 & 8: Deploy from Main, Automated Rollback & Pipeline Operations
+Stage 1 & 2: Reverse Proxy Architecture & The Dedicated Gateway

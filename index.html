@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Continuous Deployment &amp; Pipeline Operations · Stages 7 &amp; 8</title>
+    <title>Stages 1 &amp; 2: Reverse Proxy Architecture &amp; The Dedicated Gateway · Visual Explainer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -12,7 +12,7 @@
     />
     <style>
       /* ==================================================================
-         Learning Reader — Minimal Reading-First Stylesheet (Stages 7 & 8)
+         Learning Reader — Minimal Reading-First Stylesheet (Reverse Proxy Stages 1 & 2)
          Standard Lexend typography across body, controls, and headings.
          Fluid, full-width responsive layout (Strictly no centered shells or max-width).
          ================================================================== */
@@ -500,32 +500,29 @@
         font-size: 0.76rem;
         font-weight: 500;
         color: var(--ink-muted);
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.4rem;
       }
 
-      .progress-track {
-        display: block;
+      .progress-bar-track {
         height: 6px;
-        border-radius: 999px;
         background: var(--line);
+        border-radius: 3px;
         overflow: hidden;
       }
 
       .progress-bar-fill {
-        display: block;
         height: 100%;
+        background: var(--blue);
+        border-radius: 3px;
         width: 0%;
-        background: linear-gradient(90deg, var(--blue), var(--emerald));
-        border-radius: 999px;
-        transition: width 0.3s ease;
+        transition: width 0.25s ease;
       }
 
       .topic-nav {
+        margin-top: 1.25rem;
         display: flex;
         flex-direction: column;
-        gap: 0.3rem;
-        margin-top: 1rem;
-        flex: 1;
+        gap: 0.35rem;
       }
 
       .topic-nav-btn {
@@ -533,28 +530,31 @@
         align-items: center;
         gap: 0.65rem;
         width: 100%;
-        text-align: left;
         padding: 0.6rem 0.75rem;
+        text-align: left;
         border: 1px solid transparent;
-        border-radius: 8px;
+        border-radius: 6px;
         background: transparent;
-        font-family: var(--font-ui);
-        font-size: 0.86rem;
-        line-height: 1.35;
         color: var(--ink-2);
+        font-family: var(--font-ui);
+        font-size: 0.84rem;
+        font-weight: 500;
         cursor: pointer;
         transition: all 0.15s ease;
       }
       .topic-nav-btn:hover {
         background: var(--surface-2);
         color: var(--ink);
-        border-color: var(--line);
       }
       .topic-nav-btn.active {
         background: var(--blue-soft);
         color: var(--blue-text);
         border-color: var(--blue-line);
         font-weight: 600;
+      }
+      .topic-nav-btn.completed .topic-num {
+        background: var(--emerald);
+        color: #ffffff;
       }
 
       .topic-num {
@@ -565,22 +565,12 @@
         height: 22px;
         border-radius: 50%;
         background: var(--surface-2);
-        border: 1px solid var(--line);
         font-family: var(--font-mono);
         font-size: 0.72rem;
         font-weight: 600;
         color: var(--ink-muted);
         flex-shrink: 0;
-      }
-      .topic-nav-btn.active .topic-num {
-        background: var(--blue);
-        color: #ffffff;
-        border-color: var(--blue);
-      }
-      .topic-nav-btn.completed .topic-num {
-        background: var(--emerald-soft);
-        color: var(--emerald-text);
-        border-color: var(--emerald-line);
+        transition: all 0.15s ease;
       }
 
       .topic-nav-title {
@@ -591,9 +581,10 @@
       }
 
       .topic-check-icon {
-        font-size: 0.78rem;
-        color: var(--emerald);
         opacity: 0;
+        color: var(--emerald);
+        font-size: 0.9rem;
+        font-weight: 700;
         transition: opacity 0.15s ease;
       }
       .topic-nav-btn.completed .topic-check-icon {
@@ -601,16 +592,12 @@
       }
 
       .sidebar-footnote {
-        font-size: 0.76rem;
-        color: var(--ink-muted);
-        padding-top: 1rem;
+        margin-top: auto;
+        padding-top: 1.25rem;
+        font-size: 0.72rem;
+        color: var(--ink-faint);
+        line-height: 1.5;
         border-top: 1px solid var(--line);
-        margin-top: 1rem;
-        line-height: 1.45;
-      }
-
-      .shell.sidebar-collapsed .sidebar {
-        margin-left: -320px;
       }
 
       /* ------------------------------ Main Content ------------------------------ */
@@ -618,8 +605,11 @@
       main {
         flex: 1;
         min-width: 0;
-        background: var(--bg);
-        padding: 1.5rem var(--pad-x) 4rem var(--pad-x);
+        padding: 2.25rem var(--pad-x) 4rem;
+      }
+
+      .shell.sidebar-collapsed .sidebar {
+        margin-left: -320px;
       }
 
       .lesson-frame {
@@ -627,29 +617,28 @@
       }
 
       .lesson-header {
+        margin-bottom: 2.5rem;
         padding-bottom: 1.5rem;
         border-bottom: 1px solid var(--line);
-        margin-bottom: 2rem;
       }
 
       .lesson-badge-row {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.5rem;
         margin-bottom: 0.75rem;
       }
 
       .meta-tag {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: 0.72rem;
         font-weight: 600;
+        letter-spacing: 0.05em;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
         padding: 0.18rem 0.5rem;
         border-radius: 4px;
         border: 1px solid var(--line);
-        background: var(--surface);
-        color: var(--ink-muted);
       }
       .meta-tag.blue {
         background: var(--blue-soft);
@@ -661,15 +650,15 @@
         color: var(--emerald-text);
         border-color: var(--emerald-line);
       }
-      .meta-tag.purple {
-        background: var(--purple-soft);
-        color: var(--purple-text);
-        border-color: var(--purple-line);
+      .meta-tag.amber {
+        background: var(--amber-soft);
+        color: var(--amber-text);
+        border-color: var(--amber-line);
       }
 
       h1 {
         font-family: var(--font-heading);
-        font-size: clamp(1.6rem, 3vw, 2.3rem);
+        font-size: clamp(1.6rem, 3.2vw, 2.35rem);
         font-weight: 700;
         line-height: 1.25;
         color: var(--ink);
@@ -679,8 +668,8 @@
 
       .lesson-lead {
         font-size: 1.08rem;
+        line-height: 1.65;
         color: var(--ink-2);
-        line-height: 1.6;
       }
 
       /* ------------------------------ Topic Sections ------------------------------ */
@@ -690,7 +679,7 @@
       }
       .topic-section.active {
         display: block;
-        animation: fadeIn 0.2s ease-in-out;
+        animation: fadeIn 0.2s ease;
       }
 
       @keyframes fadeIn {
@@ -880,9 +869,9 @@
         border-bottom: none;
       }
 
-      /* ------------------------------ Interactive Diagrams ------------------------------ */
+      /* ------------------------------ Visual Diagrams ------------------------------ */
 
-      .interactive-diagram {
+      .diagram-figure {
         margin: 2rem 0;
         background: var(--surface);
         border: 1px solid var(--line);
@@ -942,6 +931,7 @@
         font-size: 0.85rem;
         margin-bottom: 1.25rem;
         color: var(--ink-2);
+        line-height: 1.5;
       }
 
       /* ------------------------------ Footer Navigation ------------------------------ */
@@ -1092,8 +1082,8 @@
             <span>Topics</span>
           </button>
           <div class="brand-spec">
-            <span>SPEC-CI-07-08</span>
-            <span class="badge-rev">STAGES 07 &amp; 08 / 08</span>
+            <span>REVERSE PROXY TRACK</span>
+            <span class="badge-rev">STAGES 01 &amp; 02 / 08</span>
           </div>
           <nav class="page-nav" aria-label="Page switcher">
             <a href="/index.html" class="nav-tab active" aria-current="page">Lesson</a>
@@ -1129,7 +1119,7 @@
       <div class="help-panel" id="help-panel" hidden>
         <div class="help-content">
           <div class="help-head">
-            <h3>Stages 7 &amp; 8 Technical Glossary</h3>
+            <h3>Reverse Proxy Plain-English Glossary</h3>
             <button
               class="help-close-btn"
               id="help-close"
@@ -1140,88 +1130,55 @@
           </div>
           <ul class="acronym-list">
             <li>
-              <strong>CD</strong> — <em>Continuous Delivery</em>: The automated practice of pushing tested code changes directly to staging or production environments upon merging to <code>main</code>.
+              <strong>Reverse Proxy</strong> — <em>The Receptionist</em>: An edge server accepting public requests and dispatching them internally to upstream services.
             </li>
             <li>
-              <strong>SSH</strong> — <em>Secure Shell</em>: Cryptographic protocol running on TCP port 22 used by GitHub Actions to securely execute deployment scripts on the EC2 host.
+              <strong>Upstream</strong> — <em>The Kitchen / Workshop</em>: The internal backend servers (like Express or a React static host) that sit behind the reverse proxy.
             </li>
             <li>
-              <strong>MitM</strong> — <em>Man-in-the-Middle Attack</em>: An exploit where an attacker intercepts traffic between CI and EC2; prevented by verifying host keys in <code>~/.ssh/known_hosts</code>.
+              <strong>Docker Embedded DNS (127.0.0.11)</strong> — <em>The Company Directory</em>: An internal phonebook Docker provides so containers find each other via service names like <code>server</code> or <code>client</code>.
             </li>
             <li>
-              <strong>GHA</strong> — <em>GitHub Actions</em>: The workflow automation runner platform executing CI test suites and CD deployment sequences.
+              <strong>Single-Responsibility Principle (SRP)</strong> — <em>One Job Per Worker</em>: Keeping your edge routing infrastructure separate from frontend assets and backend code.
             </li>
             <li>
-              <strong>GHCR</strong> — <em>GitHub Container Registry</em>: GitHub's container registry storing versioned, SHA-tagged application images.
+              <strong>Bridge Network</strong> — <em>The Private Office Hallway</em>: An isolated internal network where containers communicate directly without exposing ports to the host.
             </li>
             <li>
-              <strong>OIDC</strong> — <em>OpenID Connect</em>: Identity authentication standard allowing GitHub Actions to assume AWS IAM roles without storing static long-lived credentials.
-            </li>
-            <li>
-              <strong>SSM</strong> — <em>AWS Systems Manager</em>: Cloud management service providing Session Manager shell access without opening public inbound SSH port 22.
-            </li>
-            <li>
-              <strong>OOM</strong> — <em>Out of Memory</em>: Linux kernel termination (exit code 137) when a container exceeds its allocated physical RAM limits.
-            </li>
-            <li>
-              <strong>FIFO</strong> — <em>First-In, First-Out</em>: Strict queue ordering ensuring deployment jobs execute sequentially rather than conflicting with one another.
+              <strong>try_files</strong> — <em>The Catch-All Bouncer</em>: Nginx directive that serves existing files if they exist, or falls back to <code>/index.html</code> for React client-side routing.
             </li>
           </ul>
         </div>
       </div>
     </header>
 
-    <div
-      class="sidebar-backdrop"
-      id="sidebar-backdrop"
-      aria-hidden="true"
-    ></div>
-
+    <!-- Content Shell -->
     <div class="shell" id="shell">
-      <!-- Collapsible Sidebar -->
-      <aside class="sidebar" id="sidebar" aria-label="Curriculum Navigation">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
         <div class="sidebar-inner">
           <div class="sidebar-head">
             <div class="sidebar-header-row">
-              <span class="stage-tag">Curriculum Stages 7 &amp; 8</span>
+              <span class="stage-tag">STAGES 01 &amp; 02</span>
               <button
                 class="sidebar-close-btn"
                 id="sidebar-close-btn"
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
+                aria-label="Close Sidebar"
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
+                ✕
               </button>
             </div>
-            <h2 class="stage-name">Deploy from Main &amp; Pipeline Operations</h2>
+            <div class="stage-name">Architecture &amp; The Dedicated Gateway</div>
 
             <div class="progress-box">
               <div class="progress-labels">
-                <span>Stages 7 &amp; 8 Progress</span>
-                <span id="progress-text">0 / 6 complete</span>
+                <span>PROGRESS</span>
+                <span id="progress-text">0 / 5 complete</span>
               </div>
-              <div
-                class="progress-track"
-                role="progressbar"
-                aria-label="Stages 7 & 8 progress"
-                aria-valuemin="0"
-                aria-valuemax="6"
-                aria-valuenow="0"
-              >
-                <span class="progress-bar-fill" id="progress-bar"></span>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progress-bar"></div>
               </div>
             </div>
           </div>
@@ -1235,7 +1192,7 @@
           </nav>
 
           <div class="sidebar-footnote">
-            <strong>Explicit Completion Rule:</strong> Visiting a topic does not mark it complete. Click "Mark Topic Complete" when you understand the architecture.
+            <strong>Explicit Completion Rule:</strong> Visiting a topic does not complete it. Click "Mark Topic Complete" when you understand the mechanics.
           </div>
         </div>
       </aside>
@@ -1245,482 +1202,838 @@
         <article class="lesson-frame">
           <header class="lesson-header">
             <div class="lesson-badge-row">
-              <span class="meta-tag primary">CAPSTONE: DOCKER TODO APP</span>
-              <span class="meta-tag blue">STAGE 07: DEPLOY FROM MAIN</span>
-              <span class="meta-tag emerald">STAGE 08: ROLLBACK &amp; OPERATE</span>
+              <span class="meta-tag blue">STAGE 01: ARCHITECTURE</span>
+              <span class="meta-tag emerald">STAGE 02: DEDICATED GATEWAY</span>
+              <span class="meta-tag amber">ELI5 VISUAL EXPLAINER</span>
             </div>
-            <h1>Continuous Deployment from Main, Automated Rollback &amp; Production Operations</h1>
+            <h1>Reverse Proxy Architecture &amp; The Dedicated Gateway</h1>
             <p class="lesson-lead">
-              You have hardened the EC2 host and validated the manual production Compose contract. Now we close the loop: transforming GitHub Actions from a passive pull-request gate into an active Continuous Delivery engine that deploys approved commits to EC2 over SSH, enforces concurrency serialization, polls live health endpoints, and executes instant rollbacks if smoke checks fail.
+              In Stages 1 through 7 of our CI/CD track, we deployed our Todo app to AWS EC2 on plain HTTP port 80. But our client container is doing two completely different jobs at once: serving static React files <em>and</em> proxying API traffic. Stages 1 &amp; 2 teach you why this dual-role setup breaks down in production, how Docker's invisible DNS switchboard works, and how to separate the front door into a dedicated, professional gateway container.
             </p>
           </header>
 
           <!-- ============================================================
-               TOPIC 1: CD ARCHITECTURE & GITHUB SECRETS
+               TOPIC 1: THE DUAL-ROLE PROBLEM
                ============================================================ -->
           <section
             class="topic-section active"
-            data-id="topic-cd-architecture"
-            data-title="CD Architecture &amp; Repository Secrets"
+            data-id="topic-dual-role-problem"
+            data-title="1. The Dual-Role Problem (Bundling React & Proxy)"
           >
-            <div class="topic-eyebrow">01 / Stage 7 · Delivery Architecture</div>
-            <h2 class="topic-heading">Automating Continuous Delivery: The Secrets Boundary</h2>
+            <div class="topic-eyebrow">01 / Architectural Diagnosis</div>
+            <h2 class="topic-heading">The Dual-Role Problem: Why Bundling React &amp; Proxy Breaks Down</h2>
 
             <p class="lead-paragraph">
-              Continuous Delivery bridges verified code in Git with running containers on EC2. In Stage 3, we set up pull-request CI to run tests. In Stage 4, we added an image publisher. In Stage 7, we append a dedicated <code>deploy</code> job that runs <strong>only after</strong> tests pass and images are safely pushed to GHCR on <code>main</code>.
+              Imagine you hire someone to be the <strong>head chef</strong> in your restaurant, but you also force them to stand out on the street wearing a suit, greeting guests, checking coats, and taking reservations. Every time you want to change the front-door dress code, the kitchen shuts down!
+            </p>
+            <p>
+              That is exactly what our Todo app is currently doing inside <code>client/</code>.
             </p>
 
-            <h3>The Three Pillars of Automated SSH Deployment</h3>
+            <!-- DIAGRAM 1: Blast Radius / Rebuild Coupling -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Mechanism: The Blast Radius of Bundling Proxy + App</span>
+              </div>
+              <div class="diagram-caption">
+                <strong>Why Bundling Hurts:</strong> In the current setup (top), a simple 1-line proxy rule edit or TLS certificate change forces the entire Vite frontend to recompile, busting browser caches. In the Gateway pattern (bottom), the Gateway rebuilds in 0.5s with zero impact on the frontend.
+              </div>
+              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Blast Radius of Bundled Proxy Diagram">
+                <defs>
+                  <marker id="d1-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
+                  </marker>
+                  <marker id="d1-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
+                  </marker>
+                </defs>
+
+                <!-- SECTION 1: THE BUNDLED MONOLITH (CURRENT) -->
+                <rect x="15" y="15" width="910" height="125" rx="10" fill="var(--rose-soft)" stroke="var(--rose-line)" stroke-width="1.5" />
+                <text x="35" y="40" font-size="12" font-weight="700" fill="var(--rose-text)">CURRENT ARCHITECTURE: DUAL-ROLE CLIENT CONTAINER (TIGHT COUPLING)</text>
+
+                <!-- Step 1 -->
+                <rect x="35" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
+                <text x="120" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Minor Proxy Change</text>
+                <text x="120" y="100" text-anchor="middle" font-size="9" fill="var(--ink-muted)">e.g. Rate limit or TLS cert</text>
+
+                <path d="M 205 87 L 245 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
+
+                <!-- Step 2 -->
+                <rect x="250" y="55" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.5" />
+                <text x="360" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">2. Full App Rebuild Forced</text>
+                <text x="360" y="95" text-anchor="middle" font-size="9" fill="var(--ink-2)">Node.js + Vite compiles 100MB dist/</text>
+                <text x="360" y="110" text-anchor="middle" font-size="9" fill="var(--rose)">Invalidates Docker build cache (2m+)</text>
+
+                <path d="M 470 87 L 510 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
+
+                <!-- Step 3 -->
+                <rect x="515" y="55" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
+                <text x="605" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. Container Restart</text>
+                <text x="605" y="100" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Port 80 drops active users</text>
+
+                <path d="M 695 87 L 735 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
+
+                <!-- Step 4 -->
+                <rect x="740" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="2" />
+                <text x="825" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">💥 Unwanted Result</text>
+                <text x="825" y="100" text-anchor="middle" font-size="9" fill="var(--ink-2)">Client browser cache busted</text>
+
+                <!-- SECTION 2: THE DECOUPLED GATEWAY (TARGET) -->
+                <rect x="15" y="160" width="910" height="135" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
+                <text x="35" y="185" font-size="12" font-weight="700" fill="var(--emerald-text)">TARGET ARCHITECTURE: DEDICATED REVERSE PROXY GATEWAY (ZERO COUPLING)</text>
+
+                <!-- Step 1 -->
+                <rect x="35" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
+                <text x="120" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Minor Proxy Change</text>
+                <text x="120" y="245" text-anchor="middle" font-size="9" fill="var(--ink-muted)">gateway/nginx.conf</text>
+
+                <path d="M 205 232 L 245 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
+
+                <!-- Step 2 -->
+                <rect x="250" y="200" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+                <text x="360" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">2. Sub-Second Image Build</text>
+                <text x="360" y="245" text-anchor="middle" font-size="9" fill="var(--ink-2)">Copies 1 text file onto Alpine (0.4s)</text>
+                <text x="360" y="258" text-anchor="middle" font-size="9" fill="var(--emerald)">React image untouched!</text>
+
+                <path d="M 470 232 L 510 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
+
+                <!-- Step 3 -->
+                <rect x="515" y="200" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
+                <text x="605" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. Graceful Reload</text>
+                <text x="605" y="245" text-anchor="middle" font-size="9" fill="var(--ink-muted)">nginx -s reload (0s downtime)</text>
+
+                <path d="M 695 232 L 735 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
+
+                <!-- Step 4 -->
+                <rect x="740" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="2" />
+                <text x="825" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">✓ Clean Victory</text>
+                <text x="825" y="245" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Cache warm, zero downtime</text>
+              </svg>
+            </figure>
+
+            <h3>How Our Current Client Container Works</h3>
             <p>
-              To allow GitHub Actions runners to securely log in to your EC2 instance and update the running stack, we store three repository secrets in GitHub (<strong>Settings &rarr; Secrets and variables &rarr; Actions</strong>):
+              Take a look at what is currently running inside <code>client/</code>:
+            </p>
+
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">client/nginx.conf (The Current Dual-Role Configuration)</span>
+              </div>
+              <pre><code>server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # JOB 1: Reverse Proxy (Traffic Controller to Express backend)
+    location /api/ {
+        proxy_pass http://server:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # JOB 2: Static Web Server (Delivering HTML, JS, CSS from disk)
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}</code></pre>
+            </div>
+
+            <p>
+              In local development, this seems convenient: one container serves React and routes <code>/api/</code> to Express. But in production, this dual-role design causes severe friction:
             </p>
 
             <div class="table-frame">
               <table>
                 <thead>
                   <tr>
-                    <th>Secret Name</th>
-                    <th>Example Value</th>
-                    <th>Security Responsibility</th>
+                    <th>Production Challenge</th>
+                    <th>What Happens With Current Dual-Role Setup</th>
+                    <th>What Happens With Dedicated Gateway</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><code>EC2_HOST</code></td>
-                    <td><code>54.211.100.50</code></td>
-                    <td>The public IPv4 address or Elastic IP of the EC2 instance.</td>
+                    <td><strong>TLS Certificate Renewal</strong></td>
+                    <td>Let's Encrypt certificates renew every 60–90 days. Because certs would be mounted into the React container, renewing or tweaking TLS requires rebuilding or restarting the React container.</td>
+                    <td>Certificates live exclusively on the Gateway. The React container is completely unaware of TLS.</td>
                   </tr>
                   <tr>
-                    <td><code>EC2_USER</code></td>
-                    <td><code>ubuntu</code></td>
-                    <td>The default non-root user member of the <code>docker</code> group.</td>
+                    <td><strong>Security Headers &amp; Rate Limiting</strong></td>
+                    <td>Tuning rate limits (e.g. 10 req/s on <code>/api/</code>) requires changing the frontend image's Nginx config and pushing a new client image through CI/CD.</td>
+                    <td>The Gateway manages traffic policy independently. Frontend developers never touch edge security rules.</td>
                   </tr>
                   <tr>
-                    <td><code>EC2_SSH_KEY</code></td>
-                    <td><code>-----BEGIN OPENSSH PRIVATE KEY...</code></td>
-                    <td>The full contents of your private PEM key (<code>todo-deploy-key.pem</code>).</td>
+                    <td><strong>Asset Caching &amp; CDN</strong></td>
+                    <td>Nginx must balance caching static Vite chunks while simultaneously handling unbuffered API streaming.</td>
+                    <td>The Gateway delegates static delivery to the client container or a CDN, and specializes in routing.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Security Boundary</strong></td>
+                    <td>The container holding application code and built assets directly binds to host port 80. An edge vulnerability exposes the application container directly.</td>
+                    <td>Only the Gateway container touches the public internet. All application services sit behind an unexposed internal bridge.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <div class="callout warning">
-              <div class="callout-title">🔒 Never Expose Production Secrets to Pull Requests</div>
-              <p>
-                GitHub Actions enforces secret boundaries by default: pull requests from forks or untrusted branches <strong>do not have access</strong> to repository deployment secrets. Furthermore, our workflow explicitly restricts the <code>deploy</code> job to pushes on the <code>main</code> branch: <code>if: github.event_name == 'push' && github.ref == 'refs/heads/main'</code>.
-              </p>
-            </div>
-
-            <h3>Concurrency Protection: Serializing Deployments</h3>
-            <p>
-              What happens if two pull requests are merged to <code>main</code> in quick succession? Without concurrency controls, two GitHub Actions runners could connect to EC2 at the same time, writing competing <code>release.env</code> files and pulling images simultaneously, causing race conditions and broken containers.
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">.github/workflows/ci.yml (Concurrency Contract)</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>concurrency:
-  group: production-ec2-deployment
-  cancel-in-progress: false</code></pre>
-            </div>
-
-            <p>
-              Why <code>cancel-in-progress: false</code> is critical: on pull request CI, canceling obsolete runs saves runner minutes. On production deployment, however, you must <strong>never cancel an active deployment mid-execution</strong>. Setting <code>cancel-in-progress: false</code> queues deployment runs in strict FIFO order, ensuring each deployment runs to full healthcheck verification before the next one begins.
-            </p>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 2: SSH SECURITY & HOST KEY VERIFICATION
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-ssh-verification"
-            data-title="SSH Security &amp; Host Key Verification"
-          >
-            <div class="topic-eyebrow">02 / Stage 7 · Host Integrity</div>
-            <h2 class="topic-heading">Host Key Verification &amp; MitM Defense</h2>
-
-            <p class="lead-paragraph">
-              A major security anti-pattern in beginner CI/CD tutorials is disabling host key verification using <code>ssh -o StrictHostKeyChecking=no</code>. While convenient, this renders your automated pipeline vulnerable to DNS spoofing and Man-in-the-Middle (MitM) attacks.
-            </p>
-
-            <h3>Why StrictHostKeyChecking=no is Dangerous</h3>
-            <p>
-              When an SSH client connects to a server, the server presents its public host key fingerprint. If verification is disabled, an attacker who spoofs DNS or intercepts AWS network routing could impersonate your EC2 server, capture the deployment commands, or serve malicious mock endpoints.
-            </p>
-
             <div class="callout rose">
-              <div class="callout-title">🛑 The Attack Surface</div>
+              <div class="callout-title">⚠️ The Core Principle: Single Responsibility</div>
               <p>
-                With <code>StrictHostKeyChecking=no</code>, your CI runner will happily send secrets and execute commands against any server claiming to be your IP address.
+                In production, <strong>edge routing is infrastructure</strong>, while <strong>React static files are application code</strong>. They move at different speeds, are owned by different concerns, and should never be baked into the same container image.
               </p>
             </div>
-
-            <h3>Production Pattern: Automated Host Key Pinning via <code>ssh-keyscan</code></h3>
-            <p>
-              Instead of disabling verification, fetch and store the server's cryptographic fingerprint in the runner's <code>~/.ssh/known_hosts</code> file before opening the connection:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">GitHub Actions Runner Step</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>- name: Configure known_hosts
-  run: |
-    mkdir -p ~/.ssh
-    ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
-    chmod 600 ~/.ssh/known_hosts</code></pre>
-            </div>
-
-            <p>
-              Combined with the official <code>webfactory/ssh-agent</code> action, the runner securely loads the private key from <code>${{ secrets.EC2_SSH_KEY }}</code> into memory without ever writing unencrypted private keys to the runner's disk.
-            </p>
           </section>
 
           <!-- ============================================================
-               TOPIC 3: REMOTE COMPOSE EXECUTION & HEALTH POLLING
+               TOPIC 2: THE GATEWAY PATTERN
                ============================================================ -->
           <section
             class="topic-section"
-            data-id="topic-remote-execution"
-            data-title="Remote Compose &amp; Health Polling"
+            data-id="topic-gateway-pattern"
+            data-title="2. The Gateway Pattern (Separation of Concerns)"
           >
-            <div class="topic-eyebrow">03 / Stage 7 · Deployment Sequence</div>
-            <h2 class="topic-heading">Atomic Remote Execution &amp; Health Polling</h2>
+            <div class="topic-eyebrow">02 / System Architecture</div>
+            <h2 class="topic-heading">The Gateway Pattern: Separation of Concerns for Production</h2>
 
             <p class="lead-paragraph">
-              Continuous Delivery is not just firing off <code>docker compose up</code> and hoping for the best. A robust CD pipeline must execute an atomic sequence: backup the previous state, pull new images before shutting down running services, recreate containers, and poll the health endpoint until confirmed healthy.
+              Think of an office building. The public does not walk directly into the accounting department or the server room. Everyone enters through the <strong>front lobby</strong>. The receptionist checks badges, enforces security, and routes visitors to the right department.
             </p>
 
-            <h3>The Zero-Downtime Image Pull Pattern</h3>
             <p>
-              Beginners often run <code>docker compose down</code> followed by <code>docker compose up -d</code>. This introduces prolonged downtime: while the host downloads hundreds of megabytes of image layers, visitors receive <code>502 Bad Gateway</code> or connection refused errors.
-            </p>
-            <p>
-              The professional pattern is <strong>pre-pulling</strong>:
-            </p>
-            <ol>
-              <li><code>docker compose pull</code> &mdash; Downloads new image layers while the current containers are still actively serving traffic.</li>
-              <li><code>docker compose up -d --remove-orphans</code> &mdash; Docker instantly stops the old container and boots the new one from pre-cached layers within milliseconds.</li>
-            </ol>
-
-            <h3>The Complete Stage 7 Deployment Step</h3>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">.github/workflows/ci.yml (Deploy Job)</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>  deploy:
-    name: Deploy to EC2
-    runs-on: ubuntu-latest
-    needs: [publish-images]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    concurrency:
-      group: production-ec2-deployment
-      cancel-in-progress: false
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Configure SSH Agent
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
-
-      - name: Scan and record EC2 host key
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
-
-      - name: Sync Compose contract to EC2
-        run: |
-          scp docker-compose.prod.yml ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:/opt/todo-app/docker-compose.prod.yml
-
-      - name: Execute deployment and verify health
-        run: |
-          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} 'bash -s' &lt;&lt; 'EOF'
-            set -euo pipefail
-            cd /opt/todo-app
-
-            # 1. Preserve current tag for rollback
-            if [ -f release.env ]; then
-              cp release.env rollback.env
-            fi
-
-            # 2. Write new release SHA
-            echo "IMAGE_TAG=sha-${{ github.sha }}" | cut -c 1-17 &gt; release.env
-            chmod 600 release.env
-
-            # 3. Pre-pull images while old stack is running
-            docker compose -f docker-compose.prod.yml --env-file release.env pull
-
-            # 4. Recreate containers with zero downtime
-            docker compose -f docker-compose.prod.yml --env-file release.env up -d --remove-orphans
-
-            # 5. Automated healthcheck polling (Tier 3 deep check)
-            echo "Polling live application healthcheck..."
-            for i in {1..12}; do
-              if curl -sf http://localhost/api/health | grep -q '"status":"ok"'; then
-                echo "Deployment successfully verified healthy!"
-                exit 0
-              fi
-              echo "Waiting for stack to become healthy (attempt $i/12)..."
-              sleep 5
-            done
-
-            echo "Healthcheck failed! Triggering automatic rollback..."
-            if [ -f rollback.env ]; then
-              cp rollback.env release.env
-              docker compose -f docker-compose.prod.yml --env-file release.env up -d
-              echo "Rolled back to previous known-good tag."
-            fi
-            exit 1
-          EOF</code></pre>
-            </div>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 4: AUTOMATED ROLLBACK MECHANICS
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-rollback-mechanics"
-            data-title="Automated Rollback &amp; Failure Traps"
-          >
-            <div class="topic-eyebrow">04 / Stage 8 · Operational Resiliency</div>
-            <h2 class="topic-heading">Instant Rollback via Immutable Tag Reversion</h2>
-
-            <p class="lead-paragraph">
-              In Stage 8, we treat our delivery system as an operational lifecycle rather than a one-off script. When a deployment fails smoke checks (e.g., an unhandled runtime error or database deadlock), the pipeline must automatically restore the previous known-good state within seconds without human intervention.
+              In microservices and containerized architectures, this receptionist is called an <strong>API Gateway</strong> or <strong>Edge Reverse Proxy</strong>.
             </p>
 
-            <!-- Interactive Architecture Diagram -->
-            <div class="interactive-diagram">
+            <!-- Interactive Architecture Switcher -->
+            <div class="diagram-figure">
               <div class="diagram-toolbar">
-                <span class="diagram-title">Interactive Mechanism: Continuous Delivery &amp; Rollback Flow</span>
-                <div class="sim-btn-group" id="cd-btn-group">
-                  <button class="sim-btn active" data-mode="happy">Happy Path (Release)</button>
-                  <button class="sim-btn" data-mode="fail">Failing Healthcheck &amp; Rollback</button>
-                  <button class="sim-btn" data-mode="concurrency">Concurrency Serialization</button>
+                <span class="diagram-title">Interactive Topology: Dual-Role Monolith vs. Dedicated Gateway</span>
+                <div class="sim-btn-group" id="arch-btn-group">
+                  <button class="sim-btn active" data-arch="current">1. Current (Dual-Role Client)</button>
+                  <button class="sim-btn" data-arch="gateway">2. Production Gateway Pattern</button>
                 </div>
               </div>
 
-              <div class="diagram-caption" id="cd-caption">
-                <strong>Happy Path:</strong> Code merges to <code>main</code> &rarr; GHA runs tests &rarr; GHCR publishes SHA tags &rarr; SSH connects to EC2 &rarr; containers updated &rarr; healthcheck passes (200 OK).
+              <div class="diagram-caption" id="arch-caption">
+                <strong>Current Architecture:</strong> Browser traffic hits the Client container on port 80. Client's Nginx serves static files <em>and</em> reverse-proxies /api to the Server container.
               </div>
 
-              <svg viewBox="0 0 920 260" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" aria-label="Continuous Delivery and Rollback Sequence Diagram">
+              <svg viewBox="0 0 940 280" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" aria-label="Architecture Comparison Diagram">
                 <defs>
-                  <marker id="flow-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="rp-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
                   </marker>
-                  <marker id="flow-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="rp-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
                   </marker>
-                  <marker id="flow-arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="rp-arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
+                  </marker>
+                </defs>
+
+                <!-- Internet / Visitor -->
+                <g id="rp-node-visitor">
+                  <rect x="20" y="90" width="140" height="85" rx="8" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
+                  <text x="90" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--blue-text)">Public Visitor</text>
+                  <text x="90" y="142" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Browser / Mobile</text>
+                  <text x="90" y="158" text-anchor="middle" font-size="9" fill="var(--blue)">port 80 / 443</text>
+                </g>
+
+                <!-- Box 1: Gateway or Client -->
+                <g id="rp-node-front">
+                  <rect id="rp-box-front" x="240" y="45" width="230" height="180" rx="10" fill="var(--amber-soft)" stroke="var(--amber-line)" stroke-width="2" />
+                  <text id="rp-txt-front-title" x="355" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber-text)">client (Dual Role)</text>
+                  <text id="rp-txt-front-sub" x="355" y="95" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Host Port 80:80</text>
+                  
+                  <rect id="rp-badge-1" x="260" y="115" width="190" height="38" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                  <text id="rp-txt-role1" x="355" y="138" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">1. Serves React /dist</text>
+
+                  <rect id="rp-badge-2" x="260" y="165" width="190" height="38" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                  <text id="rp-txt-role2" x="355" y="188" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">2. Proxies /api/ to server:5000</text>
+                </g>
+
+                <!-- Box 2: Middle / Client Backend (Appears in Gateway mode) -->
+                <g id="rp-node-client-pure" opacity="0">
+                  <rect x="540" y="25" width="210" height="100" rx="10" fill="var(--surface)" stroke="var(--purple-line)" stroke-width="2" />
+                  <text x="645" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="var(--purple-text)">client (Pure Static)</text>
+                  <text x="645" y="75" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Internal port 80 only</text>
+                  <text x="645" y="98" text-anchor="middle" font-size="9" fill="var(--purple)">Serves /usr/share/nginx/html</text>
+                </g>
+
+                <!-- Box 3: Express Server -->
+                <g id="rp-node-server">
+                  <rect id="rp-box-server" x="540" y="145" width="210" height="100" rx="10" fill="var(--surface)" stroke="var(--emerald-line)" stroke-width="2" />
+                  <text x="645" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-text)">server (Express API)</text>
+                  <text x="645" y="195" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Internal port 5000 only</text>
+                  <text x="645" y="218" text-anchor="middle" font-size="9" fill="var(--emerald)">Database Queries &amp; Auth</text>
+                </g>
+
+                <!-- PostgreSQL Neon Cloud -->
+                <g id="rp-node-db">
+                  <rect x="800" y="145" width="120" height="100" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5" />
+                  <text x="860" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">PostgreSQL</text>
+                  <text x="860" y="205" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Neon Cloud</text>
+                </g>
+
+                <!-- Wires -->
+                <path id="rp-wire-in" d="M 160 132 L 240 132" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#rp-arrow-blue)" fill="none" />
+                <path id="rp-wire-proxy" d="M 470 184 L 540 184" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#rp-arrow-emerald)" fill="none" />
+                <path id="rp-wire-static" d="M 470 95 L 540 75" stroke="var(--purple)" stroke-width="2" marker-end="url(#rp-arrow-purple)" fill="none" opacity="0" />
+                <path id="rp-wire-db" d="M 750 195 L 800 195" stroke="var(--line-strong)" stroke-width="2" fill="none" stroke-dasharray="4,4" />
+              </svg>
+            </div>
+
+            <h3>The Three Golden Rules of the Gateway Pattern</h3>
+            <ol>
+              <li>
+                <strong>One Public Front Door:</strong> Only the <code>gateway</code> container publishes ports (<code>80:80</code> and <code>443:443</code>). The <code>client</code> and <code>server</code> containers publish zero host ports.
+              </li>
+              <li>
+                <strong>Private Internal Network:</strong> The <code>client</code>, <code>server</code>, and <code>gateway</code> communicate over an internal Docker network where external hackers cannot reach them.
+              </li>
+              <li>
+                <strong>Isolated Life Cycles:</strong> When frontend developers update React components, only the <code>client</code> container updates. When security engineers update TLS certificates or rate limits, only the <code>gateway</code> updates. Zero cross-contamination.
+              </li>
+            </ol>
+          </section>
+
+          <!-- ============================================================
+               TOPIC 3: DOCKER'S INVISIBLE SWITCHBOARD
+               ============================================================ -->
+          <section
+            class="topic-section"
+            data-id="topic-docker-dns"
+            data-title="3. Docker's Invisible Switchboard (Embedded DNS)"
+          >
+            <div class="topic-eyebrow">03 / Networking Internals</div>
+            <h2 class="topic-heading">Docker's Invisible Switchboard: Embedded DNS &amp; Service Discovery</h2>
+
+            <p class="lead-paragraph">
+              When Nginx writes <code>proxy_pass http://server:5000;</code>, how does Nginx know what <code>server</code> means? In standard networking, "server" is not a valid domain name like <code>google.com</code> or an IP address like <code>172.18.0.3</code>.
+            </p>
+
+            <p>
+              The magic that makes this work is <strong>Docker's Embedded DNS Server</strong>.
+            </p>
+
+            <!-- DIAGRAM 3: Docker DNS Resolution Flow -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Mechanism: Docker DNS Resolution (127.0.0.11) vs. Static IP Pitfall</span>
+                <div class="sim-btn-group" id="dns-btn-group">
+                  <button class="sim-btn active" data-dns="normal">1. Dynamic DNS Discovery</button>
+                  <button class="sim-btn" data-dns="redeploy">2. Container Redeployment</button>
+                </div>
+              </div>
+
+              <div class="diagram-caption" id="dns-caption">
+                <strong>Dynamic DNS:</strong> Gateway queries <code>127.0.0.11</code> on UDP port 53. Docker's internal daemon looks up the container name in its bridge registry and returns the live IP (<code>172.18.0.4</code>).
+              </div>
+
+              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Docker Embedded DNS Mechanism Diagram">
+                <defs>
+                  <marker id="d3-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
+                  </marker>
+                  <marker id="d3-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
+                  </marker>
+                  <marker id="d3-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
+                  </marker>
+                  <marker id="d3-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
                   </marker>
                 </defs>
 
-                <!-- Station 1: GitHub Main Merge -->
-                <g id="node-gh-main">
-                  <rect x="20" y="30" width="130" height="65" rx="6" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.5" />
-                  <text x="85" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="var(--blue-text)">GitHub: main</text>
-                  <text x="85" y="73" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Merge Commit SHA</text>
+                <!-- Box 1: Gateway Container -->
+                <g id="d3-node-gateway">
+                  <rect x="25" y="55" width="230" height="200" rx="10" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
+                  <text x="140" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="var(--blue-text)">gateway container</text>
+                  <text x="140" y="105" text-anchor="middle" font-size="10" fill="var(--ink-muted)">IP: 172.18.0.2</text>
+
+                  <rect x="45" y="120" width="190" height="50" rx="6" fill="var(--surface-2)" stroke="var(--line)" />
+                  <text x="140" y="142" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">/etc/resolv.conf</text>
+                  <text x="140" y="158" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--blue-text)">nameserver 127.0.0.11</text>
+
+                  <rect x="45" y="180" width="190" height="55" rx="6" fill="var(--code-bg)" stroke="var(--code-border)" />
+                  <text x="140" y="202" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--code-ink)">proxy_pass http://server:5000;</text>
+                  <text x="140" y="222" text-anchor="middle" font-size="9" fill="var(--ink-muted)">"Who is 'server'?"</text>
                 </g>
 
-                <!-- Station 2: GHA Runner -->
-                <g id="node-gha-runner">
-                  <rect x="190" y="30" width="150" height="65" rx="6" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5" />
-                  <text x="265" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">GitHub Actions</text>
-                  <text x="265" y="73" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Tests &amp; Publish GHCR</text>
+                <!-- Center Box: Docker Daemon Embedded DNS (127.0.0.11) -->
+                <g id="d3-node-dns">
+                  <rect x="350" y="25" width="240" height="250" rx="10" fill="var(--purple-soft)" stroke="var(--purple-line)" stroke-width="2" />
+                  <text x="470" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="var(--purple-text)">Docker Embedded DNS</text>
+                  <text x="470" y="75" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--purple)">127.0.0.11:53 (UDP/TCP)</text>
+
+                  <!-- Internal DNS Table -->
+                  <rect x="370" y="95" width="200" height="160" rx="6" fill="var(--surface)" stroke="var(--line)" />
+                  <text x="470" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">Bridge Network State Table</text>
+
+                  <line x1="370" y1="130" x2="570" y2="130" stroke="var(--line)" />
+
+                  <text x="385" y="152" font-size="9" font-family="var(--font-mono)" fill="var(--ink-2)">gateway &rarr; 172.18.0.2</text>
+                  <text x="385" y="177" font-size="9" font-family="var(--font-mono)" fill="var(--ink-2)">client  &rarr; 172.18.0.3</text>
+                  <text id="d3-txt-dns-server" x="385" y="202" font-size="9" font-family="var(--font-mono)" font-weight="700" fill="var(--emerald-text)">server  &rarr; 172.18.0.4 ✓</text>
+                  <text id="d3-txt-dns-note" x="470" y="235" text-anchor="middle" font-size="8.5" fill="var(--ink-muted)">Updates automatically on boot</text>
                 </g>
 
-                <!-- Station 3: SSH Tunnel -->
-                <g id="node-ssh-tunnel">
-                  <rect x="380" y="30" width="130" height="65" rx="6" fill="var(--blue-soft)" stroke="var(--blue-line)" stroke-width="1.5" />
-                  <text x="445" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="var(--blue-text)">SSH Port 22</text>
-                  <text x="445" y="73" text-anchor="middle" font-size="9" fill="var(--ink-muted)">known_hosts Pinning</text>
+                <!-- Box 3: Target Server Container -->
+                <g id="d3-node-server">
+                  <rect id="d3-box-target" x="690" y="75" width="220" height="150" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
+                  <text x="800" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="var(--emerald-text)">server container</text>
+                  <text id="d3-txt-server-ip" x="800" y="125" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="600" fill="var(--emerald-text)">IP: 172.18.0.4</text>
+                  <text x="800" y="145" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Listening on port 5000</text>
+                  
+                  <rect x="715" y="160" width="170" height="40" rx="5" fill="var(--surface)" stroke="var(--line)" />
+                  <text id="d3-txt-server-state" x="800" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">Connected to PostgreSQL</text>
                 </g>
 
-                <!-- Station 4: EC2 Host Deployment -->
-                <g id="node-ec2-stack">
-                  <rect x="550" y="20" width="160" height="100" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2" />
-                  <text x="630" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">EC2 /opt/todo-app</text>
-                  <rect id="box-tag-current" x="565" y="55" width="130" height="25" rx="4" fill="var(--emerald-soft)" stroke="var(--emerald-line)" />
-                  <text id="txt-tag-current" x="630" y="72" text-anchor="middle" font-size="9" font-weight="600" fill="var(--emerald-text)">release.env (New SHA)</text>
-                  <rect id="box-tag-prev" x="565" y="85" width="130" height="25" rx="4" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text id="txt-tag-prev" x="630" y="102" text-anchor="middle" font-size="9" fill="var(--ink-faint)">rollback.env (Old SHA)</text>
-                </g>
+                <!-- Arrows -->
+                <!-- 1. Query to DNS -->
+                <path d="M 255 135 L 350 135" stroke="var(--blue)" stroke-width="2" marker-end="url(#d3-arr-blue)" />
+                <text x="302" y="125" text-anchor="middle" font-size="9" font-weight="600" fill="var(--blue)">1. A? server</text>
 
-                <!-- Station 5: Health Check Result -->
-                <g id="node-health-eval">
-                  <rect id="box-health-eval" x="750" y="30" width="150" height="65" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5" />
-                  <text id="txt-health-title" x="825" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">Health Check</text>
-                  <text id="txt-health-sub" x="825" y="73" text-anchor="middle" font-size="9" fill="var(--emerald-text)">200 OK / {"status":"ok"}</text>
-                </g>
+                <!-- 2. DNS Answer back -->
+                <path d="M 350 170 L 255 170" stroke="var(--purple)" stroke-width="2" marker-end="url(#d3-arr-purple)" />
+                <text id="d3-txt-answer" x="302" y="190" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--purple)">2. 172.18.0.4</text>
 
-                <!-- Rollback Path (Bottom) -->
-                <g id="group-rollback-visual" style="opacity: 0.2;">
-                  <path d="M 825 95 L 825 180 L 630 180" stroke="var(--rose)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#flow-arrow-rose)" fill="none" />
-                  <rect x="580" y="160" width="100" height="40" rx="4" fill="var(--rose-soft)" stroke="var(--rose-line)" />
-                  <text x="630" y="185" text-anchor="middle" font-size="9" font-weight="700" fill="var(--rose-text)">Auto-Restore</text>
-                </g>
-
-                <!-- Main Flow Wires -->
-                <path id="wire-gh-gha" d="M 150 62 L 190 62" stroke="var(--blue)" stroke-width="2" marker-end="url(#flow-arrow-blue)" fill="none" />
-                <path id="wire-gha-ssh" d="M 340 62 L 380 62" stroke="var(--blue)" stroke-width="2" marker-end="url(#flow-arrow-blue)" fill="none" />
-                <path id="wire-ssh-ec2" d="M 510 62 L 550 62" stroke="var(--blue)" stroke-width="2" marker-end="url(#flow-arrow-blue)" fill="none" />
-                <path id="wire-ec2-health" d="M 710 62 L 750 62" stroke="var(--emerald)" stroke-width="2" marker-end="url(#flow-arrow-emerald)" fill="none" />
+                <!-- 3. Direct HTTP proxy connection -->
+                <path id="d3-wire-stream" d="M 255 220 C 450 310, 600 310, 690 200" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#d3-arr-emerald)" fill="none" />
+                <text id="d3-txt-stream" x="480" y="295" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">3. TCP HTTP stream &rarr; http://172.18.0.4:5000</text>
               </svg>
+            </figure>
+
+            <h3>The Magic IP: <code>127.0.0.11</code></h3>
+            <p>
+              Whenever Docker creates a user-defined bridge network (which Docker Compose does automatically for every project), it starts an invisible DNS server listening on the loopback IP:
+            </p>
+            <div class="callout blue">
+              <div class="callout-title">📡 Docker's Built-in DNS: 127.0.0.11</div>
+              <p>
+                Every container on a Docker Compose network has its <code>/etc/resolv.conf</code> automatically configured with:
+                <br /><code>nameserver 127.0.0.11</code>
+              </p>
             </div>
 
-            <h3>Why Tag Reversion Beats Git Revert in Emergencies</h3>
             <p>
-              In traditional non-containerized architectures, rolling back requires checking out an older Git commit, pulling npm packages, recompiling TypeScript, and building assets directly on production. This can take 5–10 minutes during a live outage.
+              Here is the exact step-by-step sequence that occurs when a request arrives:
             </p>
+
+            <ol>
+              <li>A visitor hits your EC2 IP at <code>http://3.7.136.55/api/todos</code>.</li>
+              <li>Host port 80 forwards the TCP packet into the <code>gateway</code> container.</li>
+              <li>The Gateway's Nginx matches <code>location /api/</code> and sees <code>proxy_pass http://server:5000;</code>.</li>
+              <li>Nginx asks <code>127.0.0.11</code>: <em>"Who is 'server'?"</em></li>
+              <li>Docker's DNS looks at its active container registry and answers: <em>"'server' is currently at IP 172.18.0.4"</em>.</li>
+              <li>Nginx opens an internal HTTP connection to <code>172.18.0.4:5000</code> and pipes the response back to the visitor.</li>
+            </ol>
+
+            <h3>Why Hardcoding IPs in Nginx is a Fatal Mistake</h3>
             <p>
-              Because our container images are <strong>immutable and SHA-tagged in GHCR</strong>, rolling back requires zero build steps:
+              Container IP addresses in Docker are <strong>ephemeral</strong>. Whenever a container restarts, updates, or redeploys:
             </p>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Manual Emergency Rollback Command</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># Instant rollback: overwrite release.env with previous known-good SHA
-echo "IMAGE_TAG=sha-b94f0e5" > /opt/todo-app/release.env
-docker compose -f /opt/todo-app/docker-compose.prod.yml --env-file /opt/todo-app/release.env up -d</code></pre>
-            </div>
+            <ul>
+              <li>Old container stops &rarr; IP <code>172.18.0.4</code> is released back to Docker's pool.</li>
+              <li>New container starts &rarr; It might be assigned <code>172.18.0.5</code>.</li>
+            </ul>
             <p>
-              The Docker daemon immediately swaps the running container back to the previous image layers already resident on disk, restoring service in under 2 seconds.
+              If your Nginx config hardcoded <code>proxy_pass http://172.18.0.4:5000;</code>, your app would immediately die with <strong>502 Bad Gateway (Connection Refused)</strong>. By using the service name <code>http://server:5000</code>, Docker DNS seamlessly points to the new container!
             </p>
           </section>
 
           <!-- ============================================================
-               TOPIC 5: OBSERVABILITY & LOG ROTATION
+               TOPIC 4: THE GATEWAY BLUEPRINT
                ============================================================ -->
           <section
             class="topic-section"
-            data-id="topic-observability-logs"
-            data-title="Observability, Logs &amp; Failure Domains"
+            data-id="topic-gateway-blueprint"
+            data-title="4. The Gateway Blueprint (gateway/nginx.conf & Dockerfile)"
           >
-            <div class="topic-eyebrow">05 / Stage 8 · Pipeline Operations</div>
-            <h2 class="topic-heading">Production Observability &amp; Triaging Failure Domains</h2>
+            <div class="topic-eyebrow">04 / Hands-On Code</div>
+            <h2 class="topic-heading">The Gateway Blueprint: Crafting <code>gateway/nginx.conf</code> &amp; Dockerfile</h2>
 
             <p class="lead-paragraph">
-              When an engineer says "the deployment is broken", an experienced DevOps practitioner identifies the exact <strong>failure domain</strong> immediately. A failure can occur in the build environment, registry authentication, network ingress, host resources, or runtime code.
+              Now let's look at how the Gateway takes incoming visitor requests, inspects the URL path, injects standard forwarding identity headers, and splits traffic between Express and the React static server.
             </p>
 
-            <h3>The Five Failure Domains</h3>
+            <!-- DIAGRAM 4: Request Demultiplexer & Header Injection -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Mechanism: Path Demultiplexing &amp; Header Injection</span>
+              </div>
+              <div class="diagram-caption">
+                <strong>How the Gateway Routes:</strong> When requests hit port 80, Nginx inspects the URI prefix. If it starts with <code>/api/</code>, it injects client identity headers and routes to <code>server:5000</code>. Otherwise, it serves the React SPA from <code>client:80</code>.
+              </div>
+
+              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Gateway Path Demultiplexing and Header Injection Diagram">
+                <defs>
+                  <marker id="d4-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
+                  </marker>
+                  <marker id="d4-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
+                  </marker>
+                  <marker id="d4-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
+                  </marker>
+                </defs>
+
+                <!-- Incoming HTTP Requests -->
+                <rect x="25" y="35" width="220" height="235" rx="10" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
+                <text x="135" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--blue-text)">Incoming Visitor Traffic</text>
+                <text x="135" y="85" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Visitor IP: 103.21.244.2</text>
+
+                <!-- Request Box A -->
+                <rect x="40" y="105" width="190" height="60" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald-line)" />
+                <text x="135" y="128" text-anchor="middle" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--emerald-text)">GET /api/todos</text>
+                <text x="135" y="148" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">REST API Request</text>
+
+                <!-- Request Box B -->
+                <rect x="40" y="180" width="190" height="60" rx="6" fill="var(--purple-soft)" stroke="var(--purple-line)" />
+                <text x="135" y="203" text-anchor="middle" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--purple-text)">GET /assets/app.js</text>
+                <text x="135" y="223" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">Static Frontend Asset</text>
+
+                <!-- Center Box: Gateway Nginx -->
+                <rect x="300" y="20" width="310" height="265" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2" />
+                <text x="455" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">gateway /etc/nginx/nginx.conf</text>
+
+                <!-- Rule 1: /api/ -->
+                <rect x="320" y="70" width="270" height="85" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
+                <text x="335" y="92" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--emerald-text)">location /api/ {</text>
+                <text x="350" y="110" font-size="9" font-family="var(--font-mono)" fill="var(--ink)">proxy_pass http://server:5000;</text>
+                <text x="350" y="125" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-muted)">proxy_set_header X-Forwarded-For ...</text>
+                <text x="335" y="142" font-size="10" font-family="var(--font-mono)" fill="var(--emerald-text)">}</text>
+
+                <!-- Rule 2: / -->
+                <rect x="320" y="170" width="270" height="85" rx="6" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.5" />
+                <text x="335" y="192" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--purple-text)">location / {</text>
+                <text x="350" y="210" font-size="9" font-family="var(--font-mono)" fill="var(--ink)">proxy_pass http://client:80;</text>
+                <text x="350" y="225" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-muted)">proxy_set_header Host $host;</text>
+                <text x="335" y="242" font-size="10" font-family="var(--font-mono)" fill="var(--purple-text)">}</text>
+
+                <!-- Upstream 1: Express Server -->
+                <rect x="670" y="45" width="240" height="105" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
+                <text x="790" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-text)">server container (:5000)</text>
+                <rect x="685" y="85" width="210" height="50" rx="5" fill="var(--surface)" stroke="var(--line)" />
+                <text x="790" y="105" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink)">X-Forwarded-For: 103.21.244.2</text>
+                <text x="790" y="122" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">✓ Knows real visitor IP</text>
+
+                <!-- Upstream 2: Client Static Server -->
+                <rect x="670" y="170" width="240" height="105" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="2" />
+                <text x="790" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="var(--purple-text)">client container (:80)</text>
+                <rect x="685" y="210" width="210" height="50" rx="5" fill="var(--surface)" stroke="var(--line)" />
+                <text x="790" y="230" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink)">root /usr/share/nginx/html</text>
+                <text x="790" y="247" text-anchor="middle" font-size="8.5" fill="var(--purple-text)">✓ Delivers static Vite build</text>
+
+                <!-- Wires -->
+                <path d="M 245 135 L 320 110" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d4-arr-emerald)" />
+                <path d="M 245 210 L 320 210" stroke="var(--purple)" stroke-width="2" marker-end="url(#d4-arr-purple)" />
+
+                <path d="M 590 110 L 670 95" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#d4-arr-emerald)" />
+                <path d="M 590 215 L 670 215" stroke="var(--purple)" stroke-width="2.5" marker-end="url(#d4-arr-purple)" />
+              </svg>
+            </figure>
+
+            <h3>1. The Gateway Nginx Configuration</h3>
+            <p>
+              We create a new directory named <code>gateway/</code> in the project root. Inside, we write <code>gateway/nginx.conf</code>:
+            </p>
+
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">gateway/nginx.conf (The Dedicated Reverse Proxy Gateway)</span>
+                <button class="copy-btn">Copy</button>
+              </div>
+              <pre><code>events {
+    worker_connections 1024;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    # Performance
+    sendfile on;
+    keepalive_timeout 65;
+
+    server {
+        listen 80;
+        server_name _;
+
+        # Route 1: Express REST API
+        location /api/ {
+            proxy_pass http://server:5000;
+            proxy_http_version 1.1;
+
+            # Forward client identity so Express knows the real visitor
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # Route 2: React Static Single-Page App (SPA)
+        location / {
+            proxy_pass http://client:80;
+            proxy_http_version 1.1;
+
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}</code></pre>
+            </div>
+
+            <h3>2. The Cleaned-Up Client Nginx Configuration</h3>
+            <p>
+              Now that the Gateway handles the <code>/api/</code> reverse proxying, what happens to the <code>client/</code> container?
+            </p>
+            <p>
+              It gets simplified to a <strong>pure, high-performance static file server</strong>! Notice that the <code>location /api/</code> block is completely gone from the client:
+            </p>
+
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">client/nginx.conf (Simplified Pure Static Host)</span>
+                <button class="copy-btn">Copy</button>
+              </div>
+              <pre><code>server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Handles React Router HTML5 pushState navigation
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}</code></pre>
+            </div>
+
+            <h3>3. The Gateway Dockerfile</h3>
+            <p>
+              Because the gateway only routes traffic, its image is feather-light: standard Alpine Nginx with our configuration file baked in:
+            </p>
+
+            <div class="code-snippet">
+              <div class="code-header">
+                <span class="code-file">gateway/Dockerfile</span>
+                <button class="copy-btn">Copy</button>
+              </div>
+              <pre><code>FROM nginx:stable-alpine
+
+# Replace default configuration with our gateway blueprint
+COPY nginx.conf /etc/nginx/nginx.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]</code></pre>
+            </div>
+
+            <div class="callout emerald">
+              <div class="callout-title">💡 Why This Makes Builds 10x Faster</div>
+              <p>
+                In the old architecture, updating Nginx rules meant re-running <code>pnpm run build</code> in the Vite client. With this separation, rebuilding the Gateway container takes <strong>under 1 second</strong> because it only copies a single text file onto Alpine Nginx!
+              </p>
+            </div>
+          </section>
+
+          <!-- ============================================================
+               TOPIC 5: THE 3-CONTAINER COMPOSE CONTRACT
+               ============================================================ -->
+          <section
+            class="topic-section"
+            data-id="topic-compose-contract"
+            data-title="5. The 3-Container Compose Contract (Production Rewiring)"
+          >
+            <div class="topic-eyebrow">05 / Deployment Topology</div>
+            <h2 class="topic-heading">The 3-Container Compose Contract: Rewiring <code>docker-compose.prod.yml</code></h2>
+
+            <p class="lead-paragraph">
+              The final piece of Stage 2 is putting all three services together in <code>docker-compose.prod.yml</code>.
+            </p>
+
+            <!-- DIAGRAM 5: Startup Race Condition vs. condition: service_healthy -->
+            <figure class="diagram-figure">
+              <div class="diagram-toolbar">
+                <span class="diagram-title">Mechanism: Startup Race Condition vs. condition: service_healthy</span>
+                <div class="sim-btn-group" id="race-btn-group">
+                  <button class="sim-btn active" data-race="naive">1. Naive Startup (502 Crash)</button>
+                  <button class="sim-btn" data-race="healthy">2. Protected (service_healthy)</button>
+                </div>
+              </div>
+
+              <div class="diagram-caption" id="race-caption">
+                <strong>Naive Startup Race Condition:</strong> Without health conditions, Gateway opens port 80 in 0.1s. Express takes 3s to initialize its database connection. Early visitors immediately hit <code>502 Bad Gateway</code>!
+              </div>
+
+              <svg viewBox="0 0 940 300" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Compose Healthcheck Startup Sequence Diagram">
+                <defs>
+                  <marker id="d5-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
+                  </marker>
+                  <marker id="d5-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
+                  </marker>
+                </defs>
+
+                <!-- Time Axis -->
+                <line x1="60" y1="260" x2="880" y2="260" stroke="var(--line-strong)" stroke-width="2" />
+                <text x="60" y="280" font-size="10" font-weight="600" fill="var(--ink-muted)">t = 0.0s (docker compose up)</text>
+                <text x="470" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink-muted)">t = 1.5s (DB Handshake)</text>
+                <text x="880" y="280" text-anchor="end" font-size="10" font-weight="600" fill="var(--ink-muted)">t = 3.5s (Ready)</text>
+
+                <!-- Lane 1: Express Server -->
+                <text x="60" y="45" font-size="11" font-weight="700" fill="var(--ink)">Express Server Container</text>
+                
+                <rect x="60" y="55" width="380" height="45" rx="6" fill="var(--amber-soft)" stroke="var(--amber-line)" />
+                <text x="250" y="82" text-anchor="middle" font-size="10" fill="var(--amber-text)">Node.js Booting &amp; Handshaking with Neon PostgreSQL...</text>
+
+                <rect x="460" y="55" width="420" height="45" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5" />
+                <text x="670" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">✓ PostgreSQL Connected &amp; /api/health returns 200 OK</text>
+
+                <!-- Lane 2: Gateway Container -->
+                <text x="60" y="135" font-size="11" font-weight="700" fill="var(--ink)">Gateway Nginx Container</text>
+
+                <rect id="d5-box-gw-1" x="60" y="145" width="380" height="50" rx="6" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.5" />
+                <text id="d5-txt-gw-1-h" x="250" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="var(--rose-text)">Port 80 OPEN prematurely</text>
+                <text id="d5-txt-gw-1-s" x="250" y="185" text-anchor="middle" font-size="9" fill="var(--rose-text)">Visitor gets 502 Bad Gateway!</text>
+
+                <rect id="d5-box-gw-2" x="460" y="145" width="420" height="50" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald-line)" />
+                <text id="d5-txt-gw-2-h" x="670" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">Accepting Traffic</text>
+                <text id="d5-txt-gw-2-s" x="670" y="185" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Backend is now reachable</text>
+
+                <!-- Indicator Arrow -->
+                <path id="d5-wire-indicator" d="M 250 145 L 250 105" stroke="var(--rose)" stroke-width="2" marker-end="url(#d5-arr-rose)" />
+                <text id="d5-txt-indicator" x="260" y="125" font-size="9" font-weight="700" fill="var(--rose-text)">Connection Refused!</text>
+              </svg>
+            </figure>
+
+            <h3>The Before vs. After Port Contract</h3>
             <div class="table-frame">
               <table>
                 <thead>
                   <tr>
-                    <th>Failure Domain</th>
-                    <th>Where It Appears</th>
-                    <th>Typical Root Cause &amp; Diagnosis</th>
+                    <th>Service</th>
+                    <th>Old Compose Setup</th>
+                    <th>New 3-Container Production Setup</th>
+                    <th>Why This Matters</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>1. Build / CI Gate</strong></td>
-                    <td>GitHub Actions Runner</td>
-                    <td>TypeScript type errors, failing Vitest unit tests, Playwright E2E assertion failures. Images are never pushed.</td>
+                    <td><strong>gateway</strong></td>
+                    <td><em>Did not exist</em></td>
+                    <td><code>ports: ["80:80"]</code></td>
+                    <td>The single public entry point to the host machine.</td>
                   </tr>
                   <tr>
-                    <td><strong>2. Registry Auth</strong></td>
-                    <td>GHCR / Docker Login</td>
-                    <td><code>403 Forbidden</code> during <code>docker push</code> or <code>docker pull</code>. PAT expired or missing <code>read:packages</code> / <code>write:packages</code>.</td>
+                    <td><strong>client</strong></td>
+                    <td><code>ports: ["80:80"]</code></td>
+                    <td><code>expose: ["80"]</code> (No host ports!)</td>
+                    <td>Shielded from internet port scans; accessible only by gateway.</td>
                   </tr>
                   <tr>
-                    <td><strong>3. Transport / SSH</strong></td>
-                    <td>SSH Handshake</td>
-                    <td><code>Permission denied (publickey)</code> or timeout. Inbound port 22 blocked by Security Group, or loose key permissions (not <code>chmod 400</code>).</td>
-                  </tr>
-                  <tr>
-                    <td><strong>4. Runtime Startup</strong></td>
-                    <td>EC2 Docker Containers</td>
-                    <td>Container crashes immediately. Invalid <code>DATABASE_URL</code> in <code>server.env</code>, missing Neon SSL certificate, or unhandled promise rejection.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>5. Ingress / Firewall</strong></td>
-                    <td>External Web Visitors</td>
-                    <td><code>curl http://localhost</code> works inside EC2, but browser hangs. AWS Security Group port 80 rule missing or blocked.</td>
+                    <td><strong>server</strong></td>
+                    <td><code>expose: ["5000"]</code></td>
+                    <td><code>expose: ["5000"]</code> (No host ports!)</td>
+                    <td>Shielded from internet port scans; accessible only by gateway.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <h3>Preventing Host Disk Exhaustion: Log Rotation</h3>
+            <h3>The Updated Production Compose Blueprint</h3>
             <p>
-              In high-traffic production services, containers writing logs to standard output can rapidly consume gigabytes of host storage. Without rotation limits, the host disk will fill up (100% disk usage), causing the Docker daemon to freeze and SSH connections to fail.
-            </p>
-            <p>
-              This is why our [`docker-compose.prod.yml`](file:///home/user228/Local_Storage/development/WebDev/intentional-projects/docker-beginner-simulation/docker-compose.prod.yml) enforces explicit log limits on every service:
+              Here is the updated <code>docker-compose.prod.yml</code> structure:
             </p>
 
             <div class="code-snippet">
               <div class="code-header">
-                <span class="code-file">docker-compose.prod.yml (Log Retention Policy)</span>
+                <span class="code-file">docker-compose.prod.yml (3-Container Gateway Architecture)</span>
                 <button class="copy-btn">Copy</button>
               </div>
-              <pre><code>logging:
-  driver: "json-file"
-  options:
-    max-size: "10m"
-    max-file: "3"</code></pre>
+              <pre><code>services:
+  gateway:
+    image: ghcr.io/${IMAGE_REPO:-s3nsh1-dev/docker-beginner-simulation}-gateway:${IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      client:
+        condition: service_started
+      server:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  client:
+    image: ghcr.io/${IMAGE_REPO:-s3nsh1-dev/docker-beginner-simulation}-client:${IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    expose:
+      - "80"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  server:
+    image: ghcr.io/${IMAGE_REPO:-s3nsh1-dev/docker-beginner-simulation}-server:${IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    expose:
+      - "5000"
+    env_file:
+      - ./server.env
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "fetch(\'http://localhost:5000/api/health\').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"</code></pre>
             </div>
 
+            <h3>Startup Sequencing with <code>depends_on</code></h3>
             <p>
-              Docker caps logs at 10 MB per file and keeps a maximum of 3 archive files (30 MB total per container). Once reached, Docker automatically purges the oldest log entries, ensuring the EC2 host never suffers disk exhaustion.
-            </p>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 6: PRODUCTION HARDENING ROADMAP
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-hardening-roadmap"
-            data-title="Production Hardening: OIDC, SSM &amp; Zero-Downtime"
-          >
-            <div class="topic-eyebrow">06 / Stage 8 · The Future Path</div>
-            <h2 class="topic-heading">Production Hardening: OIDC, SSM &amp; Zero-Downtime</h2>
-
-            <p class="lead-paragraph">
-              Our single-host SSH deployment is the ideal capstone for understanding continuous delivery mechanics. However, modern enterprise cloud architectures eliminate static credentials and public SSH ports entirely.
-            </p>
-
-            <h3>1. Eliminating Static SSH Keys: AWS Systems Manager (SSM)</h3>
-            <p>
-              In enterprise VPC architectures, EC2 instances run in <strong>private subnets</strong> without public IP addresses or inbound port 22 open. Instead, the instance runs the AWS SSM Agent. GitHub Actions authenticates via AWS APIs, opening an encrypted management session directly over AWS backbone infrastructure.
-            </p>
-
-            <h3>2. Keyless Authentication: GitHub Actions OIDC</h3>
-            <p>
-              Instead of generating and rotating long-lived AWS IAM access keys or SSH private keys, GitHub Actions can use <strong>OpenID Connect (OIDC)</strong>. The workflow requests a short-lived cryptographically signed token from GitHub, which AWS IAM exchanges for temporary STS credentials valid only for the duration of that specific workflow job.
-            </p>
-
-            <h3>3. Path to True Zero-Downtime: Blue-Green &amp; ALB</h3>
-            <p>
-              While <code>docker compose up -d</code> takes only a few hundred milliseconds, it still causes a brief TCP drop while the socket switches from the old container to the new one.
-            </p>
-            <p>
-              To achieve 100% uninterrupted availability:
+              Notice how the gateway uses Docker Compose's advanced dependency controls:
             </p>
             <ul>
-              <li><strong>Application Load Balancer (ALB):</strong> Fronts multiple EC2 instances or tasks across multiple Availability Zones.</li>
-              <li><strong>Blue-Green Deployments:</strong> A new instance stack ("Green") boots and passes health checks before the load balancer shifts traffic away from the old stack ("Blue").</li>
-              <li><strong>Automated TLS Termination:</strong> AWS Certificate Manager (ACM) provisions and auto-renews free SSL/TLS certificates on the load balancer, offloading encryption overhead from container CPU cores.</li>
+              <li>
+                <code>server: condition: service_healthy</code>: The gateway will <strong>refuse to boot</strong> until the Express backend has connected to Neon PostgreSQL and passed its health check. Visitors will never see broken 502 Bad Gateway errors during cold boots!
+              </li>
+              <li>
+                <code>client: condition: service_started</code>: The gateway ensures the static Nginx file host is running before attempting to proxy frontend requests.
+              </li>
             </ul>
 
             <div class="callout emerald">
-              <div class="callout-title">🎓 Curriculum Capstone Complete!</div>
+              <div class="callout-title">🎯 Ready for Assessment</div>
               <p>
-                You have mastered the complete container delivery lifecycle: from multi-stage Dockerfiles and disposable integration testing to immutable GHCR packaging, host security boundaries, automated continuous deployment, and rollback engineering.
+                You now understand the complete mechanics of the Gateway pattern, Docker's embedded DNS resolver, and the 3-container production Compose topology. Head over to the <a href="/MCQ.html">Assessment page</a> to test your mastery before we build and verify this configuration!
               </p>
             </div>
           </section>
@@ -1754,9 +2067,10 @@ docker compose -f /opt/todo-app/docker-compose.prod.yml --env-file /opt/todo-app
       (function () {
         "use strict";
 
-        const STORAGE_KEY_TOPIC = "learning-ai:stage-7-8:active-topic";
-        const STORAGE_KEY_PROGRESS = "learning-ai:stage-7-8:completed-topics";
-        const STORAGE_KEY_THEME = "learning-ai:stage-7-8:theme";
+        const STORAGE_KEY = "learning-ai:reverse-proxy:stages-01-02-eli5";
+        const STORAGE_KEY_TOPIC = `${STORAGE_KEY}:topic`;
+        const STORAGE_KEY_PROGRESS = `${STORAGE_KEY}:progress`;
+        const STORAGE_KEY_THEME = `${STORAGE_KEY}:theme`;
 
         const topicSections = Array.from(document.querySelectorAll(".topic-section"));
         const topicIds = topicSections.map((sec) => sec.dataset.id);
@@ -1914,7 +2228,8 @@ docker compose -f /opt/todo-app/docker-compose.prod.yml --env-file /opt/todo-app
           });
 
           document.querySelectorAll(".topic-nav-btn").forEach((btn) => {
-            const isActive = btn.dataset.id === currentTopic;
+            const id = btn.dataset.id;
+            const isActive = id === currentTopic;
             btn.classList.toggle("active", isActive);
             btn.setAttribute("aria-selected", String(isActive));
           });
@@ -2000,67 +2315,146 @@ docker compose -f /opt/todo-app/docker-compose.prod.yml --env-file /opt/todo-app
           });
         });
 
-        // Interactive CD Diagram Switcher
-        const cdBtns = Array.from(document.querySelectorAll("#cd-btn-group .sim-btn"));
-        const cdCaption = document.getElementById("cd-caption");
-        const boxHealth = document.getElementById("box-health-eval");
-        const txtHealthTitle = document.getElementById("txt-health-title");
-        const txtHealthSub = document.getElementById("txt-health-sub");
-        const groupRollback = document.getElementById("group-rollback-visual");
-        const boxTagCurrent = document.getElementById("box-tag-current");
-        const txtTagCurrent = document.getElementById("txt-tag-current");
-        const wireEc2Health = document.getElementById("wire-ec2-health");
+        // Interactive Architecture Diagram Switcher (Topic 2)
+        const archBtns = Array.from(document.querySelectorAll("#arch-btn-group .sim-btn"));
+        const archCaption = document.getElementById("arch-caption");
+        const nodeClientPure = document.getElementById("rp-node-client-pure");
+        const boxFront = document.getElementById("rp-box-front");
+        const txtFrontTitle = document.getElementById("rp-txt-front-title");
+        const txtFrontSub = document.getElementById("rp-txt-front-sub");
+        const txtRole1 = document.getElementById("rp-txt-role1");
+        const txtRole2 = document.getElementById("rp-txt-role2");
+        const wireStatic = document.getElementById("rp-wire-static");
+        const wireProxy = document.getElementById("rp-wire-proxy");
 
-        const cdDescriptions = {
-          happy: "<strong>Happy Path:</strong> Code merges to <code>main</code> &rarr; GHA runs tests &rarr; GHCR publishes SHA tags &rarr; SSH connects to EC2 &rarr; containers updated &rarr; healthcheck passes (200 OK).",
-          fail: "<strong>Failing Healthcheck &amp; Rollback:</strong> New SHA container fails runtime probe (e.g. database error). Pipeline traps failure, restores <code>rollback.env</code>, and restarts previous healthy container automatically.",
-          concurrency: "<strong>Concurrency Protection:</strong> Multiple merges queue in strict FIFO order (<code>cancel-in-progress: false</code>). EC2 executes atomic, serialized deployments with zero race conditions."
+        const archDescriptions = {
+          current: "<strong>Current Architecture (Dual-Role):</strong> Visitor hits Client on port 80. The Client container serves static files <em>and</em> reverse-proxies /api/ to the Express backend.",
+          gateway: "<strong>Production Gateway Pattern:</strong> Visitor hits Gateway on port 80. Gateway routes /api/ to Server and / to Client. Neither Client nor Server exposes any host ports!"
         };
 
-        cdBtns.forEach((btn) => {
+        archBtns.forEach((btn) => {
           btn.addEventListener("click", () => {
-            const mode = btn.dataset.mode;
-            cdBtns.forEach((b) => b.classList.toggle("active", b === btn));
-            if (cdCaption && cdDescriptions[mode]) {
-              cdCaption.innerHTML = cdDescriptions[mode];
+            const arch = btn.dataset.arch;
+            archBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            if (archCaption && archDescriptions[arch]) {
+              archCaption.innerHTML = archDescriptions[arch];
             }
 
-            if (mode === "fail") {
-              boxHealth.setAttribute("fill", "var(--rose-soft)");
-              boxHealth.setAttribute("stroke", "var(--rose)");
-              txtHealthTitle.setAttribute("fill", "var(--rose-text)");
-              txtHealthTitle.textContent = "Health Failed 🛑";
-              txtHealthSub.setAttribute("fill", "var(--rose-text)");
-              txtHealthSub.textContent = "500 Error / Timeout";
-              groupRollback.style.opacity = "1";
-              wireEc2Health.setAttribute("stroke", "var(--rose)");
-              wireEc2Health.setAttribute("marker-end", "url(#flow-arrow-rose)");
-              boxTagCurrent.setAttribute("fill", "var(--rose-soft)");
-              txtTagCurrent.textContent = "release.env (Failed)";
-            } else if (mode === "concurrency") {
-              boxHealth.setAttribute("fill", "var(--blue-soft)");
-              boxHealth.setAttribute("stroke", "var(--blue)");
-              txtHealthTitle.setAttribute("fill", "var(--blue-text)");
-              txtHealthTitle.textContent = "Queue Serialized";
-              txtHealthSub.setAttribute("fill", "var(--blue-text)");
-              txtHealthSub.textContent = "concurrency: FIFO";
-              groupRollback.style.opacity = "0.2";
-              wireEc2Health.setAttribute("stroke", "var(--blue)");
-              wireEc2Health.setAttribute("marker-end", "url(#flow-arrow-blue)");
-              boxTagCurrent.setAttribute("fill", "var(--blue-soft)");
-              txtTagCurrent.textContent = "release.env (Queued)";
+            if (arch === "gateway") {
+              boxFront.setAttribute("fill", "var(--blue-soft)");
+              boxFront.setAttribute("stroke", "var(--blue)");
+              txtFrontTitle.textContent = "gateway (Nginx)";
+              txtFrontTitle.setAttribute("fill", "var(--blue-text)");
+              txtFrontSub.textContent = "Host Port 80:80 (Only Public Door)";
+              txtRole1.textContent = "1. Routes / to client:80";
+              txtRole2.textContent = "2. Routes /api/ to server:5000";
+
+              nodeClientPure.setAttribute("opacity", "1");
+              wireStatic.setAttribute("opacity", "1");
+              wireProxy.setAttribute("d", "M 470 184 L 540 184");
             } else {
-              boxHealth.setAttribute("fill", "var(--emerald-soft)");
-              boxHealth.setAttribute("stroke", "var(--emerald)");
-              txtHealthTitle.setAttribute("fill", "var(--emerald-text)");
-              txtHealthTitle.textContent = "Health Check";
-              txtHealthSub.setAttribute("fill", "var(--emerald-text)");
-              txtHealthSub.textContent = '200 OK / {"status":"ok"}';
-              groupRollback.style.opacity = "0.2";
-              wireEc2Health.setAttribute("stroke", "var(--emerald)");
-              wireEc2Health.setAttribute("marker-end", "url(#flow-arrow-emerald)");
-              boxTagCurrent.setAttribute("fill", "var(--emerald-soft)");
-              txtTagCurrent.textContent = "release.env (New SHA)";
+              boxFront.setAttribute("fill", "var(--amber-soft)");
+              boxFront.setAttribute("stroke", "var(--amber-line)");
+              txtFrontTitle.textContent = "client (Dual Role)";
+              txtFrontTitle.setAttribute("fill", "var(--amber-text)");
+              txtFrontSub.textContent = "Host Port 80:80";
+              txtRole1.textContent = "1. Serves React /dist";
+              txtRole2.textContent = "2. Proxies /api/ to server:5000";
+
+              nodeClientPure.setAttribute("opacity", "0");
+              wireStatic.setAttribute("opacity", "0");
+              wireProxy.setAttribute("d", "M 470 184 L 540 184");
+            }
+          });
+        });
+
+        // Interactive DNS Diagram Switcher (Topic 3)
+        const dnsBtns = Array.from(document.querySelectorAll("#dns-btn-group .sim-btn"));
+        const dnsCaption = document.getElementById("dns-caption");
+        const txtDnsServer = document.getElementById("d3-txt-dns-server");
+        const txtServerIp = document.getElementById("d3-txt-server-ip");
+        const txtAnswer = document.getElementById("d3-txt-answer");
+        const txtStream = document.getElementById("d3-txt-stream");
+        const wireStream = document.getElementById("d3-wire-stream");
+        const boxTarget = document.getElementById("d3-box-target");
+
+        const dnsDescriptions = {
+          normal: "<strong>Dynamic DNS Discovery:</strong> Gateway queries <code>127.0.0.11</code>. Docker's daemon looks up the container name in its bridge registry and returns the live IP (<code>172.18.0.4</code>). Gateway streams directly to port 5000.",
+          redeploy: "<strong>Container Redeployment Scenario:</strong> Server container restarts or redeploys, receiving new IP <code>172.18.0.5</code>. Docker DNS automatically updates its table. A hardcoded IP (172.18.0.4) would break immediately, but service name resolution adapts seamlessly!"
+        };
+
+        dnsBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mode = btn.dataset.dns;
+            dnsBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            if (dnsCaption && dnsDescriptions[mode]) {
+              dnsCaption.innerHTML = dnsDescriptions[mode];
+            }
+
+            if (mode === "redeploy") {
+              txtDnsServer.textContent = "server  → 172.18.0.5 (New IP!)";
+              txtDnsServer.setAttribute("fill", "var(--blue-text)");
+              txtServerIp.textContent = "IP: 172.18.0.5 (Reassigned)";
+              txtAnswer.textContent = "2. 172.18.0.5";
+              txtStream.textContent = "3. TCP HTTP stream → http://172.18.0.5:5000 (Success!)";
+              boxTarget.setAttribute("stroke", "var(--blue)");
+            } else {
+              txtDnsServer.textContent = "server  → 172.18.0.4 ✓";
+              txtDnsServer.setAttribute("fill", "var(--emerald-text)");
+              txtServerIp.textContent = "IP: 172.18.0.4";
+              txtAnswer.textContent = "2. 172.18.0.4";
+              txtStream.textContent = "3. TCP HTTP stream → http://172.18.0.4:5000";
+              boxTarget.setAttribute("stroke", "var(--emerald)");
+            }
+          });
+        });
+
+        // Interactive Race Condition Diagram Switcher (Topic 5)
+        const raceBtns = Array.from(document.querySelectorAll("#race-btn-group .sim-btn"));
+        const raceCaption = document.getElementById("race-caption");
+        const boxGw1 = document.getElementById("d5-box-gw-1");
+        const txtGw1H = document.getElementById("d5-txt-gw-1-h");
+        const txtGw1S = document.getElementById("d5-txt-gw-1-s");
+        const wireIndicator = document.getElementById("d5-wire-indicator");
+        const txtIndicator = document.getElementById("d5-txt-indicator");
+
+        const raceDescriptions = {
+          naive: "<strong>Naive Startup Race Condition:</strong> Without health conditions, Gateway opens port 80 in 0.1s. Express takes 1.5s to initialize its database connection. Early visitors immediately hit <code>502 Bad Gateway</code>!",
+          healthy: "<strong>Production Orchestration (condition: service_healthy):</strong> Gateway remains paused in WAITING state until Express finishes database initialization and passes its health probe. Port 80 opens only when the stack is 100% ready!"
+        };
+
+        raceBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mode = btn.dataset.race;
+            raceBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            if (raceCaption && raceDescriptions[mode]) {
+              raceCaption.innerHTML = raceDescriptions[mode];
+            }
+
+            if (mode === "healthy") {
+              boxGw1.setAttribute("fill", "var(--surface-2)");
+              boxGw1.setAttribute("stroke", "var(--line)");
+              txtGw1H.textContent = "Gateway WAITING (Port 80 Closed)";
+              txtGw1H.setAttribute("fill", "var(--ink-muted)");
+              txtGw1S.textContent = "Pauses until server becomes healthy";
+              txtGw1S.setAttribute("fill", "var(--ink-faint)");
+
+              wireIndicator.setAttribute("stroke", "var(--emerald)");
+              wireIndicator.setAttribute("marker-end", "url(#d5-arr-emerald)");
+              txtIndicator.textContent = "✓ Awaiting Health Pass";
+              txtIndicator.setAttribute("fill", "var(--emerald-text)");
+            } else {
+              boxGw1.setAttribute("fill", "var(--rose-soft)");
+              boxGw1.setAttribute("stroke", "var(--rose)");
+              txtGw1H.textContent = "Port 80 OPEN prematurely";
+              txtGw1H.setAttribute("fill", "var(--rose-text)");
+              txtGw1S.textContent = "Visitor gets 502 Bad Gateway!";
+              txtGw1S.setAttribute("fill", "var(--rose-text)");
+
+              wireIndicator.setAttribute("stroke", "var(--rose)");
+              wireIndicator.setAttribute("marker-end", "url(#d5-arr-rose)");
+              txtIndicator.textContent = "Connection Refused!";
+              txtIndicator.setAttribute("fill", "var(--rose-text)");
             }
           });
         });
