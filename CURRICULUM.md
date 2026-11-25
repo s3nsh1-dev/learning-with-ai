@@ -2,277 +2,158 @@
 
 ## Track outcome
 
-You will add a dedicated production reverse proxy to
-`docker-beginner-simulation`. The project currently bundles static file
-serving and API proxying inside the same client container's Nginx config.
-By the end of this track the architecture separates those concerns into a
-gateway container that owns TLS termination, security headers, rate
-limiting, and upstream routing — while the client and server containers
-stay internal.
+You will replace the temporary `vite preview` proxy inside `docker-beginner-simulation`'s `client` container with a dedicated Nginx reverse proxy (`gateway`). By the end of the track, `gateway` owns ports `80`/`443`, TLS termination, security headers, rate limiting, probe filtering, compression, caching, and upstream routing — while `client` (pure static Nginx) and `server` (Express API) stay isolated on the internal Docker network across dev, E2E test, CI, and EC2 production.
 
-This is a project-first track for a software engineer who completed the
-CI/CD capstone and wants to understand how Nginx reverse proxies work in
-production. Every stage modifies a real part of the Todo app running on
-EC2 at `s3nsh1-dev.online`. The final result is deliberately scoped to a
-single-server deployment but uses the configuration patterns found in
-production systems: named upstreams, `X-Forwarded-*` header propagation,
-security header hardening, Let's Encrypt TLS, and graceful reloads.
+This project-first track builds on your completed Docker and CI/CD (Stages 1–8) pipeline on EC2 (`s3nsh1-dev.online`, `3.7.136.55`) and your hand-written Nginx exercise in `my_first_rp_app_taught_my_nana_tech`.
 
-## Capstone contract
+## Target architecture contract
 
-- The gateway container is the only service exposing host ports (80 and
-  443). The client and server containers have no published ports.
-- HTTP requests on port 80 redirect unconditionally to HTTPS on port 443.
-- The gateway terminates TLS with a valid Let's Encrypt certificate for
-  `s3nsh1-dev.online`.
-- `/api/*` requests are proxied to the Express server container. All
-  other requests serve the React static build from the client container.
-- Security headers (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`,
-  `Content-Security-Policy`), rate limiting on `/api/`, gzip compression,
-  and asset caching are enforced at the gateway level.
-- The existing CI/CD pipeline deploys the updated 3-container stack.
-- A bad Nginx configuration is caught before deployment reaches EC2.
+- `gateway` is the only service publishing host ports (`80` and `443` in production; `3000:80` in dev/E2E test). `client` and `server` expose internal ports only.
+- HTTP on port `80` redirects to HTTPS on port `443` (with CI/localhost healthchecks handled cleanly).
+- `gateway` terminates Let's Encrypt TLS for `s3nsh1-dev.online` with automated renewal and `Strict-Transport-Security`.
+- `/api/*` proxies to `server:5000`; all other valid routes proxy to `client:80` (pure static SPA delivery).
+- Security headers (`nosniff`, `DENY`, `Referrer-Policy`, `CSP`), `/api/` rate limiting (`429`), dotfile/recon blocking, method filtering, `gzip`, and `Cache-Control` are enforced at `gateway`.
+- CI validates `nginx -t`, runs Playwright E2E against the `gateway` stack, publishes `gateway`/`client`/`server` images to GHCR, and preserves your automated EC2 rollback safety net.
 
 ## Prerequisites
 
-- Completed CI/CD capstone (Stages 1–7) with a working pipeline
-  deploying to EC2.
-- A running EC2 instance at `3.7.136.55` with Docker, Compose, and the
-  Todo app stack.
-- The domain `s3nsh1-dev.online` with DNS managed via Hostinger.
-- GitHub repository `s3nsh1-dev/docker-beginner-simulation`.
-
-## Acceptance criteria
-
-- The lesson page renders correctly at desktop and phone widths, preserves
-  topic state, requires explicit completion, and has working keyboard
-  controls.
-- `docker compose config` validates the production file with three
-  services: `gateway`, `client`, and `server`.
-- `curl -I https://s3nsh1-dev.online` returns `200` with the full set of
-  security headers and a valid TLS certificate.
-- `curl -I http://s3nsh1-dev.online` returns a `301` redirect to the
-  HTTPS URL.
-- A deliberately invalid Nginx config fails CI before reaching EC2.
-- The CI/CD rollback safety net (from the CI/CD track) still functions
-  when the gateway container fails its healthcheck.
+- Working CI/CD pipeline (Stages 1–8 complete) deploying `docker-beginner-simulation` to EC2 (`3.7.136.55`) with automated rollback.
+- Domain `s3nsh1-dev.online` on Hostinger DNS and repository `s3nsh1-dev/docker-beginner-simulation`.
+- Basic familiarity with `nginx.conf` blocks (`events`, `http`, `upstream`, `server`, `location`, `proxy_pass`).
 
 ## Stages
 
-## Stage 1: Deconstruct the current architecture
+## Stage 1: Reverse proxy mechanics & dissecting the current edge
 
 **Status:** Current
 
-Understand why the current single-container Nginx setup works for
-development but creates problems in production. Learn the gateway
-pattern: one container owns the public edge (ports, TLS, headers), while
-backend containers stay internal and replaceable.
+Understand why `docker-beginner-simulation` currently exposing `vite preview` on port `3000` (`prod-compose.yaml` maps `80:3000`) is unsafe and tightly coupled for production, and learn the core Nginx execution rules needed to write `gateway/nginx.conf` from scratch.
 
-**Capstone work:** Map the current Nginx config inside the client
-container. Identify every responsibility it currently holds (static file
-serving, `proxy_pass` to Express, port 80 exposure). Draw the boundary
-between what belongs to a gateway and what stays in the client.
+**Capstone work:**
+- Inspect `client/Dockerfile`, `client/vite.config.ts`, `compose.yaml`, `test-compose.yaml`, and `prod-compose.yaml` to map every duty `client` currently holds (static bundle serving, `/api` proxying to `server:5000`, host port exposure).
+- Learn the Nginx mechanics not covered in basic tutorials:
+  - Full `/etc/nginx/nginx.conf` (`events {}`, `http {}`) vs. `/etc/nginx/conf.d/*.conf` (`server {}` drop-ins).
+  - `location` matching order (`=` exact → `^~` priority prefix → `/` longest prefix → `~`/`~*` regex) so `/api/`, `/`, `/.env`, and `/assets/*` never conflict.
+  - The `proxy_pass` trailing-slash rule (`http://server:5000` preserves `/api/...`; `http://server:5000/` strips `/api/`).
+  - Docker embedded DNS (`127.0.0.11`) and why hardcoded container IPs break on container recreation.
+- Sketch the split between `gateway`, `client`, and `server`.
 
-**Stage assessment (MCQ.html):** Complete the Stage 1 assessment covering
-single-responsibility containers, Docker internal DNS, the gateway
-pattern, and why mixing concerns in one Nginx config creates coupling.
+**Stage assessment (MCQ.html):** `vite preview` coupling vs. dedicated gateway, `nginx.conf` vs. `conf.d` contexts, `location` precedence, `proxy_pass` URI/trailing-slash behavior, and Docker internal DNS.
 
-**Ready to continue when:** You can explain why adding TLS to the current
-client container would force a rebuild of the React app's image every
-time a certificate renews.
+**Ready to continue when:** You can trace a request through `compose.yaml` / `prod-compose.yaml` today, predict which `location` block matches any URL, and explain why renewing a TLS cert or changing a rate limit should never rebuild `client`.
 
-## Stage 2: The dedicated reverse proxy container
-
-**Status:** Current
-
-Split the gateway into its own service in `docker-compose.prod.yml`.
-Learn how Docker Compose internal DNS resolves service names, how
-`depends_on` controls startup order, and how the client container
-simplifies to a pure static file server.
-
-**Capstone work:** Create a `gateway/` directory with its own
-`Dockerfile` and `nginx.conf`. Update `docker-compose.prod.yml` to add
-the `gateway` service as the only container exposing port 80. Remove the
-`proxy_pass` directive and port mapping from the client container. Verify
-the stack starts and serves both static files and API responses through
-the gateway.
-
-**Stage assessment (MCQ.html):** Complete the Stage 2 assessment covering
-Compose service networking, DNS resolution by service name, `depends_on`
-semantics, and the split between gateway and client Nginx configs.
-
-**Ready to continue when:** `docker compose up` starts three containers,
-only the gateway binds to port 80, and both `http://localhost/` and
-`http://localhost/api/health` respond correctly.
-
-## Stage 3: Upstream routing, headers, and error pages
+## Stage 2: Dedicated `gateway` container across dev, test, and prod
 
 **Status:** Pending
 
-Configure the gateway to be a proper reverse proxy: named upstreams,
-forwarded client identity, timeouts that protect backends from slow
-clients, and custom error pages that don't leak internal details.
+Introduce the `gateway` container and wire it through local dev, Playwright E2E, GHCR publishing, and production Compose so every environment tests the same reverse-proxy topology before code reaches EC2.
 
-**Capstone work:** Define `upstream` blocks for `client` and `server`.
-Add `proxy_set_header` for `Host`, `X-Real-IP`, `X-Forwarded-For`, and
-`X-Forwarded-Proto`. Set `proxy_connect_timeout`, `proxy_read_timeout`,
-and `proxy_send_timeout`. Configure `proxy_buffering` and buffer sizes.
-Create custom `502.html` and `504.html` error pages that display a
-user-friendly message without revealing container names or stack details.
+**Capstone work:**
+- Create `gateway/Dockerfile` (`nginx:stable-alpine`) and a clean `gateway/nginx.conf` routing `/api/` → `http://server:5000` and `/` → `http://client:80`.
+- Replace `vite preview` in `client/Dockerfile` with a minimal internal static-only `client/nginx.conf` (`try_files $uri $uri/ /index.html;` on port `80`, no `proxy_pass`, no host `ports:`).
+- Update `compose.yaml` (`gateway` binds `3000:80`), `test-compose.yaml` (`gateway` binds `3000:80` for `client/playwright.config.ts`), `prod-compose.yaml` (`gateway` is the only container binding `80:80`, with `depends_on` `service_healthy` for `client` and `server`), and `.github/workflows/ci.yml` (`publish-images` builds and pushes `-gateway` to GHCR).
+- Verify `pnpm test:e2e` and `docker compose -f compose.yaml up --build` both serve UI and `/api/todos` through `gateway`.
 
-**Stage assessment (MCQ.html):** Complete the Stage 3 assessment covering
-`upstream` blocks, `X-Forwarded-*` header semantics, timeout tuning,
-buffering trade-offs, and information leakage through error pages.
+**Stage assessment (MCQ.html):** 3-container Compose networking, `ports` vs. `expose`, `depends_on` health conditions, static `client` vs. `gateway` Nginx separation, and keeping dev/test/prod Compose in sync.
 
-**Ready to continue when:** The Express server logs show
-`X-Forwarded-For` with the real client IP, not the Docker bridge IP, and
-stopping the server container shows a clean 502 page instead of the
-default Nginx error.
+**Ready to continue when:** `compose.yaml` and `test-compose.yaml` pass `pnpm test:e2e` through `gateway`, only `gateway` publishes host ports, and `client` no longer runs `vite preview` or `/api` proxy rules.
+
+## Stage 3: Upstreams, forwarded identity, logging, timeouts, and error pages
+
+**Status:** Pending
+
+Configure `gateway` as an observable, defensive reverse proxy: `upstream` blocks, real client IP forwarding into Express, structured access logs, backend-protecting timeouts, and safe error pages.
+
+**Capstone work:**
+- Define `upstream` blocks for `client` and `server`; understand **static `upstream` DNS caching** in Nginx OSS (resolves container IPs once at startup vs. `resolver 127.0.0.11` + variable `proxy_pass` when `server` recreates, and how `least_conn` / `max_fails` / `fail_timeout` scale to multiple replicas).
+- Add `proxy_set_header` for `Host`, `X-Real-IP`, `X-Forwarded-For`, and `X-Forwarded-Proto`, and configure `app.set("trust proxy", 1)` in `server/src/index.ts` so Express resolves real client IPs.
+- Add a custom `log_format` logging `$remote_addr`, `$http_x_forwarded_for`, `$upstream_addr`, `$status`, `$request_time`, and `$upstream_response_time`.
+- Tune `proxy_connect_timeout`, `proxy_read_timeout`, `proxy_send_timeout`, and `proxy_buffering`.
+- Serve custom `502.html` and `504.html` pages (via `proxy_intercept_errors` / `error_page`) without leaking internal hostnames or stack details.
+
+**Stage assessment (MCQ.html):** Static `upstream` DNS caching vs. `resolver`, `X-Forwarded-*` + Express `trust proxy`, timeout/buffering trade-offs, structured proxy logging, and information leakage in error pages.
+
+**Ready to continue when:** `gateway` logs show `$upstream_addr` and timing, Express logs/reads the forwarded client IP, and stopping `server` serves your clean `502.html`.
 
 ## Stage 4: Compression and asset caching
 
 **Status:** Pending
 
-Reduce bandwidth and accelerate page loads by compressing responses at
-the gateway and setting cache headers that let browsers skip redundant
-downloads.
+Accelerate page loads and cut EC2 bandwidth by compressing proxied responses at `gateway` and splitting browser cache rules between hashed Vite assets and `index.html`.
 
-**Capstone work:** Enable `gzip` for `text/html`, `application/json`,
-`text/css`, `application/javascript`, and `image/svg+xml`. Set
-`gzip_min_length` to skip tiny responses. Add `Cache-Control` headers:
-`public, max-age=31536000, immutable` for Vite's hashed asset filenames,
-and `no-cache` for `index.html` so users always get the latest app shell.
-Verify with `curl -H "Accept-Encoding: gzip" -I` that responses include
-`Content-Encoding: gzip`.
+**Capstone work:**
+- Enable `gzip` for `text/html`, `application/json`, `text/css`, `application/javascript`, and `image/svg+xml`, configure `gzip_min_length` and `gzip_vary on`, and set **`gzip_proxied any;`** so Nginx actually compresses responses proxied from `client` and `server`.
+- Set `Cache-Control: public, max-age=31536000, immutable` on hashed `/assets/` files and `Cache-Control: no-cache` on `index.html`.
+- Learn Nginx's **`add_header` inheritance rule**: any `add_header` inside a `location` block drops all `add_header` directives from the parent `server` block (preventing header loss when adding security headers in Stage 5).
+- Verify with `curl -H "Accept-Encoding: gzip" -I`.
 
-**Stage assessment (MCQ.html):** Complete the Stage 4 assessment covering
-gzip MIME types, `gzip_min_length` trade-offs, content-hash cache
-busting, and why `index.html` must never be cached immutably.
+**Stage assessment (MCQ.html):** Why `gzip_proxied any` is required on a reverse proxy, `gzip_min_length` trade-offs, content-hash cache busting vs. `no-cache` HTML, and `add_header` inheritance.
 
-**Ready to continue when:** Hashed `.js` and `.css` files return a
-1-year `Cache-Control` header, `index.html` returns `no-cache`, and JSON
-API responses are gzip-compressed.
+**Ready to continue when:** Hashed `.js`/`.css` assets return `max-age=31536000, immutable`, `index.html` returns `no-cache`, and proxied `/api/todos` JSON returns `Content-Encoding: gzip`.
 
-## Stage 5: Security hardening, rate limiting, and request filtering
+## Stage 5: Security hardening, rate limiting, and probe filtering
 
 **Status:** Pending
 
-Protect the Express API from abuse, configure the security headers that
-browsers rely on to prevent XSS, clickjacking, and MIME sniffing, and
-filter out reconnaissance probes before they reach the application.
-(Motivated by a real probe from `186.247.173.32` observed in production
-logs — endpoint enumeration of `/api/config`, `/api/keys`, `/.env`,
-`/swagger.json`, followed by registration brute-force attempts.)
+Protect the Express API from brute-force/DoS, enforce browser security headers, and drop automated scanner probes at the edge. (Motivated by real probe traffic from `186.247.173.32` observed in EC2 logs — enumeration of `/api/config`, `/api/keys`, `/.env`, `/swagger.json`, followed by brute-force requests.)
 
-**Capstone work:** Add `limit_req_zone` scoped to `/api/` endpoints with
-a reasonable burst. Hide server identity with `server_tokens off`. Add
-response headers: `X-Content-Type-Options: nosniff`,
-`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
-and a starter `Content-Security-Policy`. Block dotfile access
-(`/.env`, `/.git`, `/.htaccess`) with a `location ~ /\. { deny all; }`
-rule so the SPA catch-all never serves `index.html` for sensitive paths.
-Deny known recon paths (`/swagger.json`, `/openapi.json`, `/wp-admin`)
-that scanners probe on every public server. Restrict HTTP methods to
-only those the Todo app uses (`GET`, `POST`, `PATCH`, `DELETE`,
-`OPTIONS`, `HEAD`), rejecting everything else with `405`. Verify rate
-limiting by sending rapid requests with a shell loop and confirming
-`429 Too Many Requests`.
+**Capstone work:**
+- Add `limit_req_zone` + `limit_req` scoped to `/api/` with a sensible `burst`, and set **`limit_req_status 429;`** (overriding Nginx's default `503`).
+- Hide Nginx version via `server_tokens off;`.
+- Add security headers using **`always`** (so headers still appear on `403`/`404`/`429`/`502` responses without colliding with Stage 4's `location` `add_header` blocks): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and a starter `Content-Security-Policy` verified against the Todo React UI.
+- Block dotfiles (`location ~ /\. { deny all; }`) and common recon paths (`/swagger.json`, `/openapi.json`, `/wp-admin`) before SPA routing returns `200 index.html`.
+- Restrict HTTP methods to `GET`, `POST`, `PATCH`, `DELETE`, `OPTIONS`, `HEAD` (rejecting others with `405`).
+- Verify `429` burst limiting, `curl -I` headers, `curl /.env` (`403`/`404`), and unsupported method (`405`).
 
-**Stage assessment (MCQ.html):** Complete the Stage 5 assessment covering
-`limit_req_zone` mechanics, burst vs. delay, `server_tokens`, each
-security header's purpose, CSP directive scoping, dotfile blocking,
-recon path filtering, and HTTP method restriction.
+**Stage assessment (MCQ.html):** `limit_req_zone` leaky-bucket behavior, `limit_req_status 429`, `add_header ... always` and block inheritance, CSP directive scoping, dotfile/recon filtering, and method restriction.
 
-**Ready to continue when:** `curl -I` shows all five security headers,
-rapid API requests return `429`, `Server:` no longer reveals the Nginx
-version, `curl /.env` returns `403`/`404` instead of `200`, and an
-unsupported HTTP method returns `405`.
+**Ready to continue when:** `curl -I` shows all security headers (even on errors), `Server:` hides the Nginx version, rapid `/api/` requests return `429`, `/.env` returns `403`/`404`, and unsupported methods return `405`.
 
 ## Stage 6: DNS and TLS termination with Let's Encrypt
 
 **Status:** Pending
 
-Point your domain to EC2, obtain a real TLS certificate, and configure
-the gateway to terminate HTTPS and redirect all HTTP traffic.
-
-**Capstone work:** Add an A record for `s3nsh1-dev.online` pointing to
-`3.7.136.55` in Hostinger DNS. Open port 443 in the EC2 security group.
-Use Certbot (standalone or webroot) to obtain a Let's Encrypt
-certificate. Configure the gateway's Nginx to listen on port 443 with
-`ssl_certificate` and `ssl_certificate_key`. Add a port 80 server block
-that returns `301` to the HTTPS URL. Generate Diffie-Hellman parameters
-for forward secrecy. Verify with `curl -I https://s3nsh1-dev.online`.
-
-**Stage assessment (MCQ.html):** Complete the Stage 6 assessment covering
-DNS A records, ACME challenge flow, TLS termination placement,
-`ssl_protocols` and `ssl_ciphers`, HTTP-to-HTTPS redirection, and
-certificate renewal automation.
-
-**Ready to continue when:** `https://s3nsh1-dev.online` serves the Todo
-app with a valid certificate, `http://s3nsh1-dev.online` redirects to
-HTTPS, and `certbot renew --dry-run` succeeds.
-
-## Stage 7: Zero-downtime configuration reloads
-
-**Status:** Pending
-
-Learn how to update proxy rules, rotate certificates, and change rate
-limits without restarting containers or dropping active connections.
-
-**Capstone work:** Modify a gateway config value (e.g., rate limit
-burst). Validate with `nginx -t` before applying. Reload the running
-gateway with `docker compose exec gateway nginx -s reload`. Verify that
-existing connections are not interrupted and the new config takes effect.
-Add an `nginx -t` validation step to the CI pipeline so invalid configs
-never reach EC2.
-
-**Stage assessment (MCQ.html):** Complete the Stage 7 assessment covering
-`nginx -t` validation, `nginx -s reload` signal handling, worker process
-graceful shutdown, and CI-gated config validation.
-
-**Ready to continue when:** You can change a rate limit, validate the
-config, and reload the gateway without any container restart or
-connection drop.
-
-## Stage 8: Combined capstone — pipeline and proxy operations
-
-**Status:** Pending
-
-Treat the full system (CI/CD pipeline + reverse proxy + TLS) as one
-operational unit. This stage combines the postponed CI/CD Stage 8
-(rollback and pipeline operations) with a production proxy operations
-drill.
+Configure `s3nsh1-dev.online` DNS, obtain a Let's Encrypt certificate on EC2, terminate HTTPS at `gateway`, and redirect HTTP traffic without breaking local dev, CI E2E, or EC2 deploy healthchecks.
 
 **Capstone work:**
-1. Push the 3-container production stack through the CI/CD pipeline and
-   verify end-to-end HTTPS delivery.
-2. Simulate a broken health check: temporarily break `/api/health`,
-   push to `main`, observe the CI/CD auto-rollback restoring the
-   previous healthy release.
-3. Simulate a bad Nginx config: introduce a syntax error in the gateway
-   config, verify `nginx -t` catches it in CI before deployment.
-4. Verify the full security surface: HTTPS redirect, valid certificate,
-   all security headers present, rate limiting active, gzip enabled.
-5. Document the recovery playbook: which logs to check, how to identify
-   which layer failed, and the manual rollback commands.
+- Point an `A` record for `s3nsh1-dev.online` to `3.7.136.55` in Hostinger DNS and open port `443` in the EC2 security group.
+- Obtain certificates with Certbot (`--webroot` serving `/.well-known/acme-challenge/` through port `80` vs. `--standalone`) and mount `/etc/letsencrypt` read-only into `gateway` in `prod-compose.yaml` (publishing `80:80` and `443:443`).
+- Configure `listen 443 ssl` (`TLSv1.2 TLSv1.3`, `ssl_certificate`, `ssl_certificate_key`, `Strict-Transport-Security`) and a port `80` `301` redirect to `https://$host$request_uri`.
+- Keep dev/E2E (`compose.yaml`, `test-compose.yaml` on HTTP `:3000`) and EC2 deploy healthchecks in `.github/workflows/ci.yml` (`curl -sf http://localhost/api/health`) working cleanly alongside the port-80 redirect (e.g., separate prod TLS config/template and explicit healthcheck/loopback handling).
+- Verify `curl -I https://s3nsh1-dev.online`, `curl -I http://s3nsh1-dev.online`, and `certbot renew --dry-run`.
 
-**Stage assessment (MCQ.html):** Complete the final capstone assessment
-covering end-to-end deployment verification, multi-layer failure
-diagnosis, rollback execution, TLS renewal operations, and the
-production hardening checklist.
+**Stage assessment (MCQ.html):** DNS `A` records, ACME challenge flow (`--webroot` vs `--standalone`), TLS termination boundary, `301` redirects vs. deploy healthchecks, HSTS, and automated renewal.
 
-**Ready to finish when:** You can deploy through the pipeline, diagnose
-which layer failed (CI, registry, SSH, container, or proxy), roll back
-to a known-good SHA, and explain every security header the gateway sends.
+**Ready to continue when:** `https://s3nsh1-dev.online` serves the app with a valid Let's Encrypt certificate, `http://s3nsh1-dev.online` returns `301` to HTTPS, `certbot renew --dry-run` passes, and CI/CD deploys still pass healthchecks.
 
-## Security boundaries for this capstone
+## Stage 7: Zero-downtime reloads & CI `nginx -t` gating
 
-The gateway container handles TLS termination and is the only service
-with host-published ports. Backend containers communicate over the
-internal Docker Compose network and are not reachable from the internet.
-The TLS certificate private key lives only on the EC2 host filesystem
-and is bind-mounted into the gateway container as a read-only volume.
-Rate limiting at the gateway protects the Express API from being
-overwhelmed before requests reach application code. Security headers are
-set at the gateway so they apply uniformly to all responses regardless
-of which backend generated them.
+**Status:** Pending
+
+Catch broken Nginx configs in GitHub Actions before deployment and apply proxy/certificate changes on EC2 without restarting containers or dropping live connections.
+
+**Capstone work:**
+- Add an `nginx -t` validation step in `.github/workflows/ci.yml` on PRs and pushes — ensuring CI validates cleanly even when EC2 `/etc/letsencrypt` certificate files do not exist on the GitHub runner (e.g., ephemeral dummy certs or decoupled HTTP/TLS config checks).
+- Modify a `gateway` setting (such as rate-limit burst), validate with `nginx -t`, and reload live via `docker compose -f prod-compose.yaml exec gateway nginx -s reload` (and pair a Certbot deploy hook for renewals).
+- Verify existing connections drain cleanly without container restarts.
+
+**Stage assessment (MCQ.html):** `nginx -t` syntax and referenced-file checks, CI validation with TLS configs, `nginx -s reload` master/worker lifecycle, and renewal reload hooks.
+
+**Ready to continue when:** Invalid `gateway` configs fail CI before `publish-images`, and a live rate-limit or cert reload completes with zero container restarts or dropped requests.
+
+## Stage 8: Production proxy & pipeline operations drill
+
+**Status:** Pending
+
+Operate the full stack (`gateway` + `client` + `server` + TLS + CI/CD rollback) as one resilient system and build a recovery playbook.
+
+**Capstone work:**
+1. Push the full 3-container HTTPS stack through `.github/workflows/ci.yml` and verify end-to-end delivery.
+2. Intentionally introduce an Nginx syntax error on a test branch/PR and confirm CI `nginx -t` stops it before `publish-images` or EC2.
+3. Trigger your existing `/api/health` failure drill to verify CI/CD auto-rollback restores the previous healthy `gateway` + `client` + `server` release tag cleanly.
+4. Audit the live production edge: HTTP→HTTPS `301`, valid cert, all security headers (including on error status codes), `429` rate limit, `/.env` blocked, `gzip`, and `Cache-Control`.
+5. Document a concise incident runbook mapping symptoms (`502`, `504`, `301` loop, `429`, TLS failure, CI failure) to the exact inspection command and rollback steps.
+
+**Stage assessment (MCQ.html):** Multi-layer failure triage (CI vs. GHCR vs. `gateway` vs. `client` vs. `server`), `nginx -t` gating, rollback verification, TLS operations, and the production hardening checklist.
+
+**Ready to finish when:** You can ship changes through CI/CD, diagnose which layer failed (`nginx -t`, `gateway`, `client`, `server`, or TLS), roll back cleanly, and explain every directive in `gateway/nginx.conf`.

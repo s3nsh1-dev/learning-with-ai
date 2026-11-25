@@ -1,1126 +1,1027 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Assessment: Reverse Proxy Architecture &amp; The Dedicated Gateway · Stages 1 &amp; 2</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-/* ==================================================================
-   Learning reader — minimal reading-first stylesheet (Assessment page).
-   Lexend for reading and UI controls, flat hairline surfaces.
-   Full-width layout: topic sidebar + fluid content, no centered shell.
-   ================================================================== */
-
-:root {
-  --bg: #fbfaf7;
-  --surface: #ffffff;
-  --surface-2: #f2f1ea;
-  --ink: #21201b;
-  --ink-2: #474440;
-  --ink-muted: #6f6b63;
-  --ink-faint: #9d988d;
-  --line: #e4e2da;
-  --line-strong: #b8b4a9;
-
-  --blue: #1e5fbf;
-  --blue-soft: #edf3fc;
-  --blue-line: #c3d6f1;
-  --blue-text: #17479c;
-
-  --emerald: #147a52;
-  --emerald-soft: #ecf4ee;
-  --emerald-line: #b9dfd0;
-  --emerald-text: #116340;
-
-  --amber: #96650a;
-  --amber-soft: #faf3e1;
-  --amber-line: #e6d6ac;
-  --amber-text: #775105;
-
-  --rose: #b3252c;
-  --rose-soft: #fbeeee;
-  --rose-line: #eec5c5;
-  --rose-text: #991f26;
-
-  --purple: #6449b8;
-  --purple-soft: #f1eefb;
-  --purple-line: #d5cdf0;
-  --purple-text: #4f3894;
-
-  --code-bg: #f5f4ef;
-  --code-ink: #26251f;
-  --code-border: #e4e2da;
-
-  --font-body: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-ui: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
-
-  --pad-x: clamp(1rem, 2.5vw, 2.5rem);
-  font-size: 16px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14171d;
-    --surface: #1a1e26;
-    --surface-2: #222733;
-    --ink: #e8ebf0;
-    --ink-2: #c4cad4;
-    --ink-muted: #959fad;
-    --ink-faint: #677180;
-    --line: #2b3342;
-    --line-strong: #465366;
-
-    --blue: #6aa8f7;
-    --blue-soft: rgba(106, 168, 247, 0.12);
-    --blue-line: #294977;
-    --blue-text: #96c2f9;
-
-    --emerald: #47c98b;
-    --emerald-soft: rgba(71, 201, 139, 0.12);
-    --emerald-line: #21593e;
-    --emerald-text: #7adcb0;
-
-    --amber: #e5b349;
-    --amber-soft: rgba(229, 179, 73, 0.12);
-    --amber-line: #6c5422;
-    --amber-text: #edd082;
-
-    --rose: #e66d77;
-    --rose-soft: rgba(230, 109, 119, 0.12);
-    --rose-line: #713137;
-    --rose-text: #f09ea5;
-
-    --purple: #aa98f0;
-    --purple-soft: rgba(170, 152, 240, 0.12);
-    --purple-line: #493e75;
-    --purple-text: #c7bcfa;
-
-    --code-bg: #0f1217;
-    --code-ink: #dbe0e8;
-    --code-border: #2b3342;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #14171d;
-  --surface: #1a1e26;
-  --surface-2: #222733;
-  --ink: #e8ebf0;
-  --ink-2: #c4cad4;
-  --ink-muted: #959fad;
-  --ink-faint: #677180;
-  --line: #2b3342;
-  --line-strong: #465366;
-
-  --blue: #6aa8f7;
-  --blue-soft: rgba(106, 168, 247, 0.12);
-  --blue-line: #294977;
-  --blue-text: #96c2f9;
-
-  --emerald: #47c98b;
-  --emerald-soft: rgba(71, 201, 139, 0.12);
-  --emerald-line: #21593e;
-  --emerald-text: #7adcb0;
-
-  --amber: #e5b349;
-  --amber-soft: rgba(229, 179, 73, 0.12);
-  --amber-line: #6c5422;
-  --amber-text: #edd082;
-
-  --rose: #e66d77;
-  --rose-soft: rgba(230, 109, 119, 0.12);
-  --rose-line: #713137;
-  --rose-text: #f09ea5;
-
-  --purple: #aa98f0;
-  --purple-soft: rgba(170, 152, 240, 0.12);
-  --purple-line: #493e75;
-  --purple-text: #c7bcfa;
-
-  --code-bg: #0f1217;
-  --code-ink: #dbe0e8;
-  --code-border: #2b3342;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.68;
-  color: var(--ink);
-  background: var(--bg);
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
-}
-
-button, select, input {
-  font: inherit;
-  color: inherit;
-}
-
-a {
-  color: var(--blue-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
-/* ------------------------------ Top bar ------------------------------ */
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
-  padding: 0.55rem var(--pad-x);
-}
-
-.brand-group {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.brand-spec {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.03em;
-  color: var(--ink-muted);
-}
-
-.badge-rev {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.03em;
-  padding: 0.14rem 0.45rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--ink-faint);
-}
-
-.page-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-left: 0.5rem;
-}
-
-.nav-tab {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.28rem 0.65rem;
-  border-radius: 6px;
-  font-family: var(--font-ui);
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--ink-muted);
-  text-decoration: none;
-  transition: all 0.15s ease;
-}
-.nav-tab:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-.nav-tab.active {
-  background: var(--blue-soft);
-  color: var(--blue-text);
-  font-weight: 600;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.btn-help {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.28rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.btn-help:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.theme-picker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-ui);
-  font-size: 0.76rem;
-  color: var(--ink-muted);
-}
-
-.theme-select {
-  padding: 0.24rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  font-size: 0.76rem;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-/* ------------------------------ Help Panel ------------------------------ */
-
-.help-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(2px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-}
-.help-panel[hidden] {
-  display: none !important;
-}
-
-.help-content {
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
-  width: 100%;
-  max-width: 660px;
-  max-height: 85vh;
-  overflow-y: auto;
-  padding: 1.5rem 1.8rem;
-}
-
-.help-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 1.25rem;
-}
-
-.help-head h3 {
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.help-close-btn {
-  background: none;
-  border: none;
-  font-size: 1.25rem;
-  color: var(--ink-muted);
-  cursor: pointer;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-}
-.help-close-btn:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.acronym-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.acronym-list li {
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
-.acronym-list strong {
-  color: var(--blue-text);
-  font-family: var(--font-mono);
-}
-
-/* ------------------------------ Layout ------------------------------- */
-
-.shell {
-  padding: 2.25rem var(--pad-x) 4rem;
-  width: 100%;
-}
-
-.assessment-hero {
-  margin-bottom: 1.75rem;
-  padding-bottom: 1.4rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.hero-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--blue-text);
-  margin-bottom: 0.5rem;
-}
-
-.assessment-title {
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 3vw, 2.1rem);
-  font-weight: 700;
-  color: var(--ink);
-  letter-spacing: -0.015em;
-  margin-bottom: 0.75rem;
-}
-
-.assessment-lead {
-  font-size: 1.02rem;
-  color: var(--ink-2);
-  line-height: 1.6;
-}
-
-.score-banner {
-  display: none;
-  padding: 1.25rem 1.5rem;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 2px solid var(--blue);
-  margin-bottom: 2rem;
-}
-.score-banner.visible {
-  display: block;
-}
-.score-banner.pass {
-  border-color: var(--emerald);
-  background: var(--emerald-soft);
-}
-.score-banner.needs-work {
-  border-color: var(--amber);
-  background: var(--amber-soft);
-}
-
-.score-title {
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 0.35rem;
-}
-
-.score-desc {
-  font-size: 0.95rem;
-  color: var(--ink-2);
-}
-
-/* ------------------------------ Question Cards ------------------------------ */
-
-.questions-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  margin-bottom: 3rem;
-}
-
-.q-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 1.5rem 1.65rem;
-  transition: border-color 0.15s ease;
-}
-.q-card:focus-within {
-  border-color: var(--blue-line);
-}
-.q-card.evaluated.correct {
-  border-color: var(--emerald);
-  border-left-width: 6px;
-}
-.q-card.evaluated.incorrect {
-  border-color: var(--rose);
-  border-left-width: 6px;
-}
-
-.q-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.q-num {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--blue-text);
-}
-
-.q-badge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-  border: 1px solid transparent;
-}
-.q-badge.stage-1 {
-  background: var(--blue-soft);
-  color: var(--blue-text);
-  border-color: var(--blue-line);
-}
-.q-badge.stage-2 {
-  background: var(--purple-soft);
-  color: var(--purple-text);
-  border-color: var(--purple-line);
-}
-
-.q-title {
-  font-family: var(--font-heading);
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.45;
-  margin-bottom: 1rem;
-}
-
-.q-title code {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  padding: 0.12em 0.35em;
-  border-radius: 4px;
-  background: var(--code-bg);
-  border: 1px solid var(--code-border);
-}
-
-.options-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.option-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.75rem 0.95rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  cursor: pointer;
-  transition: all 0.12s ease;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.option-label:hover {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-}
-
-.option-input {
-  margin-top: 0.25rem;
-  flex-shrink: 0;
-  accent-color: var(--blue);
-}
-
-.option-label.is-correct {
-  background: var(--emerald-soft);
-  border-color: var(--emerald-line);
-  color: var(--emerald-text);
-  font-weight: 500;
-}
-
-.option-label.is-incorrect {
-  background: var(--rose-soft);
-  border-color: var(--rose-line);
-  color: var(--rose-text);
-  text-decoration: line-through;
-}
-
-.feedback-box {
-  display: none;
-  margin-top: 1rem;
-  padding: 0.85rem 1.1rem;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  line-height: 1.55;
-}
-.feedback-box.visible {
-  display: block;
-}
-.feedback-box.correct {
-  background: var(--emerald-soft);
-  border-left: 4px solid var(--emerald);
-  color: var(--emerald-text);
-}
-.feedback-box.incorrect {
-  background: var(--rose-soft);
-  border-left: 4px solid var(--rose);
-  color: var(--rose-text);
-}
-
-/* ------------------------------ Submit Actions ------------------------------ */
-
-.action-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.btn-submit {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--blue);
-  background: var(--blue);
-  color: #ffffff;
-  font-family: var(--font-ui);
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.btn-submit:hover:not(:disabled) {
-  background: #174ea6;
-}
-.btn-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-reset {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.65rem 1.2rem;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink-2);
-  font-family: var(--font-ui);
-  font-size: 0.88rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.12s ease;
-}
-.btn-reset:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.unanswered-warning {
-  color: var(--rose-text);
-  font-family: var(--font-ui);
-  font-size: 0.88rem;
-  font-weight: 500;
-  display: none;
-}
-.unanswered-warning.visible {
-  display: inline;
-}
-
-</style>
-</head>
-<body>
-  <!-- Topbar Header -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-group">
-        <div class="brand-spec">
-          <span>CURRICULUM ASSESSMENT</span>
-          <span class="badge-rev">STAGES 01 &amp; 02 / 08</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Stage 1 Assessment: Reverse Proxy Mechanics &amp; The Current Edge</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("learning_color_scheme");
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta && (saved === "light" || saved === "dark")) {
+            meta.content = saved;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        --font-body: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-ui: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-heading: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+        --pad-x: clamp(1rem, 2.5vw, 2.5rem);
+
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-2: #eaeff5;
+        --ink: #111827;
+        --ink-2: #334155;
+        --ink-muted: #526277;
+        --line: #d4dde8;
+        --line-strong: #9fb0c4;
+
+        --proxy: #0d7490;
+        --proxy-soft: #e6f6fa;
+        --proxy-line: #9cd9e8;
+        --proxy-text: #0a5b72;
+
+        --api: #0f766e;
+        --api-soft: #e7f6f4;
+        --api-line: #a4dcd5;
+        --api-text: #0c5f58;
+
+        --warn: #c2410c;
+        --warn-soft: #fff0e8;
+        --warn-line: #f6c0a5;
+        --warn-text: #9a3412;
+
+        --code-bg: #eef2f7;
+        --code-ink: #172030;
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(#f4f6f9, #0c1118);
+          --surface: light-dark(#ffffff, #131a24);
+          --surface-2: light-dark(#eaeff5, #1b2432);
+          --ink: light-dark(#111827, #e7edf5);
+          --ink-2: light-dark(#334155, #c3cedd);
+          --ink-muted: light-dark(#526277, #8b9bb2);
+          --line: light-dark(#d4dde8, #253244);
+          --line-strong: light-dark(#9fb0c4, #3d506b);
+
+          --proxy: light-dark(#0d7490, #22d3ee);
+          --proxy-soft: light-dark(#e6f6fa, rgba(34, 211, 238, 0.12));
+          --proxy-line: light-dark(#9cd9e8, #1b5a69);
+          --proxy-text: light-dark(#0a5b72, #67e8f9);
+
+          --api: light-dark(#0f766e, #34d399);
+          --api-soft: light-dark(#e7f6f4, rgba(52, 211, 153, 0.13));
+          --api-line: light-dark(#a4dcd5, #1f5c4a);
+          --api-text: light-dark(#0c5f58, #6ee7b7);
+
+          --warn: light-dark(#c2410c, #fb923c);
+          --warn-soft: light-dark(#fff0e8, rgba(251, 146, 60, 0.13));
+          --warn-line: light-dark(#f6c0a5, #733d1f);
+          --warn-text: light-dark(#9a3412, #fdba74);
+
+          --code-bg: light-dark(#eef2f7, #090d13);
+          --code-ink: light-dark(#172030, #dce5f2);
+        }
+      }
+
+      html {
+        accent-color: var(--proxy);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-body);
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--ink);
+        background: var(--bg);
+        min-height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--proxy);
+        outline-offset: 2px;
+      }
+
+      /* ------------------------------ Topbar ------------------------------ */
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.55rem 1rem;
+        padding: 0.6rem var(--pad-x);
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.55rem 0.9rem;
+      }
+
+      .brand-spec {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
+
+      .badge-rev {
+        padding: 0.14rem 0.45rem;
+        border: 1px solid var(--proxy-line);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-radius: 4px;
+        font-size: 0.68rem;
+        font-weight: 600;
+      }
+
+      .page-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+
+      .nav-tab {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.68rem;
+        border-radius: 7px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--ink-muted);
+        text-decoration: none;
+      }
+      .nav-tab:hover {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .nav-tab.active {
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        font-weight: 600;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .btn-help {
+        padding: 0.3rem 0.62rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
+        background: var(--surface);
+        font-family: var(--font-mono);
+        font-size: 0.73rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-help:hover {
+        background: var(--surface-2);
+      }
+
+      .theme-picker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+      }
+
+      .theme-select {
+        padding: 0.25rem 0.48rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+        font-size: 0.76rem;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      /* ------------------------------ Native Dialog Help ------------------------------ */
+
+      dialog.help-dialog {
+        margin: auto;
+        width: min(680px, calc(100dvw - 2rem));
+        max-height: 85dvh;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 0;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+      }
+      dialog.help-dialog:modal {
+        overscroll-behavior: contain;
+      }
+      dialog.help-dialog::backdrop {
+        background: rgba(6, 10, 18, 0.56);
+        backdrop-filter: blur(2px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
+      .help-body {
+        padding: 1.35rem 1.5rem;
+        overflow-y: auto;
+        max-height: 85dvh;
+      }
+      .help-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .help-close-btn {
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        border-radius: 6px;
+        padding: 0.22rem 0.55rem;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .acronym-list {
+        list-style: none;
+        display: grid;
+        gap: 0.85rem;
+      }
+      .acronym-list li {
+        font-size: 0.92rem;
+        color: var(--ink-2);
+        padding-bottom: 0.65rem;
+        border-bottom: 1px dashed var(--line);
+      }
+      .acronym-list li:last-child {
+        border-bottom: none;
+      }
+      .acronym-list strong {
+        font-family: var(--font-mono);
+        color: var(--proxy-text);
+      }
+
+      /* ------------------------------ Fluid Shell & Quiz Grid ------------------------------ */
+
+      .shell {
+        width: 100%;
+        padding: 1.75rem var(--pad-x) 3.5rem;
+      }
+
+      .assessment-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        padding-bottom: 1.25rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .hero-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--proxy-text);
+        margin-bottom: 0.35rem;
+      }
+
+      h1 {
+        font-family: var(--font-heading);
+        font-size: clamp(1.45rem, 2.7vw, 2rem);
+        font-weight: 700;
+        line-height: 1.25;
+        margin-bottom: 0.4rem;
+      }
+
+      .assessment-lead {
+        color: var(--ink-2);
+        font-size: 0.97rem;
+      }
+
+      .answered-pill {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 0.45rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid var(--proxy-line);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        white-space: nowrap;
+      }
+
+      .score-banner {
+        display: none;
+        padding: 1.1rem 1.3rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        border: 2px solid var(--proxy);
+        background: var(--surface);
+      }
+      .score-banner.visible {
+        display: block;
+      }
+      .score-banner.pass {
+        border-color: var(--api);
+        background: var(--api-soft);
+      }
+      .score-banner.needs-work {
+        border-color: var(--warn);
+        background: var(--warn-soft);
+      }
+      .score-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+      .score-desc {
+        font-size: 0.93rem;
+        color: var(--ink-2);
+      }
+
+      .questions-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+      }
+
+      @media (min-width: 1180px) {
+        .questions-container {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: start;
+        }
+      }
+
+      .q-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1.25rem 1.35rem;
+      }
+      .q-card.evaluated.correct {
+        border-color: var(--api);
+        border-left-width: 5px;
+      }
+      .q-card.evaluated.incorrect {
+        border-color: var(--warn);
+        border-left-width: 5px;
+      }
+      .q-card.unanswered-highlight {
+        border-color: var(--warn);
+        box-shadow: 0 0 0 2px var(--warn-soft);
+      }
+
+      .q-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .q-num {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--proxy-text);
+      }
+
+      .q-badge {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.14rem 0.45rem;
+        border-radius: 4px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        color: var(--ink-muted);
+      }
+
+      .q-title {
+        font-family: var(--font-heading);
+        font-size: 1.02rem;
+        font-weight: 600;
+        line-height: 1.45;
+        margin-bottom: 0.9rem;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.87em;
+        padding: 0.12em 0.34em;
+        border-radius: 4px;
+        background: var(--code-bg);
+        color: var(--code-ink);
+        border: 1px solid var(--line);
+      }
+
+      .options-group {
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .option-label {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.65rem;
+        padding: 0.68rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface);
+        cursor: pointer;
+        font-size: 0.91rem;
+        line-height: 1.48;
+        color: var(--ink-2);
+      }
+      .option-label:hover {
+        background: var(--surface-2);
+        border-color: var(--line-strong);
+      }
+      .option-main {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+      }
+      .option-input {
+        margin-top: 0.25rem;
+        flex-shrink: 0;
+      }
+      .choice-tag {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.12rem 0.4rem;
+        border-radius: 4px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .option-label.is-correct {
+        background: var(--api-soft);
+        border-color: var(--api);
+        color: var(--api-text);
+        font-weight: 500;
+      }
+      .option-label.is-correct .choice-tag {
+        background: var(--api);
+        color: #ffffff;
+      }
+      .option-label.is-incorrect {
+        background: var(--warn-soft);
+        border-color: var(--warn);
+        color: var(--warn-text);
+      }
+      .option-label.is-incorrect .choice-tag {
+        background: var(--warn);
+        color: #ffffff;
+      }
+
+      .feedback-box {
+        display: none;
+        margin-top: 0.85rem;
+        padding: 0.75rem 0.95rem;
+        border-radius: 7px;
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+      .feedback-box.visible {
+        display: block;
+      }
+      .feedback-box.correct {
+        background: var(--api-soft);
+        border-left: 4px solid var(--api);
+        color: var(--api-text);
+      }
+      .feedback-box.incorrect {
+        background: var(--warn-soft);
+        border-left: 4px solid var(--warn);
+        color: var(--warn-text);
+      }
+
+      .action-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.85rem 1rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .action-buttons {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+      }
+
+      .btn-submit {
+        padding: 0.65rem 1.35rem;
+        border: 1px solid var(--proxy);
+        border-radius: 8px;
+        background: var(--proxy);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+
+      .btn-reset {
+        padding: 0.65rem 1.15rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+
+      .unanswered-warning {
+        display: none;
+        color: var(--warn-text);
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+      .unanswered-warning.visible {
+        display: inline;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-spec">
+            <span>STAGE ASSESSMENT</span>
+            <span class="badge-rev">STAGE 01 / 08</span>
+          </div>
+          <nav class="page-nav" aria-label="Page switcher">
+            <a href="/index.html" class="nav-tab">Lesson</a>
+            <a href="/MCQ.html" class="nav-tab active" aria-current="page">Assessment</a>
+            <a href="/disposable.html" class="nav-tab">Scratchpad</a>
+          </nav>
         </div>
-        <nav class="page-nav" aria-label="Page switcher">
-          <a href="/index.html" class="nav-tab">Lesson</a>
-          <a href="/MCQ.html" class="nav-tab active" aria-current="page">Assessment</a>
-          <a href="/disposable.html" class="nav-tab">Scratchpad</a>
-        </nav>
-      </div>
-      <div class="topbar-actions">
-        <button class="btn-help" id="help-toggle" aria-expanded="false" aria-controls="help-panel">HELP</button>
-        <div class="theme-picker">
-          <label for="theme-select">Theme:</label>
-          <select id="theme-select" class="theme-select" aria-label="Appearance Mode">
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+        <div class="topbar-actions">
+          <button class="btn-help" id="help-toggle" type="button">HELP</button>
+          <div class="theme-picker">
+            <label for="theme-select">Theme:</label>
+            <select id="theme-select" class="theme-select" aria-label="Appearance Mode">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
         </div>
       </div>
-    </div>
-
-    <!-- Technical Acronym Help Modal -->
-    <div class="help-panel" id="help-panel" hidden>
-      <div class="help-content">
-        <div class="help-head">
-          <h3>Stages 1 &amp; 2 Technical Glossary</h3>
-          <button class="help-close-btn" id="help-close" aria-label="Close Help">✕</button>
-        </div>
-        <ul class="acronym-list">
-          <li><strong>Reverse Proxy</strong> — Edge gateway server accepting public requests and dispatching them internally to upstream services.</li>
-          <li><strong>Docker DNS (127.0.0.11)</strong> — Daemon-provided internal resolver mapping container service names to private bridge network IPs.</li>
-          <li><strong>Single-Responsibility Principle (SRP)</strong> — Architectural rule mandating edge routing and application runtimes reside in separate containers.</li>
-          <li><strong>SPA Routing (try_files)</strong> — Nginx directive returning index.html for client-side React routes without triggering 404 errors.</li>
-          <li><strong>X-Forwarded-For</strong> — Standard HTTP proxy header recording original visitor IP addresses across intermediate proxies.</li>
-          <li><strong>depends_on: service_healthy</strong> — Compose condition blocking gateway boot until upstream healthcheck probes pass.</li>
-        </ul>
-      </div>
-    </div>
-  </header>
-
-  <div class="shell">
-    <header class="assessment-hero">
-      <div class="hero-eyebrow">POST-STAGE EVALUATION · 12 QUESTIONS</div>
-      <h1 class="assessment-title">Reverse Proxy Architecture &amp; The Dedicated Gateway</h1>
-      <p class="assessment-lead">
-        Test your technical understanding of the Gateway pattern, single-responsibility containers, Docker embedded DNS resolution (<code>127.0.0.11</code>), port isolation contracts, and production Compose orchestration. All 12 questions must be answered before grading.
-      </p>
     </header>
 
-    <!-- Score Banner -->
-    <div class="score-banner" id="score-banner">
-      <div class="score-title" id="score-title">Assessment Complete</div>
-      <div class="score-desc" id="score-desc">You scored 0 / 12 (0%).</div>
-    </div>
+    <dialog class="help-dialog" id="help-panel" closedby="any" aria-labelledby="help-title">
+      <div class="help-body">
+        <div class="help-head">
+          <h2 id="help-title">Stage 1 Plain-English Glossary</h2>
+          <form method="dialog">
+            <button class="help-close-btn" id="help-close" aria-label="Close Help">✕</button>
+          </form>
+        </div>
+        <ul class="acronym-list">
+          <li><strong>Reverse Proxy (RP)</strong> — A single public front-door server forwarding requests internally to hidden backend services.</li>
+          <li><strong>conf.d drop-in</strong> — A file inside <code>/etc/nginx/conf.d/</code> included inside Nginx's main <code>http {}</code> block.</li>
+          <li><strong>Prefix vs. Regex</strong> — Nginx checks exact (<code>=</code>) and priority prefix (<code>^~</code>) first, then regex (<code>~</code>), then longest plain prefix.</li>
+          <li><strong>127.0.0.11</strong> — Docker's built-in DNS resolver mapping Compose service names to live internal IPs.</li>
+        </ul>
+      </div>
+    </dialog>
 
-    <form id="quiz-form">
-      <div class="questions-container" id="questions-container">
-        <!-- Questions injected via JS -->
+    <main class="shell">
+      <header class="assessment-hero">
+        <div>
+          <div class="hero-eyebrow">POST-STAGE CHECKPOINT · 10 QUESTIONS</div>
+          <h1>Stage 1: Reverse Proxy Mechanics &amp; The Current Edge</h1>
+          <p class="assessment-lead">
+            Confirm you understand <code>vite preview</code> coupling, Nginx config contexts, <code>location</code> priority, <code>proxy_pass</code> URI rewrites, and Docker DNS before building Stage 2.
+          </p>
+        </div>
+        <div class="answered-pill" id="answered-counter">0 / 10 answered</div>
+      </header>
+
+      <div class="score-banner" id="score-banner" role="status" aria-live="polite">
+        <div class="score-title" id="score-title"></div>
+        <div class="score-desc" id="score-desc"></div>
       </div>
 
-      <footer class="action-bar">
-        <div style="display: flex; align-items: center; gap: 1rem;">
-          <button type="submit" class="btn-submit" id="submit-btn">Grade Assessment</button>
-          <button type="button" class="btn-reset" id="reset-btn">Reset Answers</button>
-        </div>
-        <span class="unanswered-warning" id="warning-msg">Please answer all 12 questions before submitting.</span>
-      </footer>
-    </form>
-  </div>
+      <form id="quiz-form" novalidate>
+        <div class="questions-container" id="questions-container"></div>
 
-  <script>
-    (function() {
-      "use strict";
+        <footer class="action-bar">
+          <div class="action-buttons">
+            <button type="submit" class="btn-submit" id="submit-btn">Grade Stage 1</button>
+            <button type="button" class="btn-reset" id="reset-btn">Reset Answers</button>
+          </div>
+          <span class="unanswered-warning" id="warning-msg">Answer all 10 questions before grading.</span>
+        </footer>
+      </form>
+    </main>
 
-      const STORAGE_KEY = "learning-ai:reverse-proxy:assessment-s01-s02";
-      const THEME_KEY = "learning-ai:reverse-proxy:stages-01-02-eli5:theme";
+    <script>
+      (function () {
+        "use strict";
 
-      const questions = [
-        {
-          id: "q1",
-          stage: "Stage 1",
-          stageClass: "stage-1",
-          question: "In our initial CI/CD implementation, the <code>client</code> container image bundled both static file serving and <code>proxy_pass http://server:5000</code>. Why is this considered an anti-pattern in production architectures?",
-          options: [
-            "It forces Nginx to run multiple master processes inside a single container instance.",
-            "It couples edge routing and TLS lifecycle with frontend static builds, requiring full React image rebuilds for proxy config changes.",
-            "Nginx cannot physically bind port 80 and resolve upstream DNS at the same time within Alpine Linux.",
-            "It forces Express to communicate over the public host interface rather than the Docker bridge."
-          ],
-          correct: 1,
-          explanation: "Separation of concerns is key: when edge routing and TLS certs are bundled into the client image, every proxy tweak or cert renewal invalidates the React Docker build cache and forces an unnecessary application deployment."
-        },
-        {
-          id: "q2",
-          stage: "Stage 1",
-          stageClass: "stage-1",
-          question: "When Let's Encrypt certificates renew every 60–90 days on an EC2 host, how does the dedicated Gateway pattern prevent frontend downtime?",
-          options: [
-            "Certbot replaces the Node.js executable inside the server container automatically.",
-            "Certificates are bind-mounted exclusively into the lightweight gateway container, allowing seamless <code>nginx -s reload</code> without restarting React or Express containers.",
-            "The client container automatically compiles new TLS keys into its Vite bundle at runtime.",
-            "Docker Compose regenerates the entire container cluster whenever a certificate file touches the disk."
-          ],
-          correct: 1,
-          explanation: "In a dedicated gateway architecture, certificates belong solely to the gateway edge. Reloading Nginx to load renewed certificates touches only the gateway, keeping frontend and backend containers running undisturbed."
-        },
-        {
-          id: "q3",
-          stage: "Stage 1",
-          stageClass: "stage-1",
-          question: "Inside a Docker Compose network, how does Nginx resolve the upstream destination <code>http://server:5000</code> to a routable IP address?",
-          options: [
-            "It queries the host machine's <code>/etc/hosts</code> file via public DNS servers.",
-            "It broadcasts an ARP discovery packet across all AWS subnets in the region.",
-            "It queries Docker's embedded DNS server (<code>127.0.0.11</code>), which resolves the service name to the backend container's bridge IP.",
-            "It reads the static environment variable <code>SERVER_IP</code> compiled into Alpine Nginx."
-          ],
-          correct: 2,
-          explanation: "Docker automatically provisions an embedded DNS resolver on <code>127.0.0.11</code> inside every user-defined bridge network, translating Compose service names into live container IPs."
-        },
-        {
-          id: "q4",
-          stage: "Stage 1",
-          stageClass: "stage-1",
-          question: "Why is hardcoding an upstream container's bridge IP address (e.g. <code>proxy_pass http://172.18.0.3:5000;</code>) fatal in production deployments?",
-          options: [
-            "Linux kernel firewalls prohibit Nginx from communicating with <code>172.18.x.x</code> subnets.",
-            "Container IPs are ephemeral; redeployments, restarts, or node reboots release and reassign new IPs, breaking the proxy link.",
-            "Alpine Nginx only supports alphanumeric hostnames and rejects numeric IPv4 addresses in <code>proxy_pass</code>.",
-            "AWS VPC security groups block internal TCP packets that do not specify a public domain."
-          ],
-          correct: 1,
-          explanation: "Container IP addresses change on every container recreation or restart. Service names (e.g. <code>server</code>) backed by Docker DNS provide dynamic service discovery."
-        },
-        {
-          id: "q5",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "In the 3-container production topology (<code>gateway</code>, <code>client</code>, <code>server</code>), what is the correct port configuration in <code>docker-compose.prod.yml</code>?",
-          options: [
-            "All three services publish ports to the host: <code>ports: ['80:80', '3000:3000', '5000:5000']</code>.",
-            "Only <code>gateway</code> publishes host ports (<code>ports: ['80:80']</code>); <code>client</code> and <code>server</code> publish zero host ports, using only internal exposure.",
-            "The <code>client</code> publishes <code>80:80</code>, the <code>gateway</code> publishes <code>443:443</code>, and the <code>server</code> publishes <code>5000:5000</code>.",
-            "None of the containers publish host ports; Nginx binds directly to the AWS EC2 hypervisor."
-          ],
-          correct: 1,
-          explanation: "The Gateway pattern dictates that only the gateway exposes host ports. All application containers remain unexposed on the internal Docker bridge network, reducing the attack surface to a single managed entry point."
-        },
-        {
-          id: "q6",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "In Docker Compose, what is the precise difference between <code>ports: ['80:80']</code> and <code>expose: ['5000']</code>?",
-          options: [
-            "<code>ports</code> opens the port to other containers; <code>expose</code> publishes it to the host's public network interface.",
-            "<code>ports</code> binds the container port to the host network interface for outside traffic; <code>expose</code> documents the internal port for other containers without binding to the host.",
-            "<code>ports</code> supports only HTTP traffic, while <code>expose</code> is strictly required for WebSocket and TLS traffic.",
-            "There is no difference; they are interchangeable aliases across Compose file formats."
-          ],
-          correct: 1,
-          explanation: "<code>ports</code> configures host port mapping (iptables rules) making the service accessible from the outside world. <code>expose</code> only marks the port for communication within the internal Docker network."
-        },
-        {
-          id: "q7",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "After extracting reverse proxying into the dedicated <code>gateway</code> service, what is the sole responsibility of the <code>client</code> container's Nginx configuration?",
-          options: [
-            "Running server-side rendering (SSR) via an embedded Node.js process.",
-            "Serving static prebuilt assets (HTML, JS, CSS) from disk and handling client-side SPA routing via <code>try_files</code>.",
-            "Managing rate limiting zones and evaluating JWT tokens before passing requests to Express.",
-            "Terminating TLS and forwarding unencrypted HTTP requests to the gateway."
-          ],
-          correct: 1,
-          explanation: "The client container simplifies into a high-performance static asset server, dedicated to serving the Vite <code>dist/</code> bundle and delegating routing to <code>index.html</code>."
-        },
-        {
-          id: "q8",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "Why does the client container's Nginx require <code>try_files $uri $uri/ /index.html;</code> for a React Single Page Application (SPA)?",
-          options: [
-            "To prevent browsers from caching JavaScript bundles across version upgrades.",
-            "To route client-side pushState URLs (e.g. <code>/todos/active</code>) back to <code>index.html</code> instead of returning a 404 Not Found error.",
-            "To automatically compress JSON API payloads using gzip before transmission.",
-            "To authenticate incoming requests against the PostgreSQL Neon database."
-          ],
-          correct: 1,
-          explanation: "In an SPA, routes like <code>/todos/active</code> exist only in client-side JavaScript. Without <code>try_files ... /index.html</code>, Nginx looks for a real directory on disk and returns a 404."
-        },
-        {
-          id: "q9",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "In <code>docker-compose.prod.yml</code>, why does the <code>gateway</code> service configure <code>depends_on: server: condition: service_healthy</code> instead of default <code>service_started</code>?",
-          options: [
-            "To ensure Express and its Neon PostgreSQL connection are fully established before the gateway accepts public traffic, avoiding 502 Bad Gateway cold-start errors.",
-            "To force Docker Compose to compile the TypeScript server code before starting Nginx.",
-            "Because Alpine Nginx crashes immediately if an upstream host has not started listening on TCP port 5000.",
-            "To automatically restart the gateway whenever Express encounters a 500 internal server error."
-          ],
-          correct: 0,
-          explanation: "<code>condition: service_healthy</code> guarantees that the gateway does not route traffic to the backend until Express has successfully booted and passed its database connection probe, preventing cold-boot 502 errors."
-        },
-        {
-          id: "q10",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "In Nginx, what is the critical behavioral difference between <code>proxy_pass http://server:5000;</code> (without trailing slash) and <code>proxy_pass http://server:5000/;</code> (with trailing slash) when matched on <code>location /api/</code>?",
-          options: [
-            "The trailing slash forces Nginx to upgrade the connection to HTTP/2.",
-            "Without a slash, the exact URI <code>/api/todos</code> is passed intact to the backend; with a slash, Nginx strips the matched prefix <code>/api/</code> and passes only <code>/todos</code>.",
-            "Without a slash, Nginx treats the upstream as a Unix domain socket; with a slash, it treats it as a TCP socket.",
-            "There is no difference; Nginx normalizes URI slashes before dispatching requests."
-          ],
-          correct: 1,
-          explanation: "In Nginx, specifying a URI with a trailing slash (<code>http://server:5000/</code>) instructs Nginx to strip the matched location prefix. Because Express routes are defined as <code>/api/todos</code>, we omit the slash so the full path is forwarded."
-        },
-        {
-          id: "q11",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "Why must the gateway include <code>proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</code> when forwarding requests to the Express server?",
-          options: [
-            "To allow Express to decrypt the visitor's private SSH key.",
-            "Because without it, Express would see every incoming request originating from the gateway's internal Docker bridge IP instead of the visitor's real public IP.",
-            "To instruct PostgreSQL Neon to whitelist the visitor's subnet automatically.",
-            "To enable WebSocket keepalive pings between client and server."
-          ],
-          correct: 1,
-          explanation: "When a reverse proxy forwards requests, the TCP socket connects from the proxy's IP. The <code>X-Forwarded-For</code> header preserves the true client IP so Express rate-limiters and audit logs can identify the real visitor."
-        },
-        {
-          id: "q12",
-          stage: "Stage 2",
-          stageClass: "stage-2",
-          question: "From a CI/CD build perspective, what major optimization does a dedicated <code>gateway/Dockerfile</code> provide over the old dual-role client?",
-          options: [
-            "It eliminates the need for Git version control on configuration files.",
-            "Gateway configuration changes build in under 1 second without triggering Node.js package installations, TypeScript linting, or Vite bundling.",
-            "It runs automated Playwright browser tests directly inside the Alpine image during docker build.",
-            "It removes the need for GitHub Container Registry image authentication."
-          ],
-          correct: 1,
-          explanation: "The gateway image only copies a static <code>nginx.conf</code> file onto Alpine Nginx (sub-second build). Frontend Vite builds remain isolated in the client image, avoiding redundant rebuilds when tuning routing rules."
+        const STORAGE_KEY = "learning-ai:reverse-proxy:stage-01:mcq";
+        const THEME_KEY = "learning_color_scheme";
+
+        const questions = [
+          {
+            id: "q1",
+            topic: "Current Edge",
+            question: "In <code>prod-compose.yaml</code>, why is mapping host port <code>80:3000</code> directly into <code>client</code> (running <code>vite preview</code>) risky for production?",
+            options: [
+              "Vite preview cannot serve static HTML files over TCP port 3000.",
+              "A local Node preview server handles public edge traffic without production rate limiting, probe filtering, or decoupled TLS reloads, and couples proxy rules to frontend builds.",
+              "Docker Compose prohibits forwarding host port 80 to container port 3000.",
+              "Express on <code>server:5000</code> refuses requests unless Nginx signs every TCP packet."
+            ],
+            correct: 1,
+            explanation: "vite preview is built for previewing local Vite builds, not guarding public port 80—edge rules and TLS belong in a separate Nginx gateway."
+          },
+          {
+            id: "q2",
+            topic: "Pipeline Parity",
+            question: "Why should the new <code>gateway</code> container be added to <code>compose.yaml</code> and <code>test-compose.yaml</code> as well as <code>prod-compose.yaml</code>?",
+            options: [
+              "Playwright E2E runs against <code>test-compose.yaml</code>; testing without <code>gateway</code> leaves routing bugs invisible until EC2 deploy.",
+              "GitHub Actions refuses to push images unless all Compose files have identical container names.",
+              "PostgreSQL cannot bind port 5432 unless Nginx is listed in <code>compose.yaml</code>.",
+              "Docker only starts its <code>127.0.0.11</code> DNS server when at least three Compose files exist."
+            ],
+            correct: 0,
+            explanation: "Keeping dev, E2E test, and prod wired through gateway catches location, header, and routing errors in CI before production."
+          },
+          {
+            id: "q3",
+            topic: "Config Contexts",
+            question: "You create a partial file at <code>/etc/nginx/conf.d/default.conf</code> inside <code>nginx:stable-alpine</code> and put <code>http { server { ... } }</code> inside it. What happens on <code>nginx -t</code>?",
+            options: [
+              "Nginx merges the nested <code>http</code> block seamlessly.",
+              "Nginx errors because <code>conf.d/*.conf</code> is already included inside the default <code>http {}</code> block, and <code>http</code> cannot nest inside <code>http</code>.",
+              "Nginx silently ignores the outer <code>nginx.conf</code> and uses only <code>default.conf</code>.",
+              "Nginx starts normally but disables port 80."
+            ],
+            correct: 1,
+            explanation: "Drop-ins in conf.d/ are included inside http {}, so they declare server {} (or upstream {}) blocks directly—never another http {}."
+          },
+          {
+            id: "q4",
+            topic: "Config Contexts",
+            question: "Where must global edge directives like <code>upstream server_api {}</code> and <code>limit_req_zone</code> be placed inside a full <code>gateway/nginx.conf</code>?",
+            options: [
+              "Inside <code>events {}</code> so every worker thread shares them.",
+              "Inside <code>location /api/ {}</code> right above <code>proxy_pass</code>.",
+              "Inside <code>http {}</code>, outside individual <code>server {}</code> blocks.",
+              "Inside <code>server {}</code> so they only apply to port 80."
+            ],
+            correct: 2,
+            explanation: "upstream and limit_req_zone live in the http {} context; placing them inside server {} or location {} causes nginx -t to fail."
+          },
+          {
+            id: "q5",
+            topic: "Location Priority",
+            question: "Given <code>location / {}</code>, <code>location /api/ {}</code>, and <code>location = /api/health {}</code> (in any order), which block handles <code>GET /api/health</code>?",
+            options: [
+              "Whichever block appears first in the file.",
+              "<code>location = /api/health</code>, because exact <code>=</code> matches stop Nginx's search immediately.",
+              "<code>location /api/</code>, because prefix blocks override exact matches.",
+              "<code>location /</code>, because it is the broadest fallback."
+            ],
+            correct: 1,
+            explanation: "Exact (=) has the highest precedence in Nginx and immediately short-circuits further location evaluation."
+          },
+          {
+            id: "q6",
+            topic: "Location Priority",
+            question: "If your gateway only defines <code>location /api/</code> and <code>location /</code> (forwarding to a static SPA with <code>try_files ... /index.html</code>), what does <code>GET /.env</code> return?",
+            options: [
+              "<code>403 Forbidden</code> automatically because dotfiles are hidden.",
+              "<code>404 Not Found</code> from Express.",
+              "<code>200 OK</code> serving <code>index.html</code>, unless a regex block like <code>location ~ /\\. { deny all; }</code> intercepts it first.",
+              "<code>502 Bad Gateway</code> because Nginx cannot proxy dots."
+            ],
+            correct: 2,
+            explanation: "Without a regex rule (~ /\\.), /.env falls to location /, and try_files falls back to /index.html with HTTP 200."
+          },
+          {
+            id: "q7",
+            topic: "Location Priority",
+            question: "Why would a config use <code>location ^~ /assets/</code> instead of plain <code>location /assets/</code> when regex rules exist in the same <code>server {}</code> block?",
+            options: [
+              "<code>^~</code> stops Nginx from running regex location checks after matching <code>/assets/</code>.",
+              "<code>^~</code> enables TLS 1.3 exclusively for static files.",
+              "Plain prefix blocks are ignored whenever any regex block exists.",
+              "<code>^~</code> automatically compresses JavaScript without <code>gzip on</code>."
+            ],
+            correct: 0,
+            explanation: "^~ marks a priority prefix match: once matched as longest prefix, Nginx skips regex checks."
+          },
+          {
+            id: "q8",
+            topic: "proxy_pass URI",
+            question: "Express mounts <code>app.use(\"/api/todos\", todoRoutes)</code>. Inside <code>location /api/ {}</code>, you write <code>proxy_pass http://server:5000/;</code> (with the trailing slash). What does Express receive for <code>GET /api/todos</code>?",
+            options: [
+              "<code>GET /api/todos</code> → <code>200 OK</code>.",
+              "<code>GET /todos</code> → <code>404</code>, because the trailing slash strips the matched <code>/api/</code> prefix.",
+              "<code>GET /api//todos</code> → <code>400 Bad Request</code>.",
+              "<code>nginx -t</code> rejects trailing slashes on internal ports."
+            ],
+            correct: 1,
+            explanation: "Adding a URI path (even just /) to proxy_pass tells Nginx to replace the matched location prefix (/api/) with that path."
+          },
+          {
+            id: "q9",
+            topic: "Docker DNS",
+            question: "How does <code>gateway</code> resolve <code>http://server:5000</code> inside a Docker Compose network, and why shouldn't you hardcode <code>172.18.0.4</code>?",
+            options: [
+              "It edits EC2 <code>/etc/hosts</code> manually; hardcoded IPs are forbidden by Alpine Linux.",
+              "Docker's embedded DNS on <code>127.0.0.11</code> maps service names to live IPs; container IPs change on recreate, causing <code>502</code> if hardcoded.",
+              "Nginx queries public Hostinger DNS for the subdomain <code>server</code>.",
+              "Docker Compose guarantees every service keeps the exact same IP forever."
+            ],
+            correct: 1,
+            explanation: "Docker's embedded resolver (127.0.0.11) tracks ephemeral container IPs automatically when referenced by service name."
+          },
+          {
+            id: "q10",
+            topic: "3-Container Split",
+            question: "In the target architecture, which container(s) publish host ports via Compose <code>ports:</code>?",
+            options: [
+              "<code>gateway</code> and <code>client</code> both publish port 80.",
+              "Only <code>gateway</code> publishes host ports (<code>80</code>/<code>443</code> in prod, <code>3000:80</code> in dev/test); <code>client</code> and <code>server</code> stay internal-only.",
+              "<code>server</code> publishes <code>5000</code> and <code>gateway</code> forwards to host <code>localhost:5000</code>.",
+              "All three containers publish ports so <code>depends_on</code> healthchecks can run."
+            ],
+            correct: 1,
+            explanation: "Isolating client and server with internal ports only means all public traffic must pass through gateway's security and routing rules."
+          }
+        ];
+
+        const themeSelect = document.getElementById("theme-select");
+        const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        const THEME_STORAGE = THEME_KEY;
+
+        function applyTheme(choice) {
+          const val = choice === "light" || choice === "dark" ? choice : "system";
+          themeSelect.value = val;
+          schemeMeta.content = val === "system" ? "light dark" : val;
         }
-      ];
-
-      // Theme handler
-      const themeSelect = document.getElementById("theme-select");
-      function applyTheme(theme) {
-        const activeTheme = theme || localStorage.getItem(THEME_KEY) || "system";
-        themeSelect.value = activeTheme;
-        if (activeTheme === "system") {
-          document.documentElement.removeAttribute("data-theme");
-        } else {
-          document.documentElement.setAttribute("data-theme", activeTheme);
+        try {
+          applyTheme(localStorage.getItem(THEME_STORAGE) || "system");
+        } catch (e) {
+          applyTheme("system");
         }
-      }
-      themeSelect.addEventListener("change", (e) => {
-        const val = e.target.value;
-        localStorage.setItem(THEME_KEY, val);
-        applyTheme(val);
-      });
-
-      // Help modal
-      const helpToggle = document.getElementById("help-toggle");
-      const helpPanel = document.getElementById("help-panel");
-      const helpClose = document.getElementById("help-close");
-
-      helpToggle.addEventListener("click", () => {
-        helpPanel.hidden = false;
-        helpToggle.setAttribute("aria-expanded", "true");
-      });
-      helpClose.addEventListener("click", () => {
-        helpPanel.hidden = true;
-        helpToggle.setAttribute("aria-expanded", "false");
-      });
-      helpPanel.addEventListener("click", (e) => {
-        if (e.target === helpPanel) {
-          helpPanel.hidden = true;
-          helpToggle.setAttribute("aria-expanded", "false");
-        }
-      });
-
-      // Render Questions
-      const container = document.getElementById("questions-container");
-
-      questions.forEach((q, qIdx) => {
-        const card = document.createElement("div");
-        card.className = "q-card";
-        card.id = `card-${q.id}`;
-
-        const header = document.createElement("div");
-        header.className = "q-header";
-        header.innerHTML = `
-          <span class="q-num">Question ${qIdx + 1} of ${questions.length}</span>
-          <span class="q-badge ${q.stageClass}">${q.stage}</span>
-        `;
-
-        const title = document.createElement("h2");
-        title.className = "q-title";
-        title.innerHTML = q.question;
-
-        const optionsGroup = document.createElement("div");
-        optionsGroup.className = "options-group";
-        optionsGroup.setAttribute("role", "radiogroup");
-
-        q.options.forEach((opt, optIdx) => {
-          const label = document.createElement("label");
-          label.className = "option-label";
-          label.id = `label-${q.id}-${optIdx}`;
-
-          const radio = document.createElement("input");
-          radio.type = "radio";
-          radio.name = q.id;
-          radio.value = optIdx;
-          radio.className = "option-input";
-
-          const textSpan = document.createElement("span");
-          textSpan.innerHTML = opt;
-
-          label.appendChild(radio);
-          label.appendChild(textSpan);
-          optionsGroup.appendChild(label);
+        themeSelect.addEventListener("change", (e) => {
+          const val = e.target.value;
+          try {
+            if (val === "system") localStorage.removeItem(THEME_STORAGE);
+            else localStorage.setItem(THEME_STORAGE, val);
+          } catch (err) {}
+          applyTheme(val);
+        });
+        window.addEventListener("storage", (e) => {
+          if (e.key === THEME_STORAGE) applyTheme(e.newValue || "system");
         });
 
-        const feedback = document.createElement("div");
-        feedback.className = "feedback-box";
-        feedback.id = `feedback-${q.id}`;
+        const helpToggle = document.getElementById("help-toggle");
+        const helpPanel = document.getElementById("help-panel");
+        helpToggle.addEventListener("click", () => helpPanel.showModal());
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          const outside = (e) => {
+            const r = helpPanel.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOutside = false;
+          helpPanel.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+          helpPanel.addEventListener("pointerup", (e) => {
+            if (pressedOutside && outside(e)) helpPanel.close();
+          });
+        }
 
-        card.appendChild(header);
-        card.appendChild(title);
-        card.appendChild(optionsGroup);
-        card.appendChild(feedback);
-        container.appendChild(card);
-      });
+        const container = document.getElementById("questions-container");
+        const form = document.getElementById("quiz-form");
+        const answeredCounter = document.getElementById("answered-counter");
+        const warningMsg = document.getElementById("warning-msg");
+        const scoreBanner = document.getElementById("score-banner");
+        const scoreTitle = document.getElementById("score-title");
+        const scoreDesc = document.getElementById("score-desc");
+        const resetBtn = document.getElementById("reset-btn");
 
-      // Form Submission & Grading
-      const form = document.getElementById("quiz-form");
-      const warningMsg = document.getElementById("warning-msg");
-      const scoreBanner = document.getElementById("score-banner");
-      const scoreTitle = document.getElementById("score-title");
-      const scoreDesc = document.getElementById("score-desc");
-      const resetBtn = document.getElementById("reset-btn");
+        questions.forEach((q, idx) => {
+          const card = document.createElement("section");
+          card.className = "q-card";
+          card.id = `card-${q.id}`;
 
-      // Load saved answers if present
-      try {
-        const savedAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        Object.entries(savedAnswers).forEach(([qId, val]) => {
-          const input = form.querySelector(`input[name="${qId}"][value="${val}"]`);
-          if (input) input.checked = true;
+          const header = document.createElement("div");
+          header.className = "q-header";
+          header.innerHTML = `<span class="q-num">QUESTION ${idx + 1} / ${questions.length}</span><span class="q-badge">${q.topic}</span>`;
+
+          const title = document.createElement("h2");
+          title.className = "q-title";
+          title.innerHTML = q.question;
+
+          const group = document.createElement("div");
+          group.className = "options-group";
+          group.setAttribute("role", "radiogroup");
+          group.setAttribute("aria-label", `Question ${idx + 1}`);
+
+          q.options.forEach((opt, optIdx) => {
+            const label = document.createElement("label");
+            label.className = "option-label";
+            label.id = `label-${q.id}-${optIdx}`;
+
+            const main = document.createElement("span");
+            main.className = "option-main";
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = q.id;
+            radio.value = String(optIdx);
+            radio.className = "option-input";
+
+            const txt = document.createElement("span");
+            txt.innerHTML = opt;
+
+            const tag = document.createElement("span");
+            tag.className = "choice-tag";
+            tag.id = `tag-${q.id}-${optIdx}`;
+
+            main.append(radio, txt);
+            label.append(main, tag);
+            group.appendChild(label);
+          });
+
+          const fb = document.createElement("div");
+          fb.className = "feedback-box";
+          fb.id = `feedback-${q.id}`;
+
+          card.append(header, title, group, fb);
+          container.appendChild(card);
         });
-      } catch (e) {
-        console.warn("Could not load saved answers", e);
-      }
 
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
+        function readSelections() {
+          const data = new FormData(form);
+          const out = {};
+          questions.forEach((q) => {
+            if (data.has(q.id)) out[q.id] = Number(data.get(q.id));
+          });
+          return out;
+        }
 
-        const formData = new FormData(form);
-        const answers = {};
-        let allAnswered = true;
+        function updateAnsweredCount() {
+          const count = Object.keys(readSelections()).length;
+          answeredCounter.textContent = `${count} / ${questions.length} answered`;
+        }
 
-        questions.forEach((q) => {
-          if (!formData.has(q.id)) {
-            allAnswered = false;
-          } else {
-            answers[q.id] = parseInt(formData.get(q.id), 10);
+        // Restore saved answers
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          Object.entries(saved).forEach(([qId, val]) => {
+            const input = form.querySelector(`input[name="${qId}"][value="${val}"]`);
+            if (input) input.checked = true;
+          });
+        } catch (e) {}
+        updateAnsweredCount();
+
+        // Auto-save on every radio change
+        form.addEventListener("change", (e) => {
+          if (e.target.matches("input[type='radio']")) {
+            const card = e.target.closest(".q-card");
+            if (card) card.classList.remove("unanswered-highlight");
+            warningMsg.classList.remove("visible");
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(readSelections()));
+            } catch (err) {}
+            updateAnsweredCount();
           }
         });
 
-        if (!allAnswered) {
-          warningMsg.classList.add("visible");
-          return;
-        }
-        warningMsg.classList.remove("visible");
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const answers = readSelections();
+          const missing = questions.find((q) => !(q.id in answers));
 
-        // Save answers
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+          document.querySelectorAll(".q-card").forEach((c) => c.classList.remove("unanswered-highlight"));
+          if (missing) {
+            questions.forEach((q) => {
+              if (!(q.id in answers)) {
+                document.getElementById(`card-${q.id}`).classList.add("unanswered-highlight");
+              }
+            });
+            warningMsg.classList.add("visible");
+            document.getElementById(`card-${missing.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          warningMsg.classList.remove("visible");
 
-        // Grade
-        let score = 0;
-        questions.forEach((q) => {
-          const card = document.getElementById(`card-${q.id}`);
-          const feedback = document.getElementById(`feedback-${q.id}`);
-          const chosen = answers[q.id];
-          const isCorrect = chosen === q.correct;
+          let score = 0;
+          questions.forEach((q) => {
+            const card = document.getElementById(`card-${q.id}`);
+            const fb = document.getElementById(`feedback-${q.id}`);
+            const chosen = answers[q.id];
+            const ok = chosen === q.correct;
 
-          card.classList.remove("correct", "incorrect");
-          card.classList.add("evaluated", isCorrect ? "correct" : "incorrect");
+            card.classList.remove("correct", "incorrect");
+            card.classList.add("evaluated", ok ? "correct" : "incorrect");
 
-          // Highlight options
-          q.options.forEach((_, optIdx) => {
-            const label = document.getElementById(`label-${q.id}-${optIdx}`);
-            label.classList.remove("is-correct", "is-incorrect");
-            if (optIdx === q.correct) {
-              label.classList.add("is-correct");
-            } else if (optIdx === chosen && !isCorrect) {
-              label.classList.add("is-incorrect");
+            q.options.forEach((_, optIdx) => {
+              const label = document.getElementById(`label-${q.id}-${optIdx}`);
+              const tag = document.getElementById(`tag-${q.id}-${optIdx}`);
+              label.classList.remove("is-correct", "is-incorrect");
+              tag.textContent = "";
+              if (optIdx === q.correct) {
+                label.classList.add("is-correct");
+                tag.textContent = "Correct";
+              } else if (optIdx === chosen && !ok) {
+                label.classList.add("is-incorrect");
+                tag.textContent = "Your choice";
+              }
+            });
+
+            if (ok) {
+              score++;
+              fb.className = "feedback-box visible correct";
+              fb.textContent = "Correct.";
+            } else {
+              fb.className = "feedback-box visible incorrect";
+              fb.innerHTML = `<strong>Review:</strong> ${q.explanation}`;
             }
           });
 
-          // Show explanation for incorrect choices
-          if (isCorrect) {
-            score++;
-            feedback.className = "feedback-box visible correct";
-            feedback.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
-          } else {
-            feedback.className = "feedback-box visible incorrect";
-            feedback.innerHTML = `<strong>Incorrect.</strong> ${q.explanation}`;
-          }
+          const pct = Math.round((score / questions.length) * 100);
+          scoreBanner.classList.remove("pass", "needs-work");
+          scoreBanner.classList.add("visible", pct >= 80 ? "pass" : "needs-work");
+          scoreTitle.textContent = `Stage 1 Score: ${score} / ${questions.length} (${pct}%)`;
+          scoreDesc.textContent = pct >= 80
+            ? "Solid grasp of Stage 1 mechanics—you are ready to build the dedicated gateway in Stage 2."
+            : "Review the flagged explanations below (or revisit the Lesson tab) before moving on to Stage 2.";
+          window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
-        // Show Score
-        const pct = Math.round((score / questions.length) * 100);
-        scoreBanner.classList.remove("pass", "needs-work");
-        scoreBanner.classList.add("visible", pct >= 80 ? "pass" : "needs-work");
-
-        if (pct >= 80) {
-          scoreTitle.textContent = `Excellent Mastery: ${score} / ${questions.length} (${pct}%)`;
-          scoreDesc.textContent = `You have demonstrated a comprehensive architectural understanding of Reverse Proxy Stages 1 & 2. You are ready to build the gateway container!`;
-        } else {
-          scoreTitle.textContent = `Review Needed: ${score} / ${questions.length} (${pct}%)`;
-          scoreDesc.textContent = `Please review the explanations highlighted in red above, or revisit the Lesson page before proceeding with the gateway implementation.`;
-        }
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      resetBtn.addEventListener("click", () => {
-        form.reset();
-        localStorage.removeItem(STORAGE_KEY);
-        scoreBanner.classList.remove("visible");
-        warningMsg.classList.remove("visible");
-
-        document.querySelectorAll(".q-card").forEach((card) => {
-          card.classList.remove("evaluated", "correct", "incorrect");
+        resetBtn.addEventListener("click", () => {
+          form.reset();
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          updateAnsweredCount();
+          scoreBanner.classList.remove("visible", "pass", "needs-work");
+          warningMsg.classList.remove("visible");
+          document.querySelectorAll(".q-card").forEach((c) => c.classList.remove("evaluated", "correct", "incorrect", "unanswered-highlight"));
+          document.querySelectorAll(".option-label").forEach((l) => l.classList.remove("is-correct", "is-incorrect"));
+          document.querySelectorAll(".choice-tag").forEach((t) => { t.textContent = ""; });
+          document.querySelectorAll(".feedback-box").forEach((f) => { f.className = "feedback-box"; f.textContent = ""; });
         });
-        document.querySelectorAll(".option-label").forEach((label) => {
-          label.classList.remove("is-correct", "is-incorrect");
-        });
-        document.querySelectorAll(".feedback-box").forEach((fb) => {
-          fb.classList.remove("visible", "correct", "incorrect");
-          fb.innerHTML = "";
-        });
-      });
-
-      // Init
-      applyTheme();
-    })();
-  </script>
-</body>
+      })();
+    </script>
+  </body>
 </html>

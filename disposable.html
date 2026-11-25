@@ -3,7 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CI/CD Stage 8: Rollback &amp; Pipeline Operations · Visual Reference</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>Scratchpad · Ad-Hoc Visual Explainer</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("learning_color_scheme");
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta && (saved === "light" || saved === "dark")) {
+            meta.content = saved;
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,143 +23,80 @@
       rel="stylesheet"
     />
     <style>
-      /* ==================================================================
-         Learning Reader — Minimal Reading-First Stylesheet (CI/CD Stage 8)
-         Standard Lexend typography across body, controls, and headings.
-         Fluid, full-width responsive layout (Strictly no centered shells or max-width).
-         ================================================================== */
-
       :root {
-        --bg: #fbfaf7;
-        --surface: #ffffff;
-        --surface-2: #f2f1ea;
-        --ink: #21201b;
-        --ink-2: #474440;
-        --ink-muted: #6f6b63;
-        --ink-faint: #9d988d;
-        --line: #e4e2da;
-        --line-strong: #b8b4a9;
+        color-scheme: light dark;
 
-        --blue: #1e5fbf;
-        --blue-soft: #edf3fc;
-        --blue-line: #c3d6f1;
-        --blue-text: #17479c;
-
-        --emerald: #147a52;
-        --emerald-soft: #ecf4ee;
-        --emerald-line: #b9dfd0;
-        --emerald-text: #116340;
-
-        --amber: #96650a;
-        --amber-soft: #faf3e1;
-        --amber-line: #e6d6ac;
-        --amber-text: #775105;
-
-        --rose: #b3252c;
-        --rose-soft: #fbeeee;
-        --rose-line: #eec5c5;
-        --rose-text: #991f26;
-
-        --purple: #6449b8;
-        --purple-soft: #f1eefb;
-        --purple-line: #d5cdf0;
-        --purple-text: #4f3894;
-
-        --code-bg: #f5f4ef;
-        --code-ink: #26251f;
-        --code-border: #e4e2da;
-
-        --font-body: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-ui: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-heading: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-body: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-ui: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-heading: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
         --pad-x: clamp(1rem, 2.5vw, 2.5rem);
-        font-size: 16px;
+
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-2: #eaeff5;
+        --ink: #111827;
+        --ink-2: #334155;
+        --ink-muted: #526277;
+        --line: #d4dde8;
+        --line-strong: #9fb0c4;
+
+        --proxy: #0d7490;
+        --proxy-soft: #e6f6fa;
+        --proxy-line: #9cd9e8;
+        --proxy-text: #0a5b72;
+
+        --static: #6d28d9;
+        --static-soft: #f2ecfe;
+        --static-text: #5b21b6;
+
+        --api: #0f766e;
+        --api-soft: #e7f6f4;
+        --api-text: #0c5f58;
+
+        --code-bg: #eef2f7;
+        --code-ink: #172030;
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --bg: #14171d;
-          --surface: #1a1e26;
-          --surface-2: #222733;
-          --ink: #e8ebf0;
-          --ink-2: #c4cad4;
-          --ink-muted: #959fad;
-          --ink-faint: #677180;
-          --line: #2b3342;
-          --line-strong: #465366;
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
 
-          --blue: #6aa8f7;
-          --blue-soft: rgba(106, 168, 247, 0.12);
-          --blue-line: #294977;
-          --blue-text: #96c2f9;
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(#f4f6f9, #0c1118);
+          --surface: light-dark(#ffffff, #131a24);
+          --surface-2: light-dark(#eaeff5, #1b2432);
+          --ink: light-dark(#111827, #e7edf5);
+          --ink-2: light-dark(#334155, #c3cedd);
+          --ink-muted: light-dark(#526277, #8b9bb2);
+          --line: light-dark(#d4dde8, #253244);
+          --line-strong: light-dark(#9fb0c4, #3d506b);
 
-          --emerald: #47c98b;
-          --emerald-soft: rgba(71, 201, 139, 0.12);
-          --emerald-line: #21593e;
-          --emerald-text: #7adcb0;
+          --proxy: light-dark(#0d7490, #22d3ee);
+          --proxy-soft: light-dark(#e6f6fa, rgba(34, 211, 238, 0.12));
+          --proxy-line: light-dark(#9cd9e8, #1b5a69);
+          --proxy-text: light-dark(#0a5b72, #67e8f9);
 
-          --amber: #e5b349;
-          --amber-soft: rgba(229, 179, 73, 0.12);
-          --amber-line: #6c5422;
-          --amber-text: #edd082;
+          --static: light-dark(#6d28d9, #a78bfa);
+          --static-soft: light-dark(#f2ecfe, rgba(167, 139, 250, 0.14));
+          --static-text: light-dark(#5b21b6, #c4b5fd);
 
-          --rose: #e66d77;
-          --rose-soft: rgba(230, 109, 119, 0.12);
-          --rose-line: #713137;
-          --rose-text: #f09ea5;
+          --api: light-dark(#0f766e, #34d399);
+          --api-soft: light-dark(#e7f6f4, rgba(52, 211, 153, 0.13));
+          --api-text: light-dark(#0c5f58, #6ee7b7);
 
-          --purple: #aa98f0;
-          --purple-soft: rgba(170, 152, 240, 0.12);
-          --purple-line: #493e75;
-          --purple-text: #c7bcfa;
-
-          --code-bg: #0f1217;
-          --code-ink: #dbe0e8;
-          --code-border: #2b3342;
+          --code-bg: light-dark(#eef2f7, #090d13);
+          --code-ink: light-dark(#172030, #dce5f2);
         }
       }
 
-      :root[data-theme="dark"] {
-        --bg: #14171d;
-        --surface: #1a1e26;
-        --surface-2: #222733;
-        --ink: #e8ebf0;
-        --ink-2: #c4cad4;
-        --ink-muted: #959fad;
-        --ink-faint: #677180;
-        --line: #2b3342;
-        --line-strong: #465366;
-
-        --blue: #6aa8f7;
-        --blue-soft: rgba(106, 168, 247, 0.12);
-        --blue-line: #294977;
-        --blue-text: #96c2f9;
-
-        --emerald: #47c98b;
-        --emerald-soft: rgba(71, 201, 139, 0.12);
-        --emerald-line: #21593e;
-        --emerald-text: #7adcb0;
-
-        --amber: #e5b349;
-        --amber-soft: rgba(229, 179, 73, 0.12);
-        --amber-line: #6c5422;
-        --amber-text: #edd082;
-
-        --rose: #e66d77;
-        --rose-soft: rgba(230, 109, 119, 0.12);
-        --rose-line: #713137;
-        --rose-text: #f09ea5;
-
-        --purple: #aa98f0;
-        --purple-soft: rgba(170, 152, 240, 0.12);
-        --purple-line: #493e75;
-        --purple-text: #c7bcfa;
-
-        --code-bg: #0f1217;
-        --code-ink: #dbe0e8;
-        --code-border: #2b3342;
+      html {
+        accent-color: var(--proxy);
       }
 
       *,
@@ -161,30 +110,23 @@
       body {
         font-family: var(--font-body);
         font-size: 1rem;
-        line-height: 1.68;
+        line-height: 1.65;
         color: var(--ink);
         background: var(--bg);
-        min-height: 100vh;
+        min-height: 100dvh;
         -webkit-font-smoothing: antialiased;
       }
 
-      button, select, input {
+      button,
+      select {
         font: inherit;
         color: inherit;
       }
 
-      a {
-        color: var(--blue-text);
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
-
       :focus-visible {
-        outline: 2px solid var(--blue);
+        outline: 2px solid var(--proxy);
         outline-offset: 2px;
       }
-
-      /* ------------------------------ Top bar ------------------------------ */
 
       .topbar {
         position: sticky;
@@ -199,123 +141,92 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.6rem 1rem;
-        padding: 0.55rem var(--pad-x);
+        gap: 0.55rem 1rem;
+        padding: 0.6rem var(--pad-x);
       }
 
       .brand-group {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.6rem 1rem;
+        gap: 0.55rem 0.9rem;
       }
 
       .brand-spec {
         display: flex;
         align-items: center;
-        gap: 0.55rem;
+        gap: 0.5rem;
         font-family: var(--font-mono);
         font-size: 0.74rem;
-        letter-spacing: 0.03em;
         color: var(--ink-muted);
       }
 
       .badge-rev {
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        letter-spacing: 0.03em;
         padding: 0.14rem 0.45rem;
-        border: 1px solid var(--line);
+        border: 1px solid var(--proxy-line);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
         border-radius: 4px;
-        color: var(--ink-faint);
-      }
-
-      .sidebar-toggle-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        font-family: var(--font-ui);
-        font-size: 0.82rem;
+        font-size: 0.68rem;
         font-weight: 600;
-        padding: 0.32rem 0.65rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: var(--surface);
-        color: var(--ink-2);
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .sidebar-toggle-btn:hover {
-        background: var(--surface-2);
-        color: var(--ink);
       }
 
       .page-nav {
         display: flex;
         align-items: center;
-        gap: 0.35rem;
-        margin-left: 0.5rem;
+        gap: 0.3rem;
       }
 
       .nav-tab {
         display: inline-flex;
         align-items: center;
-        padding: 0.28rem 0.65rem;
-        border-radius: 6px;
-        font-family: var(--font-ui);
+        padding: 0.3rem 0.68rem;
+        border-radius: 7px;
         font-size: 0.82rem;
         font-weight: 500;
         color: var(--ink-muted);
         text-decoration: none;
-        transition: all 0.15s ease;
       }
       .nav-tab:hover {
         background: var(--surface-2);
         color: var(--ink);
       }
       .nav-tab.active {
-        background: var(--blue-soft);
-        color: var(--blue-text);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
         font-weight: 600;
       }
 
       .topbar-actions {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.6rem;
       }
 
       .btn-help {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.28rem 0.55rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
+        padding: 0.3rem 0.62rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
         background: var(--surface);
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: 0.73rem;
         font-weight: 700;
-        letter-spacing: 0.05em;
-        color: var(--ink-2);
         cursor: pointer;
-        transition: all 0.15s ease;
       }
       .btn-help:hover {
         background: var(--surface-2);
-        color: var(--ink);
       }
 
       .theme-picker {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        font-family: var(--font-ui);
         font-size: 0.76rem;
         color: var(--ink-muted);
       }
 
       .theme-select {
-        padding: 0.24rem 0.5rem;
+        padding: 0.25rem 0.48rem;
         border: 1px solid var(--line);
         border-radius: 6px;
         background: var(--surface);
@@ -324,766 +235,175 @@
         cursor: pointer;
       }
 
-      /* ------------------------------ Help Panel ------------------------------ */
-
-      .help-panel {
-        position: fixed;
-        inset: 0;
-        z-index: 60;
-        background: rgba(0, 0, 0, 0.45);
-        backdrop-filter: blur(2px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-      }
-      .help-panel[hidden] {
-        display: none !important;
-      }
-
-      .help-content {
-        background: var(--surface);
+      dialog.help-dialog {
+        margin: auto;
+        width: min(680px, calc(100dvw - 2rem));
+        max-height: 85dvh;
         border: 1px solid var(--line-strong);
         border-radius: 12px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
-        width: 100%;
-        max-width: 660px;
-        max-height: 85vh;
-        overflow-y: auto;
-        padding: 1.5rem 1.8rem;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 0;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
       }
-
+      dialog.help-dialog:modal {
+        overscroll-behavior: contain;
+      }
+      dialog.help-dialog::backdrop {
+        background: rgba(6, 10, 18, 0.56);
+        backdrop-filter: blur(2px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
+      .help-body {
+        padding: 1.35rem 1.5rem;
+      }
       .help-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
         border-bottom: 1px solid var(--line);
-        margin-bottom: 1.25rem;
       }
-
-      .help-head h3 {
-        font-family: var(--font-heading);
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--ink);
-      }
-
       .help-close-btn {
-        background: none;
-        border: none;
-        font-size: 1.25rem;
-        color: var(--ink-muted);
-        cursor: pointer;
-        padding: 0.2rem 0.5rem;
-        border-radius: 4px;
-      }
-      .help-close-btn:hover {
+        border: 1px solid var(--line);
         background: var(--surface-2);
-        color: var(--ink);
+        border-radius: 6px;
+        padding: 0.22rem 0.55rem;
+        cursor: pointer;
+        font-weight: 600;
       }
-
       .acronym-list {
         list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 0.85rem;
+        display: grid;
+        gap: 0.75rem;
       }
-
       .acronym-list li {
         font-size: 0.92rem;
-        line-height: 1.5;
         color: var(--ink-2);
       }
-
       .acronym-list strong {
-        color: var(--blue-text);
         font-family: var(--font-mono);
+        color: var(--proxy-text);
       }
-
-      /* ------------------------------ Layout Shell ------------------------------ */
-
-      .shell {
-        display: flex;
-        min-height: calc(100vh - 49px);
-        width: 100%;
-      }
-
-      .sidebar-backdrop {
-        display: none;
-      }
-
-      /* ------------------------------ Sidebar ------------------------------ */
-
-      .sidebar {
-        width: 320px;
-        flex-shrink: 0;
-        background: var(--surface);
-        border-right: 1px solid var(--line);
-        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                    margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        display: flex;
-        flex-direction: column;
-        z-index: 30;
-      }
-
-      .sidebar-inner {
-        padding: 1.25rem 1rem;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        overflow-y: auto;
-      }
-
-      .sidebar-head {
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .sidebar-header-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 0.4rem;
-      }
-
-      .stage-tag {
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--rose-text);
-        background: var(--rose-soft);
-        padding: 0.15rem 0.45rem;
-        border-radius: 4px;
-        border: 1px solid var(--rose-line);
-      }
-
-      .sidebar-close-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        border: 1px solid transparent;
-        border-radius: 4px;
-        background: transparent;
-        color: var(--ink-muted);
-        cursor: pointer;
-      }
-      .sidebar-close-btn:hover {
-        background: var(--surface-2);
-        color: var(--ink);
-      }
-
-      .stage-name {
-        font-family: var(--font-heading);
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.35;
-        margin-bottom: 0.85rem;
-      }
-
-      .progress-box {
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 0.75rem 0.85rem;
-      }
-
-      .progress-labels {
-        display: flex;
-        justify-content: space-between;
-        font-family: var(--font-ui);
-        font-size: 0.76rem;
-        font-weight: 500;
-        color: var(--ink-muted);
-        margin-bottom: 0.4rem;
-      }
-
-      .progress-bar-track {
-        height: 6px;
-        background: var(--line);
-        border-radius: 3px;
-        overflow: hidden;
-      }
-
-      .progress-bar-fill {
-        height: 100%;
-        background: var(--rose);
-        border-radius: 3px;
-        width: 0%;
-        transition: width 0.25s ease;
-      }
-
-      .topic-nav {
-        margin-top: 1.25rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-      }
-
-      .topic-nav-btn {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        width: 100%;
-        padding: 0.6rem 0.75rem;
-        text-align: left;
-        border: 1px solid transparent;
-        border-radius: 6px;
-        background: transparent;
-        color: var(--ink-2);
-        font-family: var(--font-ui);
-        font-size: 0.84rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .topic-nav-btn:hover {
-        background: var(--surface-2);
-        color: var(--ink);
-      }
-      .topic-nav-btn.active {
-        background: var(--rose-soft);
-        color: var(--rose-text);
-        border-color: var(--rose-line);
-        font-weight: 600;
-      }
-      .topic-nav-btn.completed .topic-num {
-        background: var(--emerald);
-        color: #ffffff;
-      }
-
-      .topic-num {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: var(--surface-2);
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--ink-muted);
-        flex-shrink: 0;
-        transition: all 0.15s ease;
-      }
-
-      .topic-nav-title {
-        flex: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .topic-check-icon {
-        opacity: 0;
-        color: var(--emerald);
-        font-size: 0.9rem;
-        font-weight: 700;
-        transition: opacity 0.15s ease;
-      }
-      .topic-nav-btn.completed .topic-check-icon {
-        opacity: 1;
-      }
-
-      .sidebar-footnote {
-        margin-top: auto;
-        padding-top: 1.25rem;
-        font-size: 0.72rem;
-        color: var(--ink-faint);
-        line-height: 1.5;
-        border-top: 1px solid var(--line);
-      }
-
-      /* ------------------------------ Main Content ------------------------------ */
 
       main {
-        flex: 1;
-        min-width: 0;
-        padding: 2.25rem var(--pad-x) 4rem;
-      }
-
-      .shell.sidebar-collapsed .sidebar {
-        margin-left: -320px;
-      }
-
-      .lesson-frame {
         width: 100%;
+        padding: 2rem var(--pad-x) 3.5rem;
       }
 
-      .lesson-header {
-        margin-bottom: 2.5rem;
-        padding-bottom: 1.5rem;
+      .hero {
+        padding-bottom: 1.25rem;
+        margin-bottom: 1.5rem;
         border-bottom: 1px solid var(--line);
       }
-
-      .lesson-badge-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
-      }
-
-      .meta-tag {
+      .eyebrow {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        padding: 0.18rem 0.5rem;
-        border-radius: 4px;
-        border: 1px solid var(--line);
-      }
-      .meta-tag.rose {
-        background: var(--rose-soft);
-        color: var(--rose-text);
-        border-color: var(--rose-line);
-      }
-      .meta-tag.emerald {
-        background: var(--emerald-soft);
-        color: var(--emerald-text);
-        border-color: var(--emerald-line);
-      }
-      .meta-tag.amber {
-        background: var(--amber-soft);
-        color: var(--amber-text);
-        border-color: var(--amber-line);
-      }
-
-      h1 {
-        font-family: var(--font-heading);
-        font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+        font-size: 0.75rem;
         font-weight: 700;
-        line-height: 1.25;
-        color: var(--ink);
-        letter-spacing: -0.02em;
-        margin-bottom: 0.75rem;
-      }
-
-      .lesson-lead {
-        font-size: 1.08rem;
-        line-height: 1.65;
-        color: var(--ink-2);
-      }
-
-      /* ------------------------------ Topic Sections ------------------------------ */
-
-      .topic-section {
-        display: none;
-      }
-      .topic-section.active {
-        display: block;
-        animation: fadeIn 0.2s ease;
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(4px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .topic-eyebrow {
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--rose-text);
+        color: var(--proxy-text);
         margin-bottom: 0.35rem;
       }
-
-      .topic-heading {
+      h1 {
         font-family: var(--font-heading);
-        font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+        font-size: clamp(1.4rem, 2.5vw, 1.95rem);
         font-weight: 700;
-        line-height: 1.3;
-        color: var(--ink);
-        letter-spacing: -0.015em;
-        margin-bottom: 1.25rem;
-      }
-
-      h3 {
-        font-family: var(--font-heading);
-        font-size: 1.18rem;
-        font-weight: 600;
-        color: var(--ink);
-        margin: 2rem 0 0.75rem 0;
-      }
-
-      p {
-        margin-bottom: 1.15rem;
-        color: var(--ink-2);
-      }
-
-      ul, ol {
-        margin: 0 0 1.25rem 1.5rem;
-        color: var(--ink-2);
-      }
-
-      li {
         margin-bottom: 0.45rem;
+      }
+      .lead {
+        color: var(--ink-2);
+      }
+
+      .grid-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      @media (min-width: 1024px) {
+        .grid-cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .card {
+        min-width: 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1.25rem 1.35rem;
+      }
+      .card h2 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.65rem;
+      }
+      .card p {
+        color: var(--ink-2);
+        font-size: 0.94rem;
+        margin-bottom: 0.75rem;
+      }
+      .card p:last-child {
+        margin-bottom: 0;
       }
 
       code {
         font-family: var(--font-mono);
-        font-size: 0.88em;
-        padding: 0.15em 0.35em;
+        font-size: 0.87em;
+        padding: 0.12em 0.34em;
         border-radius: 4px;
         background: var(--code-bg);
         color: var(--code-ink);
-        border: 1px solid var(--code-border);
-      }
-
-      /* ------------------------------ Code Snippets ------------------------------ */
-
-      .code-snippet {
-        margin: 1.25rem 0 1.5rem 0;
-        background: var(--code-bg);
-        border: 1px solid var(--code-border);
-        border-radius: 8px;
-        overflow: hidden;
-      }
-
-      .code-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.45rem 0.85rem;
-        background: var(--surface-2);
-        border-bottom: 1px solid var(--line);
-        font-family: var(--font-mono);
-        font-size: 0.76rem;
-        color: var(--ink-muted);
-      }
-
-      .code-file {
-        font-weight: 600;
-        color: var(--ink-2);
-      }
-
-      .copy-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        padding: 0.18rem 0.5rem;
-        font-family: var(--font-ui);
-        font-size: 0.72rem;
-        font-weight: 500;
-        background: var(--surface);
         border: 1px solid var(--line);
-        border-radius: 4px;
-        color: var(--ink-2);
-        cursor: pointer;
-        transition: all 0.12s ease;
-      }
-      .copy-btn:hover {
-        background: var(--line);
-        color: var(--ink);
       }
 
-      pre {
-        padding: 0.9rem 1.1rem;
+      .diagram-scroll {
         overflow-x: auto;
-        font-family: var(--font-mono);
-        font-size: 0.85rem;
-        line-height: 1.6;
-        color: var(--code-ink);
-      }
-
-      pre code {
-        background: none;
-        border: none;
-        padding: 0;
-        font-size: inherit;
-        color: inherit;
-      }
-
-      /* ------------------------------ Callouts & Tables ------------------------------ */
-
-      .callout {
-        padding: 1rem 1.25rem;
-        border-radius: 8px;
-        border-left: 4px solid var(--blue);
-        background: var(--blue-soft);
-        margin: 1.5rem 0;
-      }
-      .callout.emerald {
-        border-left-color: var(--emerald);
-        background: var(--emerald-soft);
-      }
-      .callout.amber {
-        border-left-color: var(--amber);
-        background: var(--amber-soft);
-      }
-      .callout.rose {
-        border-left-color: var(--rose);
-        background: var(--rose-soft);
-      }
-
-      .callout-title {
-        font-family: var(--font-heading);
-        font-size: 0.92rem;
-        font-weight: 700;
-        margin-bottom: 0.35rem;
-        color: var(--ink);
-      }
-
-      .table-frame {
-        overflow-x: auto;
-        margin: 1.5rem 0;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: var(--surface);
+        background: var(--bg);
+        padding: 0.45rem;
+        margin-top: 0.6rem;
       }
-
-      table {
+      .diagram-scroll svg {
+        display: block;
         width: 100%;
-        border-collapse: collapse;
-        font-size: 0.9rem;
+        min-width: 520px;
+        height: auto;
+        font-family: var(--font-body);
       }
 
-      th, td {
-        padding: 0.75rem 1rem;
-        text-align: left;
-        border-bottom: 1px solid var(--line);
-      }
-
-      th {
-        background: var(--surface-2);
-        font-weight: 600;
-        color: var(--ink);
-      }
-
-      tr:last-child td {
-        border-bottom: none;
-      }
-
-      /* ------------------------------ Visual Figures & Diagrams ------------------------------ */
-
-      .diagram-figure {
-        margin: 2rem 0;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 1.25rem;
-      }
-
-      .diagram-toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
-      }
-
-      .diagram-title {
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: var(--ink);
-      }
-
-      .sim-btn-group {
+      .quick-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.4rem;
-      }
-
-      .sim-btn {
-        padding: 0.32rem 0.65rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: var(--surface-2);
-        font-family: var(--font-ui);
-        font-size: 0.78rem;
-        font-weight: 500;
-        color: var(--ink-2);
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .sim-btn:hover {
-        background: var(--line);
-        color: var(--ink);
-      }
-      .sim-btn.active {
-        background: var(--rose-soft);
-        color: var(--rose-text);
-        border-color: var(--rose-line);
-        font-weight: 600;
-      }
-
-      .diagram-caption {
-        padding: 0.75rem 1rem;
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        font-size: 0.85rem;
-        margin-bottom: 1.25rem;
-        color: var(--ink-2);
-        line-height: 1.5;
-      }
-
-      /* ------------------------------ Footer Navigation ------------------------------ */
-
-      .lesson-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--line);
-        margin-top: 3rem;
-      }
-
-      .btn-complete {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.55rem 1rem;
-        border-radius: 8px;
-        border: 1px solid var(--line-strong);
-        background: var(--surface);
-        font-family: var(--font-ui);
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: var(--ink-2);
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .btn-complete:hover {
-        background: var(--surface-2);
-        color: var(--ink);
-      }
-      .btn-complete.completed {
-        background: var(--emerald-soft);
-        border-color: var(--emerald-line);
-        color: var(--emerald-text);
-      }
-
-      .nav-buttons {
-        display: flex;
-        align-items: center;
         gap: 0.65rem;
+        margin-top: 0.85rem;
       }
-
-      .btn-nav {
+      .btn-link {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.55rem 1.1rem;
+        padding: 0.5rem 0.95rem;
         border-radius: 8px;
-        border: 1px solid var(--line);
-        background: var(--surface);
-        font-family: var(--font-ui);
-        font-size: 0.88rem;
-        font-weight: 500;
-        color: var(--ink);
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .btn-nav:hover:not(:disabled) {
-        background: var(--surface-2);
-      }
-      .btn-nav:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-      }
-      .btn-nav.primary {
-        background: var(--rose);
+        background: var(--proxy);
         color: #ffffff;
-        border-color: var(--rose);
+        text-decoration: none;
         font-weight: 600;
+        font-size: 0.88rem;
       }
-      .btn-nav.primary:hover:not(:disabled) {
-        background: #991f26;
-      }
-
-      .status-announcer {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-      }
-
-      @media (max-width: 860px) {
-        .shell {
-          position: relative;
-        }
-        .sidebar {
-          position: fixed;
-          top: 49px;
-          bottom: 0;
-          left: 0;
-          transform: translateX(-100%);
-          margin-left: 0 !important;
-        }
-        .shell.sidebar-open .sidebar {
-          transform: translateX(0);
-        }
-        .sidebar-backdrop {
-          display: block;
-          position: fixed;
-          inset: 49px 0 0 0;
-          background: rgba(0, 0, 0, 0.4);
-          z-index: 25;
-          opacity: 0;
-          pointer-events: none;
-          transition: opacity 0.2s ease;
-        }
-        .shell.sidebar-open .sidebar-backdrop {
-          opacity: 1;
-          pointer-events: auto;
-        }
+      .btn-link.secondary {
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
       }
     </style>
   </head>
   <body>
-    <!-- Top Navigation Header -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-group">
-          <button
-            class="sidebar-toggle-btn"
-            id="sidebar-toggle-btn"
-            aria-label="Toggle Topic Sidebar"
-            aria-expanded="true"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="9" y1="3" x2="9" y2="21"></line>
-            </svg>
-            <span>Topics</span>
-          </button>
           <div class="brand-spec">
-            <span>CI/CD CAPSTONE REFERENCE</span>
-            <span class="badge-rev">STAGE 08 / 08</span>
+            <span>SCRATCHPAD</span>
+            <span class="badge-rev">AD-HOC LANE</span>
           </div>
           <nav class="page-nav" aria-label="Page switcher">
             <a href="/index.html" class="nav-tab">Lesson</a>
@@ -1092,21 +412,10 @@
           </nav>
         </div>
         <div class="topbar-actions">
-          <button
-            class="btn-help"
-            id="help-toggle"
-            aria-expanded="false"
-            aria-controls="help-panel"
-          >
-            HELP
-          </button>
+          <button class="btn-help" id="help-toggle" type="button">HELP</button>
           <div class="theme-picker">
             <label for="theme-select">Theme:</label>
-            <select
-              id="theme-select"
-              class="theme-select"
-              aria-label="Appearance Mode"
-            >
+            <select id="theme-select" class="theme-select" aria-label="Appearance Mode">
               <option value="system">System</option>
               <option value="light">Light</option>
               <option value="dark">Dark</option>
@@ -1114,1282 +423,119 @@
           </div>
         </div>
       </div>
-
-      <!-- In-Page Technical Glossary -->
-      <div class="help-panel" id="help-panel" hidden>
-        <div class="help-content">
-          <div class="help-head">
-            <h3>Stage 8 Plain-English Glossary</h3>
-            <button
-              class="help-close-btn"
-              id="help-close"
-              aria-label="Close Help"
-            >
-              ✕
-            </button>
-          </div>
-          <ul class="acronym-list">
-            <li>
-              <strong>Rollback</strong> — <em>The Undo Button</em>: Restoring the previous working container tag immediately when a new release breaks or crashes.
-            </li>
-            <li>
-              <strong>OOM</strong> — <em>Out of Memory (Exit Code 137)</em>: When a container consumes more RAM than the host possesses, and the Linux kernel forcefully terminates the process with SIGKILL (9).
-            </li>
-            <li>
-              <strong>Healthcheck</strong> — <em>The Doorbell Knock</em>: An automated probe testing if Nginx, Express, and PostgreSQL can talk to each other before routing visitor traffic.
-            </li>
-            <li>
-              <strong>Failure Domain</strong> — <em>The Crime Scene</em>: The isolated infrastructure layer where an error originated (Factory, Warehouse, Highway, Kitchen, Front Door).
-            </li>
-            <li>
-              <strong>Log Rotation</strong> — <em>The Paper Shredder</em>: Docker logging policy capping disk usage by automatically archiving and deleting ancient log lines.
-            </li>
-            <li>
-              <strong>OIDC (OpenID Connect)</strong> — <em>The Digital Passport</em>: Authenticating GitHub Actions to AWS via short-lived cryptographically signed tokens, storing zero static secrets.
-            </li>
-          </ul>
-        </div>
-      </div>
     </header>
 
-    <!-- Content Shell -->
-    <div class="shell" id="shell">
-      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-
-      <!-- Sidebar -->
-      <aside class="sidebar" id="sidebar">
-        <div class="sidebar-inner">
-          <div class="sidebar-head">
-            <div class="sidebar-header-row">
-              <span class="stage-tag">STAGE 08</span>
-              <button
-                class="sidebar-close-btn"
-                id="sidebar-close-btn"
-                aria-label="Close Sidebar"
-              >
-                ✕
-              </button>
-            </div>
-            <div class="stage-name">Rollback &amp; Pipeline Operations</div>
-
-            <div class="progress-box">
-              <div class="progress-labels">
-                <span>PROGRESS</span>
-                <span id="progress-text">0 / 5 complete</span>
-              </div>
-              <div class="progress-bar-track">
-                <div class="progress-bar-fill" id="progress-bar"></div>
-              </div>
-            </div>
-          </div>
-
-          <nav
-            class="topic-nav"
-            aria-label="Stage Topics"
-            id="topic-nav-container"
-          >
-            <!-- Generated dynamically -->
-          </nav>
-
-          <div class="sidebar-footnote">
-            <strong>Explicit Completion Rule:</strong> Visiting a topic does not complete it. Click "Mark Topic Complete" when you understand the mechanics.
-          </div>
+    <dialog class="help-dialog" id="help-panel" closedby="any" aria-labelledby="help-title">
+      <div class="help-body">
+        <div class="help-head">
+          <h2 id="help-title">Scratchpad Quick Reference</h2>
+          <form method="dialog">
+            <button class="help-close-btn" id="help-close" aria-label="Close Help">✕</button>
+          </form>
         </div>
-      </aside>
+        <ul class="acronym-list">
+          <li><strong>Scratchpad (disposable.html)</strong> — Dedicated space for side questions and ad-hoc visual explainers without overwriting your active curriculum stage.</li>
+          <li><strong>Short Answer Pattern</strong> — Every ad-hoc page placed here opens with the question + a 1–2 sentence direct answer before tracing mechanisms with SVGs.</li>
+        </ul>
+      </div>
+    </dialog>
 
-      <!-- Main Lesson Articles -->
-      <main id="main">
-        <article class="lesson-frame">
-          <header class="lesson-header">
-            <div class="lesson-badge-row">
-              <span class="meta-tag rose">CI/CD STAGE 08</span>
-              <span class="meta-tag emerald">AUTOMATED ROLLBACK</span>
-              <span class="meta-tag amber">DEEP VISUAL REFERENCE</span>
-            </div>
-            <h1>Stage 8: Practice Rollback and Operate the Pipeline</h1>
-            <p class="lesson-lead">
-              Anyone can deploy when code works. A real production engineer shines when things break. This reference guide breaks down the operational systems behind continuous delivery: instant container rollbacks, triaging across 5 failure domains, diagnosing Linux exit 137 OOM crashes, log rotation, and enterprise zero-secret architectures.
-            </p>
-          </header>
+    <main>
+      <header class="hero">
+        <div class="eyebrow">DISPOSABLE EXPLAINER CANVAS · NO ACTIVE SIDE QUESTION</div>
+        <h1>Scratchpad Ready for Ad-Hoc Deep Dives</h1>
+        <p class="lead">
+          Ask any side question about Nginx directives, Docker Compose networking, or CI/CD edge cases and request a visual explainer here without disturbing Stage 1.
+        </p>
+      </header>
 
-          <!-- ============================================================
-               TOPIC 1: WHAT IS A ROLLBACK? (THE UNDO BUTTON)
-               ============================================================ -->
-          <section
-            class="topic-section active"
-            data-id="topic-what-is-rollback"
-            data-title="1. What is a Rollback? (The Undo Button)"
-          >
-            <div class="topic-eyebrow">01 / The Core Idea</div>
-            <h2 class="topic-heading">What is a Rollback? The "Ctrl+Z" for Production</h2>
+      <div class="grid-cards">
+        <section class="card">
+          <h2>Active Curriculum Track</h2>
+          <p>
+            You are currently on <strong>Stage 1: Reverse proxy mechanics &amp; dissecting the current edge</strong> targeting <code>docker-beginner-simulation</code>. Use the top bar to switch back to <strong>Lesson</strong> or <strong>Assessment</strong> at any time.
+          </p>
+        </section>
 
-            <p class="lead-paragraph">
-              Imagine you are editing an important essay on your computer. You accidentally delete three paragraphs. What do you do? You hit <strong>Ctrl + Z</strong> (Undo), and everything instantly returns to the way it was.
-            </p>
-            <p>
-              In software deployment, a <strong>Rollback</strong> is that exact same "Undo" button.
-            </p>
+        <section class="card">
+          <h2>Stage 1 Cheat Map: Where Requests Flow</h2>
+          <figure>
+            <div class="diagram-scroll">
+              <svg viewBox="0 0 600 175" role="img" aria-label="Quick cheat map showing gateway routing to static client or Express server">
+                <rect x="14" y="48" width="125" height="76" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+                <text x="76" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Public :80/:443</text>
+                <text x="76" y="102" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Visitor / CI</text>
 
-            <!-- DIAGRAM 1: Instant Tag Reversion vs. Code Recompilation -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Mechanism: 15-Minute Recompilation Nightmare vs. 2-Second Tag Reversion</span>
-              </div>
-              <div class="diagram-caption">
-                <strong>Why Containers Enable Instant Rollback:</strong> In traditional server setups (top), reverting requires Git reverts, npm installs, and recompilation while customers suffer downtime. In Docker Compose (bottom), the previous image layers are <em>already cached on EC2 disk</em>. Swapping <code>IMAGE_TAG</code> in <code>release.env</code> boots the good container in under 2 seconds!
-              </div>
+                <path d="M 139 86 L 195 86" stroke="var(--proxy)" stroke-width="2.5"/>
 
-              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Rollback Mechanism Comparison Diagram">
-                <defs>
-                  <marker id="d1-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
-                  </marker>
-                  <marker id="d1-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                </defs>
+                <rect x="195" y="34" width="170" height="104" rx="8" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                <text x="280" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">gateway (Nginx)</text>
+                <text x="280" y="88" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">= / ^~ / ~ / prefix</text>
+                <text x="280" y="110" text-anchor="middle" font-size="11" fill="var(--ink-2)">DNS via 127.0.0.11</text>
 
-                <!-- TOP: TRADITIONAL RECOMPILATION -->
-                <rect x="15" y="15" width="910" height="125" rx="10" fill="var(--rose-soft)" stroke="var(--rose-line)" stroke-width="1.5" />
-                <text x="35" y="40" font-size="12" font-weight="700" fill="var(--rose-text)">TRADITIONAL SERVER DEPLOYMENT: THE 15-MINUTE PANIC</text>
+                <path d="M 365 65 L 420 46" stroke="var(--static)" stroke-width="2"/>
+                <path d="M 365 106 L 420 126" stroke="var(--api)" stroke-width="2"/>
 
-                <rect x="35" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
-                <text x="120" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Production Down</text>
-                <text x="120" y="100" text-anchor="middle" font-size="9" fill="var(--rose)">Bug deployed to live host</text>
+                <rect x="420" y="16" width="164" height="58" rx="7" fill="var(--static-soft)" stroke="var(--static)"/>
+                <text x="502" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--static-text)">client :80 (Static)</text>
+                <text x="502" y="60" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">location /</text>
 
-                <path d="M 205 87 L 245 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
-
-                <rect x="250" y="55" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.5" />
-                <text x="360" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">2. Git Revert &amp; Recompile</text>
-                <text x="360" y="95" text-anchor="middle" font-size="9" fill="var(--ink-2)">git checkout, pnpm install</text>
-                <text x="360" y="110" text-anchor="middle" font-size="9" fill="var(--rose)">tsc + vite build on EC2 (12 mins)</text>
-
-                <path d="M 470 87 L 510 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
-
-                <rect x="515" y="55" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
-                <text x="605" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. Host Process Restart</text>
-                <text x="605" y="100" text-anchor="middle" font-size="9" fill="var(--ink-muted)">pm2 restart / systemctl</text>
-
-                <path d="M 695 87 L 735 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
-
-                <rect x="740" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="2" />
-                <text x="825" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">💥 Prolonged Outage</text>
-                <text x="825" y="100" text-anchor="middle" font-size="9" fill="var(--rose-text)">Users see errors for 15m+</text>
-
-                <!-- BOTTOM: CONTAINER TAG ROLLBACK -->
-                <rect x="15" y="160" width="910" height="135" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
-                <text x="35" y="185" font-size="12" font-weight="700" fill="var(--emerald-text)">DOCKER IMMUTABLE TAG ROLLBACK: 2-SECOND TAG RESTORATION</text>
-
-                <rect x="35" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
-                <text x="120" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Healthcheck Fails</text>
-                <text x="120" y="245" text-anchor="middle" font-size="9" fill="var(--rose)">Polling probe detects 500</text>
-
-                <path d="M 205 232 L 245 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
-
-                <rect x="250" y="200" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
-                <text x="360" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">2. Automated Tag Swap</text>
-                <text x="360" y="240" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--code-ink)">cp rollback.env release.env</text>
-                <text x="360" y="255" text-anchor="middle" font-size="8.5" fill="var(--ink-muted)">Restores sha-0f55b41 (0.01s)</text>
-
-                <path d="M 470 232 L 510 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
-
-                <rect x="515" y="200" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
-                <text x="605" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">3. Docker Compose Swap</text>
-                <text x="605" y="240" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--code-ink)">docker compose up -d</text>
-                <text x="605" y="255" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Reuses cached layers on disk!</text>
-
-                <path d="M 695 232 L 735 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
-
-                <rect x="740" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="2" />
-                <text x="825" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">✓ Recovered in &lt;2s</text>
-                <text x="825" y="245" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Zero download, zero compile</text>
+                <rect x="420" y="96" width="164" height="58" rx="7" fill="var(--api-soft)" stroke="var(--api)"/>
+                <text x="502" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">server :5000 (API)</text>
+                <text x="502" y="140" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">location /api/</text>
               </svg>
-            </figure>
-
-            <h3>The Nightmare: How People Used to Roll Back</h3>
-            <p>
-              Before Docker containers, when a bad release broke production, panic ensued:
-            </p>
-            <ul>
-              <li>Engineers scrambled to write a new "revert" commit in Git.</li>
-              <li>They waited 10 to 15 minutes for the server to download npm packages and recompile TypeScript while customers stared at broken screens.</li>
-              <li>Sometimes the recompile failed because the server was in a weird state!</li>
-            </ul>
-
-            <h3>The Container Superpower: Instant Tag Reversion</h3>
-            <p>
-              In our Todo App pipeline, we use <strong>immutable Docker images tagged with commit SHAs</strong> (like <code>sha-0f55b41</code>).
-            </p>
-            <div class="callout emerald">
-              <div class="callout-title">💡 The Key Insight</div>
-              <p>
-                When you deploy a new container, the previous working container image is <strong>still sitting safely on your EC2 hard drive</strong>! It was never deleted.
-              </p>
             </div>
-            <p>
-              To undo a broken deployment, you don't rebuild anything. You simply change one line in <code>/opt/todo-app/release.env</code> back to the old tag:
-            </p>
+            <figcaption style="margin-top:0.5rem; font-size:0.84rem; color:var(--ink-muted);">
+              Target split after Stage 2: only <code>gateway</code> binds host ports.
+            </figcaption>
+          </figure>
+        </section>
+      </div>
+    </main>
 
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host: Instant 2-Second Rollback</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># Point the tag back to the previous known-good commit
-echo "IMAGE_TAG=sha-0f55b41" > /opt/todo-app/release.env
-
-# Tell Docker Compose to swap the containers
-docker compose -f /opt/todo-app/docker-compose.prod.yml --env-file /opt/todo-app/release.env up -d</code></pre>
-            </div>
-            <p>
-              Because Docker already has the old image layers cached on disk, it stops the broken container and boots the good one in <strong>less than 2 seconds</strong>. No compiling, no downloading, no panic.
-            </p>
-
-            <h3>How Our Pipeline Automates This: <code>rollback.env</code></h3>
-            <p>
-              In [`.github/workflows/ci.yml`](file:///home/user228/Local_Storage/development/WebDev/intentional-projects/docker-beginner-simulation/.github/workflows/ci.yml), our script creates a safety net before doing anything else:
-            </p>
-            <ol>
-              <li>Before writing the new SHA, it makes a backup: <code>cp release.env rollback.env</code>.</li>
-              <li>It starts the new container and tests it.</li>
-              <li>If the health check fails, the <code>trap</code> triggers: <code>cp rollback.env release.env && docker compose up -d</code>.</li>
-              <li>Your users never suffer extended downtime!</li>
-            </ol>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 2: SIMULATING A BREAKDOWN (THE FIRE DRILL)
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-fire-drill"
-            data-title="2. Simulating a Breakdown (The Fire Drill)"
-          >
-            <div class="topic-eyebrow">02 / Hands-On Practice</div>
-            <h2 class="topic-heading">Simulating a Breakdown: Testing the Safety Net</h2>
-
-            <p class="lead-paragraph">
-              You don't wait for a real building fire to find out if your fire alarm works. You run a fire drill. In Stage 8, we intentionally push a broken release to prove our automatic rollback safety net works under pressure.
-            </p>
-
-            <!-- Interactive Diagram -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Interactive Simulation: Normal Release vs. Broken Drill</span>
-                <div class="sim-btn-group" id="drill-btn-group">
-                  <button class="sim-btn active" data-flow="good">Normal Release (Green)</button>
-                  <button class="sim-btn" data-flow="bad">Broken Release (Drill)</button>
-                  <button class="sim-btn" data-flow="recovered">Auto-Rollback Triggered</button>
-                </div>
-              </div>
-
-              <div class="diagram-caption" id="drill-caption">
-                <strong>Normal Release:</strong> GitHub Actions pushes new image &rarr; EC2 starts container &rarr; Healthcheck probe returns 200 OK &rarr; Deployment passes!
-              </div>
-
-              <svg viewBox="0 0 920 250" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" aria-label="Drill Simulation Flow Diagram">
-                <defs>
-                  <marker id="d-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
-                  </marker>
-                  <marker id="d-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                  <marker id="d-arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
-                  </marker>
-                </defs>
-
-                <!-- Box 1: Commit -->
-                <g id="d-node-commit">
-                  <rect x="20" y="35" width="150" height="70" rx="8" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
-                  <text x="95" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--blue-text)">Merged Commit</text>
-                  <text id="d-txt-commit" x="95" y="80" text-anchor="middle" font-size="10" fill="var(--ink-muted)">main (sha-0f55b41)</text>
-                </g>
-
-                <!-- Box 2: Actions Runner -->
-                <g id="d-node-runner">
-                  <rect x="220" y="35" width="160" height="70" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5" />
-                  <text x="300" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">GitHub Actions</text>
-                  <text x="300" y="80" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Publish GHCR &amp; SSH Deploy</text>
-                </g>
-
-                <!-- Box 3: EC2 Host -->
-                <g id="d-node-ec2">
-                  <rect x="430" y="25" width="220" height="190" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2" />
-                  <text x="540" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">EC2 /opt/todo-app</text>
-                  
-                  <rect id="d-box-curr" x="450" y="65" width="180" height="35" rx="5" fill="var(--emerald-soft)" stroke="var(--emerald-line)" />
-                  <text id="d-txt-curr" x="540" y="87" text-anchor="middle" font-size="10" font-weight="600" fill="var(--emerald-text)">release.env (sha-0f55b41)</text>
-
-                  <rect id="d-box-back" x="450" y="110" width="180" height="35" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text id="d-txt-back" x="540" y="132" text-anchor="middle" font-size="9" fill="var(--ink-muted)">rollback.env (sha-backup)</text>
-
-                  <rect id="d-box-status" x="450" y="155" width="180" height="40" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text id="d-txt-status" x="540" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-muted)">Stack Running</text>
-                </g>
-
-                <!-- Box 4: Health Check Probe -->
-                <g id="d-node-health">
-                  <rect id="d-box-probe" x="700" y="35" width="190" height="70" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
-                  <text id="d-txt-health-h" x="795" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">GET /api/health</text>
-                  <text id="d-txt-health-s" x="795" y="80" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Status: 200 OK (Healthy)</text>
-                </g>
-
-                <!-- Wires -->
-                <path id="d-wire-1" d="M 170 70 L 220 70" stroke="var(--blue)" stroke-width="2" marker-end="url(#d-arrow-blue)" fill="none" />
-                <path id="d-wire-2" d="M 380 70 L 430 70" stroke="var(--blue)" stroke-width="2" marker-end="url(#d-arrow-blue)" fill="none" />
-                <path id="d-wire-3" d="M 650 70 L 700 70" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d-arrow-emerald)" fill="none" />
-              </svg>
-            </figure>
-
-            <h3>How to Perform the Drill</h3>
-            <p>
-              In our Todo server code, look at [`server/src/index.ts`](file:///home/user228/Local_Storage/development/WebDev/intentional-projects/docker-beginner-simulation/server/src/index.ts). The healthcheck endpoint is:
-            </p>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Normal /api/health endpoint</span>
-              </div>
-              <pre><code>app.get('/api/health', async (req, res) => {
-  // Checks PostgreSQL connection
-  const dbOk = await testDbConnection();
-  res.status(200).json({ status: 'ok', db: 'connected' });
-});</code></pre>
-            </div>
-
-            <p>
-              If you intentionally change that endpoint to throw an error:
-            </p>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Simulated Bug: server/src/index.ts</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>app.get('/api/health', (req, res) => {
-  // Simulating a critical database crash on boot!
-  res.status(500).json({ status: 'error', reason: 'simulated crash' });
-});</code></pre>
-            </div>
-
-            <h3>What Happens During the Drill</h3>
-            <ol>
-              <li>You commit and push the bug to <code>main</code>.</li>
-              <li>GitHub Actions builds the new image and tags it with the new SHA.</li>
-              <li>GHA SSHs into EC2: it saves <code>rollback.env</code>, pulls the buggy image, and starts it.</li>
-              <li>
-                The polling loop begins knocking on the door:
-                <br /><code>Waiting for stack to become healthy (attempt 1/12)...</code>
-                <br /><code>Waiting for stack to become healthy (attempt 2/12)...</code>
-                <br /><code>...attempt 12/12: Healthcheck failed!</code>
-              </li>
-              <li>
-                <strong>The Trap Activates:</strong> The script executes:
-                <br /><code>cp rollback.env release.env && docker compose up -d</code>
-              </li>
-              <li>
-                The previous working release is restored immediately!
-              </li>
-              <li>GitHub Actions exits with code 1, turning the pipeline badge <strong>RED</strong> to alert you that the release failed, but your users experienced zero outage.</li>
-            </ol>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 3: THE 5 CRIME SCENES (FAILURE DOMAINS)
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-failure-domains"
-            data-title="3. The 5 Crime Scenes (Failure Domains)"
-          >
-            <div class="topic-eyebrow">03 / Triaging</div>
-            <h2 class="topic-heading">The 5 Crime Scenes: Finding Where It Broke</h2>
-
-            <p class="lead-paragraph">
-              When a junior engineer says "deployment is broken!", they often guess randomly. A seasoned DevOps engineer thinks like a detective: <em>Which crime scene am I looking at?</em>
-            </p>
-
-            <p>
-              There are only 5 places where a CI/CD pipeline can fail:
-            </p>
-
-            <!-- DIAGRAM 3: Interactive Crime Scene Detective Board -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Interactive Detective Board: Inspecting the 5 Failure Domains</span>
-                <div class="sim-btn-group" id="crime-btn-group">
-                  <button class="sim-btn active" data-scene="1">1. Factory (CI)</button>
-                  <button class="sim-btn" data-scene="2">2. Warehouse (GHCR)</button>
-                  <button class="sim-btn" data-scene="3">3. Highway (SSH)</button>
-                  <button class="sim-btn" data-scene="4">4. Kitchen (Runtime)</button>
-                  <button class="sim-btn" data-scene="5">5. Front Door (Port 80)</button>
-                </div>
-              </div>
-
-              <div class="diagram-caption" id="crime-caption">
-                <strong>Crime Scene 1 (The Factory / CI Gate):</strong> TypeScript compiler errors, Playwright browser failures, or lint issues. The delivery truck never leaves; zero images are pushed to GHCR.
-              </div>
-
-              <svg viewBox="0 0 940 280" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="5 Crime Scenes Failure Domains Diagram">
-                <defs>
-                  <marker id="cs-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-muted)" />
-                  </marker>
-                </defs>
-
-                <!-- 5 Stations along the Pipeline Highway -->
-                <!-- Station 1 -->
-                <g id="cs-box-1">
-                  <rect x="15" y="40" width="165" height="130" rx="8" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2" />
-                  <text x="97" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">1. The Factory</text>
-                  <text x="97" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">GitHub Actions CI</text>
-                  <rect x="25" y="100" width="145" height="55" rx="5" fill="var(--surface)" stroke="var(--line)" />
-                  <text x="97" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--rose-text)">npm test / lint</text>
-                  <text x="97" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Pre-merge safety gate</text>
-                </g>
-
-                <path d="M 180 105 L 205 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
-
-                <!-- Station 2 -->
-                <g id="cs-box-2">
-                  <rect x="205" y="40" width="165" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
-                  <text x="287" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">2. The Warehouse</text>
-                  <text x="287" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">GHCR Registry</text>
-                  <rect x="215" y="100" width="145" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text x="287" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">docker push / pull</text>
-                  <text x="287" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Package permissions</text>
-                </g>
-
-                <path d="M 370 105 L 395 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
-
-                <!-- Station 3 -->
-                <g id="cs-box-3">
-                  <rect x="395" y="40" width="165" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
-                  <text x="477" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. The Highway</text>
-                  <text x="477" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">SSH &amp; Security Group</text>
-                  <rect x="405" y="100" width="145" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text x="477" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">port 22 / JIT IP</text>
-                  <text x="477" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Key &amp; Firewall rules</text>
-                </g>
-
-                <path d="M 560 105 L 585 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
-
-                <!-- Station 4 -->
-                <g id="cs-box-4">
-                  <rect x="585" y="40" width="165" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
-                  <text x="667" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">4. The Kitchen</text>
-                  <text x="667" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">Container &amp; Database</text>
-                  <rect x="595" y="100" width="145" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text x="667" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">server.env / Neon</text>
-                  <text x="667" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Runtime DB connection</text>
-                </g>
-
-                <path d="M 750 105 L 775 105" stroke="var(--line-strong)" stroke-width="2" marker-end="url(#cs-arr)" />
-
-                <!-- Station 5 -->
-                <g id="cs-box-5">
-                  <rect x="775" y="40" width="150" height="130" rx="8" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
-                  <text x="850" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">5. The Front Door</text>
-                  <text x="850" y="86" text-anchor="middle" font-size="9" fill="var(--ink)">Public Ingress</text>
-                  <rect x="785" y="100" width="130" height="55" rx="5" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text x="850" y="120" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-2)">Port 80 / 443</text>
-                  <text x="850" y="138" text-anchor="middle" font-size="8" fill="var(--ink-muted)">Browser &amp; Phone traffic</text>
-                </g>
-
-                <!-- Diagnostic Inspector Bar -->
-                <rect x="15" y="195" width="910" height="70" rx="8" fill="var(--surface-2)" stroke="var(--line)" />
-                <text x="35" y="222" font-size="11" font-weight="700" fill="var(--ink)">Detective Diagnostic:</text>
-                <text id="cs-txt-error" x="180" y="222" font-size="10.5" font-family="var(--font-mono)" font-weight="600" fill="var(--rose-text)">Error: TypeError in TypeScript / Failing assertion in tests</text>
-                <text x="35" y="247" font-size="10" font-weight="600" fill="var(--ink-muted)">Fix Command:</text>
-                <text id="cs-txt-fix" x="180" y="247" font-size="10" font-family="var(--font-mono)" fill="var(--ink-2)">Run 'pnpm test' locally; fix code bugs before pushing to Git.</text>
-              </svg>
-            </figure>
-
-            <div class="table-frame">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Crime Scene</th>
-                    <th>Everyday Analogy</th>
-                    <th>What the Error Looks Like</th>
-                    <th>Where to Fix It</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>1. The Factory (CI Gate)</strong></td>
-                    <td>A part failed safety testing before leaving the assembly line.</td>
-                    <td>TypeScript compiler error, failing Playwright browser test, lint error.</td>
-                    <td>Fix the bug in your local code. Images are never built or pushed.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>2. The Warehouse (GHCR Registry)</strong></td>
-                    <td>The delivery truck driver forgot their security badge at the warehouse door.</td>
-                    <td><code>denied: installation not allowed to Write organization package</code> or <code>403 Forbidden</code>.</td>
-                    <td>Check GitHub token permissions: job needs <code>packages: write</code>, EC2 needs <code>read:packages</code>.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>3. The Highway (SSH &amp; Firewall)</strong></td>
-                    <td>The highway has a roadblock and the delivery truck can't reach the city.</td>
-                    <td><code>ssh: connect to host ... port 22: Connection timed out</code> or <code>Permission denied (publickey)</code>.</td>
-                    <td>AWS Security Group port 22 closed to the runner, or wrong private key permissions (needs <code>chmod 400</code>).</td>
-                  </tr>
-                  <tr>
-                    <td><strong>4. The Kitchen (Runtime Container)</strong></td>
-                    <td>The stove won't light because the gas valve is turned off.</td>
-                    <td>Container boots and immediately exits. Server logs show <code>password authentication failed for user "neondb_owner"</code>.</td>
-                    <td>Check <code>/opt/todo-app/server.env</code> on EC2: bad <code>DATABASE_URL</code> or missing <code>sslmode=require</code>.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>5. The Front Door (Public Ingress)</strong></td>
-                    <td>The restaurant is cooking food inside, but the front security gate is padlocked shut.</td>
-                    <td><code>curl http://localhost/api/health</code> works inside the EC2 terminal, but your phone browser hangs and times out.</td>
-                    <td>AWS Security Group inbound rules: Port 80 (HTTP) must be allowed for <code>0.0.0.0/0</code>.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="callout blue">
-              <div class="callout-title">🔍 Detective's Rule of Thumb</div>
-              <p>
-                <strong>Never restart the server until you check the logs.</strong> If the failure is at the Warehouse (GHCR), restarting EC2 won't help. If the failure is at the Front Door (Security Group), editing Docker Compose won't help. Always identify the crime scene first!
-              </p>
-            </div>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 4: READING THE BLACK BOX (LOGS & EXIT 137)
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-docker-logs"
-            data-title="4. Reading the Black Box &amp; The Exit 137 Mystery"
-          >
-            <div class="topic-eyebrow">04 / Host Hygiene</div>
-            <h2 class="topic-heading">Reading the Black Box: Logs &amp; The Exit 137 Mystery</h2>
-
-            <p class="lead-paragraph">
-              When an airplane has an issue, investigators recover the black box flight recorder. On an EC2 container host, Docker's logs are your black box.
-            </p>
-
-            <!-- DIAGRAM 4: Exit Code 137 Math & Log Rotation -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Mechanism: Exit Code 137 Math (OOM Killer) &amp; Circular Log Rotation</span>
-              </div>
-              <div class="diagram-caption">
-                <strong>Host Memory &amp; Disk Hygiene:</strong> Left: A <code>t3.micro</code> instance with 1GB RAM triggers the Linux OOM Killer (Signal 9 / Exit 137) when memory runs dry. Right: Docker's 30MB circular log buffer (<code>max-size: 10m</code>, <code>max-file: 3</code>) permanently shields the 8GB root disk from filling up.
-              </div>
-
-              <svg viewBox="0 0 940 300" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Exit 137 OOM and Log Rotation Diagram">
-                <!-- LEFT: EXIT 137 OOM KILLER -->
-                <rect x="20" y="20" width="435" height="260" rx="10" fill="var(--rose-soft)" stroke="var(--rose-line)" stroke-width="1.5" />
-                <text x="40" y="50" font-size="12" font-weight="700" fill="var(--rose-text)">THE MYSTERY OF EXIT CODE 137 (OOM KILLER)</text>
-
-                <!-- RAM Gauge Bar -->
-                <text x="40" y="80" font-size="10" font-weight="600" fill="var(--ink)">t3.micro Physical RAM (1,024 MB Total)</text>
-                
-                <rect x="40" y="90" width="395" height="30" rx="5" fill="var(--surface)" stroke="var(--line-strong)" />
-                <rect x="40" y="90" width="375" height="30" rx="5" fill="var(--rose)" />
-                <text x="237" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">98% Memory Consumed (Node.js Leak)</text>
-
-                <!-- Linux Kernel Callout -->
-                <rect x="40" y="140" width="395" height="120" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                <text x="55" y="165" font-size="10.5" font-weight="700" fill="var(--ink)">Kernel Decision: Out-Of-Memory Panic Avoidance</text>
-                
-                <text x="55" y="190" font-size="9.5" fill="var(--ink-2)">1. Host RAM reaches 0 MB; OS stability threatened.</text>
-                <text x="55" y="210" font-size="9.5" fill="var(--ink-2)">2. Kernel sends <strong style="color:var(--rose-text)">SIGKILL (Signal 9)</strong> to highest memory process.</text>
-                
-                <!-- Math Formula Badge -->
-                <rect x="55" y="222" width="365" height="28" rx="4" fill="var(--rose-soft)" stroke="var(--rose-line)" />
-                <text x="237" y="241" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--rose-text)">Linux Formula: 128 + 9 (SIGKILL) = Exit 137</text>
-
-                <!-- RIGHT: LOG ROTATION SHREDDER -->
-                <rect x="485" y="20" width="435" height="260" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
-                <text x="505" y="50" font-size="12" font-weight="700" fill="var(--emerald-text)">PREVENTING DISK FREEZE: 30 MB LOG ROTATION</text>
-
-                <text x="505" y="80" font-size="10" font-weight="600" fill="var(--ink)">/var/lib/docker/containers/ Log Archiving</text>
-
-                <!-- 3 Circular Log Files -->
-                <!-- File 1 (Oldest) -->
-                <g id="log-f1">
-                  <rect x="505" y="95" width="120" height="75" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                  <text x="565" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-muted)">server-1.log</text>
-                  <text x="565" y="140" text-anchor="middle" font-size="9" fill="var(--ink-muted)">10.0 MB (Archived)</text>
-                  <text x="565" y="155" text-anchor="middle" font-size="8.5" fill="var(--rose-text)">Auto-Deleted Next</text>
-                </g>
-
-                <!-- File 2 -->
-                <g id="log-f2">
-                  <rect x="642" y="95" width="120" height="75" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                  <text x="702" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">server-2.log</text>
-                  <text x="702" y="140" text-anchor="middle" font-size="9" fill="var(--ink-muted)">10.0 MB (Archived)</text>
-                  <text x="702" y="155" text-anchor="middle" font-size="8.5" fill="var(--blue)">Retained</text>
-                </g>
-
-                <!-- File 3 (Active) -->
-                <g id="log-f3">
-                  <rect x="780" y="95" width="120" height="75" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="2" />
-                  <text x="840" y="120" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">server-3.log</text>
-                  <text x="840" y="140" text-anchor="middle" font-size="9" fill="var(--emerald-text)">4.2 MB (Active)</text>
-                  <text x="840" y="155" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Currently Writing</text>
-                </g>
-
-                <!-- Summary Callout -->
-                <rect x="505" y="185" width="395" height="75" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                <text x="520" y="210" font-size="10" font-weight="700" fill="var(--ink)">Compose Policy: max-size: "10m", max-file: "3"</text>
-                <text x="520" y="230" font-size="9" fill="var(--ink-2)">• Total container logs can never exceed 30 MB.</text>
-                <text x="520" y="247" font-size="9" fill="var(--emerald-text)">✓ 8 GB root EBS disk never freezes due to console logging.</text>
-              </svg>
-            </figure>
-
-            <h3>How to Read Container Logs on EC2</h3>
-            <p>
-              Connect to your EC2 instance via SSH and run:
-            </p>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">EC2 Host Terminal</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code># 1. See all running and stopped containers
-docker compose -f /opt/todo-app/docker-compose.prod.yml ps -a
-
-# 2. Follow live logs from the backend Express server
-docker compose -f /opt/todo-app/docker-compose.prod.yml logs -f server
-
-# 3. View the last 50 lines of Nginx access logs
-docker compose -f /opt/todo-app/docker-compose.prod.yml logs --tail=50 client</code></pre>
-            </div>
-
-            <h3>The Mystery of Exit Code 137 (OOM Killer)</h3>
-            <p>
-              One day you run <code>docker compose ps</code> and see:
-            </p>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">Terminal Output</span>
-              </div>
-              <pre><code>NAME                  STATUS
-todo-app-server-1     Exited (137) 2 minutes ago</code></pre>
-            </div>
-
-            <p>
-              Why <strong>137</strong>?
-            </p>
-            <ul>
-              <li>In Linux, when a program crashes normally, it exits with <code>1</code>.</li>
-              <li>When the operating system sends a forceful termination signal (<strong>SIGKILL</strong>, which is signal number <code>9</code>), Linux adds 128 to the signal number: <strong>128 + 9 = 137</strong>!</li>
-              <li>Exit code 137 means: <strong>The Linux kernel Out-Of-Memory (OOM) Killer stepped in and assassinated your container process!</strong></li>
-            </ul>
-
-            <div class="callout rose">
-              <div class="callout-title">🧠 The Memory Crunch on t3.micro</div>
-              <p>
-                A free-tier <code>t3.micro</code> instance has only <strong>1 GB of physical RAM</strong>. If Node.js experiences a memory leak, or if you run heavy database queries without limits, the host RAM drops to 0 MB. To save the operating system from crashing completely, Linux instantly kills the container using the most memory.
-              </p>
-            </div>
-
-            <h3>Preventing Disk Full Freezes: Log Rotation</h3>
-            <p>
-              Imagine an office where nobody ever empties the paper shredder or trash can. Eventually, paper piles up to the ceiling, blocking the doors!
-            </p>
-            <p>
-              By default, Docker saves every line of console text to <code>/var/lib/docker/containers/</code> forever. On an 8 GB disk, an active app can fill 100% of the hard drive in a few weeks. When disk usage reaches 100%, Docker freezes and SSH stops accepting logins!
-            </p>
-            <p>
-              This is why our [`docker-compose.prod.yml`](file:///home/user228/Local_Storage/development/WebDev/intentional-projects/docker-beginner-simulation/docker-compose.prod.yml) has an automatic garbage disposal policy on both services:
-            </p>
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">docker-compose.prod.yml (Automatic Log Shredder)</span>
-              </div>
-              <pre><code>logging:
-  driver: "json-file"
-  options:
-    max-size: "10m"   # Cap single log file at 10 MB
-    max-file: "3"     # Keep maximum 3 historical files (30 MB total)</code></pre>
-            </div>
-            <p>
-              Once a log file hits 10 MB, Docker archives it. When it reaches 3 files, it automatically deletes the oldest one. Your 8 GB disk is permanently safe.
-            </p>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 5: THE ENTERPRISE ROADMAP (OIDC, SSM & ALB)
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-enterprise-future"
-            data-title="5. The Enterprise Roadmap (OIDC, SSM &amp; Zero-Downtime)"
-          >
-            <div class="topic-eyebrow">05 / The Senior Engineer View</div>
-            <h2 class="topic-heading">The Enterprise Roadmap: How Tech Giants Deploy</h2>
-
-            <p class="lead-paragraph">
-              Congratulations! You have built a complete, production-grade delivery pipeline. To think like a Senior DevOps Engineer, here is how large technology companies evolve this exact foundation into enterprise-scale infrastructure.
-            </p>
-
-            <!-- DIAGRAM 5: Enterprise Architecture Trio -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Enterprise Security Architecture: OIDC, SSM &amp; Blue/Green Deployments</span>
-              </div>
-              <div class="diagram-caption">
-                <strong>From Startup to Enterprise Scale:</strong> Top: GitHub Actions OIDC replaces static IAM secrets with temporary cryptographically signed JWTs. Middle: AWS Systems Manager (SSM) closes public SSH port 22 entirely. Bottom: ALB Blue/Green deployment routes traffic between identical environments with 0 dropped packets.
-              </div>
-
-              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Enterprise OIDC SSM and Blue-Green Architecture Diagram">
-                <defs>
-                  <marker id="ent-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
-                  </marker>
-                  <marker id="ent-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                  <marker id="ent-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
-                  </marker>
-                </defs>
-
-                <!-- COLUMN 1: ZERO-SECRET OIDC -->
-                <rect x="15" y="25" width="290" height="260" rx="10" fill="var(--blue-soft)" stroke="var(--blue-line)" stroke-width="1.5" />
-                <text x="160" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--blue-text)">1. GitHub Actions OIDC</text>
-                <text x="160" y="70" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Zero Stored Static Secrets</text>
-
-                <rect x="30" y="85" width="260" height="50" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                <text x="160" y="105" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">GitHub OIDC Token Exchange</text>
-                <text x="160" y="122" text-anchor="middle" font-size="8.5" fill="var(--blue-text)">Cryptographic JWT signed by GitHub</text>
-
-                <path d="M 160 135 L 160 160" stroke="var(--blue)" stroke-width="2" marker-end="url(#ent-arr-blue)" />
-
-                <rect x="30" y="165" width="260" height="105" rx="6" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.5" />
-                <text x="160" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">AWS IAM Role Assumption</text>
-                <text x="160" y="208" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• AWS verifies token signature</text>
-                <text x="160" y="225" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• Generates 15-minute temporary STS keys</text>
-                <text x="160" y="250" text-anchor="middle" font-size="9" font-weight="700" fill="var(--emerald-text)">✓ Zero secrets in repo settings!</text>
-
-                <!-- COLUMN 2: ZERO-PORT AWS SSM -->
-                <rect x="325" y="25" width="290" height="260" rx="10" fill="var(--purple-soft)" stroke="var(--purple-line)" stroke-width="1.5" />
-                <text x="470" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--purple-text)">2. AWS SSM Session Manager</text>
-                <text x="470" y="70" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Zero Public Inbound Ports</text>
-
-                <rect x="340" y="85" width="260" height="50" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                <text x="470" y="105" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">Port 22 (SSH) DELETED</text>
-                <text x="470" y="122" text-anchor="middle" font-size="8.5" fill="var(--rose-text)">0.0.0.0/0 inbound rules eliminated</text>
-
-                <path d="M 470 135 L 470 160" stroke="var(--purple)" stroke-width="2" marker-end="url(#ent-arr-purple)" />
-
-                <rect x="340" y="165" width="260" height="105" rx="6" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.5" />
-                <text x="470" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="var(--purple-text)">Outbound Polling Agent</text>
-                <text x="470" y="208" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• EC2 dials outbound to AWS control plane</text>
-                <text x="470" y="225" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">• Commands execute via encrypted channel</text>
-                <text x="470" y="250" text-anchor="middle" font-size="9" font-weight="700" fill="var(--purple-text)">✓ Immune to internet port scans</text>
-
-                <!-- COLUMN 3: BLUE/GREEN ZERO DOWNTIME -->
-                <rect x="635" y="25" width="290" height="260" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
-                <text x="780" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-text)">3. ALB Blue/Green Routing</text>
-                <text x="780" y="70" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Zero-Millisecond Downtime</text>
-
-                <!-- Load Balancer -->
-                <rect x="650" y="85" width="260" height="45" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
-                <text x="780" y="105" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">Application Load Balancer (ALB)</text>
-                <text x="780" y="120" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Instant 100% target group weight shift</text>
-
-                <!-- Two Stacks -->
-                <rect x="650" y="145" width="125" height="120" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                <text x="712" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink-muted)">Blue Stack (Old)</text>
-                <text x="712" y="188" text-anchor="middle" font-size="8.5" fill="var(--ink-faint)">Active release</text>
-                <text x="712" y="235" text-anchor="middle" font-size="8.5" fill="var(--rose-text)">Drains traffic &rarr;</text>
-                <text x="712" y="252" text-anchor="middle" font-size="8.5" fill="var(--ink-muted)">Gracefully dies</text>
-
-                <rect x="785" y="145" width="125" height="120" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
-                <text x="847" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--emerald-text)">Green Stack (New)</text>
-                <text x="847" y="188" text-anchor="middle" font-size="8.5" fill="var(--emerald)">Boots in isolation</text>
-                <text x="847" y="235" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">Healthcheck 200 OK</text>
-                <text x="847" y="252" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--emerald-text)">Receives 100% traffic</text>
-              </svg>
-            </figure>
-
-            <h3>1. No Passwords, No Keys: GitHub Actions OIDC</h3>
-            <p>
-              In Stage 7, we stored an AWS Access Key in GitHub Secrets. But what if someone leaks that secret?
-            </p>
-            <p>
-              Enterprises use <strong>OpenID Connect (OIDC)</strong>. Think of OIDC like a digital passport:
-            </p>
-            <ul>
-              <li>When the runner boots, GitHub signs a temporary digital badge saying: <em>"This is repo s3nsh1-dev running on main."</em></li>
-              <li>The runner hands the badge to AWS IAM. AWS verifies GitHub's signature and gives the runner temporary credentials valid for just 15 minutes.</li>
-              <li><strong>Zero static passwords or keys are stored in GitHub Secrets!</strong></li>
-            </ul>
-
-            <h3>2. Zero Open Doors: AWS Systems Manager (SSM)</h3>
-            <p>
-              In our project, we use Just-In-Time whitelisting for port 22. In enterprise banking or healthcare clouds, <strong>port 22 is deleted completely</strong>:
-            </p>
-            <ul>
-              <li>The EC2 server sits inside a private cloud network with no public IP address.</li>
-              <li>It connects <em>outbound</em> to AWS Systems Manager.</li>
-              <li>Deployment commands are sent through AWS's encrypted internal control plane via <code>aws ssm send-command</code>. Hackers on the internet see 0 open ports.</li>
-            </ul>
-
-            <h3>3. The Two-Room Analogy: Blue-Green Zero Downtime</h3>
-            <p>
-              When <code>docker compose up -d</code> swaps containers, there is a tiny split-second hiccup (a few milliseconds) while Nginx rebinds.
-            </p>
-            <p>
-              To eliminate even a millisecond of dropped connections, companies use <strong>Blue-Green Deployments</strong>:
-            </p>
-            <ul>
-              <li><strong>The Analogy:</strong> Instead of redecorating a restaurant dining room while guests are eating dinner, you prepare a second identical dining room next door ("Green Room"). Once the food is ready and inspected, you politely guide new guests into the Green Room and quietly clean up the old Blue Room.</li>
-              <li><strong>In AWS:</strong> An <strong>Application Load Balancer (ALB)</strong> routes all live web traffic. A brand new EC2 stack boots the new release. Only after the healthcheck returns <code>200 OK</code> does the load balancer instantly flip traffic over to the new stack with zero dropped packets.</li>
-            </ul>
-
-            <div class="callout emerald">
-              <div class="callout-title">🎓 Curriculum Fully Complete!</div>
-              <p>
-                From writing your first multi-stage Dockerfile and building disposable integration tests to publishing immutable SHA packages on GHCR, securing AWS firewalls, automating continuous delivery, and mastering rollbacks—you now possess the complete end-to-end container delivery skillset!
-              </p>
-            </div>
-          </section>
-
-          <!-- Footer Actions -->
-          <footer class="lesson-footer">
-            <button class="btn-complete" id="complete-btn" aria-pressed="false">
-              <span class="btn-check-icon" aria-hidden="true">✓</span>
-              <span id="complete-label">Mark Topic Complete</span>
-            </button>
-
-            <div class="nav-buttons">
-              <button class="btn-nav" id="prev-btn" disabled>&larr; Previous</button>
-              <button class="btn-nav primary" id="next-btn">
-                Next Topic &rarr;
-              </button>
-            </div>
-          </footer>
-        </article>
-
-        <div
-          class="status-announcer"
-          id="status-announcer"
-          aria-live="polite"
-        ></div>
-      </main>
-    </div>
-
-    <!-- Interactive Scripts -->
     <script>
       (function () {
         "use strict";
-
-        const STORAGE_KEY = "learning-ai:cicd-ghcr-ec2:stage-08-reference";
-        const STORAGE_KEY_TOPIC = `${STORAGE_KEY}:topic`;
-        const STORAGE_KEY_PROGRESS = `${STORAGE_KEY}:progress`;
-        const STORAGE_KEY_THEME = `${STORAGE_KEY}:theme`;
-
-        const topicSections = Array.from(document.querySelectorAll(".topic-section"));
-        const topicIds = topicSections.map((sec) => sec.dataset.id);
-
-        let completedTopics = new Set();
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY_PROGRESS);
-          if (saved) {
-            completedTopics = new Set(JSON.parse(saved));
-          }
-        } catch (e) {
-          console.warn("Could not load progress", e);
-        }
-
-        let currentTopic = topicIds[0];
-        const savedTopic = localStorage.getItem(STORAGE_KEY_TOPIC);
-        if (savedTopic && topicIds.includes(savedTopic)) {
-          currentTopic = savedTopic;
-        }
-
-        // DOM Elements
-        const navContainer = document.getElementById("topic-nav-container");
-        const progressBar = document.getElementById("progress-bar");
-        const progressText = document.getElementById("progress-text");
-        const prevBtn = document.getElementById("prev-btn");
-        const nextBtn = document.getElementById("next-btn");
-        const completeBtn = document.getElementById("complete-btn");
-        const completeLabel = document.getElementById("complete-label");
-        const statusAnnouncer = document.getElementById("status-announcer");
-        const shell = document.getElementById("shell");
-        const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
-        const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
-        const sidebarBackdrop = document.getElementById("sidebar-backdrop");
-        const helpToggle = document.getElementById("help-toggle");
-        const helpPanel = document.getElementById("help-panel");
-        const helpClose = document.getElementById("help-close");
+        const THEME_KEY = "learning_color_scheme";
         const themeSelect = document.getElementById("theme-select");
+        const schemeMeta = document.querySelector('meta[name="color-scheme"]');
 
-        // Theme management
-        function applyTheme(theme) {
-          const activeTheme = theme || localStorage.getItem(STORAGE_KEY_THEME) || "system";
-          themeSelect.value = activeTheme;
-          if (activeTheme === "system") {
-            document.documentElement.removeAttribute("data-theme");
-          } else {
-            document.documentElement.setAttribute("data-theme", activeTheme);
-          }
+        function applyTheme(choice) {
+          const val = choice === "light" || choice === "dark" ? choice : "system";
+          themeSelect.value = val;
+          schemeMeta.content = val === "system" ? "light dark" : val;
         }
-
+        try {
+          applyTheme(localStorage.getItem(THEME_KEY) || "system");
+        } catch (e) {
+          applyTheme("system");
+        }
         themeSelect.addEventListener("change", (e) => {
           const val = e.target.value;
-          localStorage.setItem(STORAGE_KEY_THEME, val);
+          try {
+            if (val === "system") localStorage.removeItem(THEME_KEY);
+            else localStorage.setItem(THEME_KEY, val);
+          } catch (err) {}
           applyTheme(val);
         });
-
-        // Sidebar toggle
-        sidebarToggleBtn.addEventListener("click", () => {
-          if (window.innerWidth <= 860) {
-            shell.classList.toggle("sidebar-open");
-          } else {
-            shell.classList.toggle("sidebar-collapsed");
-          }
+        window.addEventListener("storage", (e) => {
+          if (e.key === THEME_KEY) applyTheme(e.newValue || "system");
         });
 
-        sidebarCloseBtn.addEventListener("click", () => {
-          if (window.innerWidth <= 860) {
-            shell.classList.remove("sidebar-open");
-          } else {
-            shell.classList.add("sidebar-collapsed");
-          }
-        });
-
-        sidebarBackdrop.addEventListener("click", () => {
-          shell.classList.remove("sidebar-open");
-        });
-
-        // Help panel
-        helpToggle.addEventListener("click", () => {
-          helpPanel.hidden = false;
-          helpToggle.setAttribute("aria-expanded", "true");
-        });
-
-        helpClose.addEventListener("click", () => {
-          helpPanel.hidden = true;
-          helpToggle.setAttribute("aria-expanded", "false");
-        });
-
-        helpPanel.addEventListener("click", (e) => {
-          if (e.target === helpPanel) {
-            helpPanel.hidden = true;
-            helpToggle.setAttribute("aria-expanded", "false");
-          }
-        });
-
-        // Generate navigation buttons
-        topicSections.forEach((sec, idx) => {
-          const btn = document.createElement("button");
-          btn.className = "topic-nav-btn";
-          btn.dataset.id = sec.dataset.id;
-          btn.setAttribute("role", "tab");
-
-          const num = document.createElement("span");
-          num.className = "topic-num";
-          num.textContent = String(idx + 1);
-
-          const title = document.createElement("span");
-          title.className = "topic-nav-title";
-          title.textContent = sec.dataset.title || `Topic ${idx + 1}`;
-
-          const icon = document.createElement("span");
-          icon.className = "topic-check-icon";
-          icon.textContent = "✓";
-
-          btn.appendChild(num);
-          btn.appendChild(title);
-          btn.appendChild(icon);
-
-          btn.addEventListener("click", () => {
-            navigateToTopic(sec.dataset.id, true);
-            if (window.innerWidth <= 860) {
-              shell.classList.remove("sidebar-open");
-            }
-          });
-
-          navContainer.appendChild(btn);
-        });
-
-        function updateProgress() {
-          const count = completedTopics.size;
-          const total = topicIds.length;
-          progressText.textContent = `${count} / ${total} complete`;
-          const pct = Math.round((count / total) * 100);
-          progressBar.style.width = `${pct}%`;
-
-          document.querySelectorAll(".topic-nav-btn").forEach((btn) => {
-            const id = btn.dataset.id;
-            btn.classList.toggle("completed", completedTopics.has(id));
+        const helpToggle = document.getElementById("help-toggle");
+        const helpPanel = document.getElementById("help-panel");
+        helpToggle.addEventListener("click", () => helpPanel.showModal());
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          const outside = (e) => {
+            const r = helpPanel.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOutside = false;
+          helpPanel.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+          helpPanel.addEventListener("pointerup", (e) => {
+            if (pressedOutside && outside(e)) helpPanel.close();
           });
         }
-
-        function navigateToTopic(topicId, announce) {
-          if (!topicIds.includes(topicId)) return;
-          currentTopic = topicId;
-          localStorage.setItem(STORAGE_KEY_TOPIC, currentTopic);
-
-          topicSections.forEach((sec) => {
-            const isActive = sec.dataset.id === currentTopic;
-            sec.classList.toggle("active", isActive);
-            if (isActive && announce) {
-              const heading = sec.querySelector(".topic-heading");
-              if (heading) {
-                statusAnnouncer.textContent = `Navigated to ${heading.textContent}`;
-              }
-            }
-          });
-
-          document.querySelectorAll(".topic-nav-btn").forEach((btn) => {
-            const id = btn.dataset.id;
-            const isActive = id === currentTopic;
-            btn.classList.toggle("active", isActive);
-            btn.setAttribute("aria-selected", String(isActive));
-          });
-
-          const isCompleted = completedTopics.has(currentTopic);
-          completeBtn.classList.toggle("completed", isCompleted);
-          completeBtn.setAttribute("aria-pressed", String(isCompleted));
-          completeLabel.textContent = isCompleted ? "Completed ✓" : "Mark Topic Complete";
-
-          const curIdx = topicIds.indexOf(currentTopic);
-          prevBtn.disabled = curIdx === 0;
-          nextBtn.disabled = curIdx === topicIds.length - 1;
-
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-
-        completeBtn.addEventListener("click", () => {
-          if (completedTopics.has(currentTopic)) {
-            completedTopics.delete(currentTopic);
-          } else {
-            completedTopics.add(currentTopic);
-          }
-          localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(Array.from(completedTopics)));
-          updateProgress();
-
-          const isCompleted = completedTopics.has(currentTopic);
-          completeBtn.classList.toggle("completed", isCompleted);
-          completeBtn.setAttribute("aria-pressed", String(isCompleted));
-          completeLabel.textContent = isCompleted ? "Completed ✓" : "Mark Topic Complete";
-          statusAnnouncer.textContent = isCompleted
-            ? "Topic marked as complete."
-            : "Topic marked as incomplete.";
-        });
-
-        prevBtn.addEventListener("click", () => {
-          const curIdx = topicIds.indexOf(currentTopic);
-          if (curIdx > 0) {
-            navigateToTopic(topicIds[curIdx - 1], true);
-          }
-        });
-
-        nextBtn.addEventListener("click", () => {
-          const curIdx = topicIds.indexOf(currentTopic);
-          if (curIdx < topicIds.length - 1) {
-            navigateToTopic(topicIds[curIdx + 1], true);
-          }
-        });
-
-        // Keyboard navigation (Alt + Left/Right)
-        document.addEventListener("keydown", (e) => {
-          if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
-          const idx = topicIds.indexOf(currentTopic);
-          if ((e.key === "ArrowRight" || e.key === "PageDown") && e.altKey) {
-            if (idx < topicIds.length - 1) {
-              e.preventDefault();
-              navigateToTopic(topicIds[idx + 1], true);
-            }
-          } else if ((e.key === "ArrowLeft" || e.key === "PageUp") && e.altKey) {
-            if (idx > 0) {
-              e.preventDefault();
-              navigateToTopic(topicIds[idx - 1], true);
-            }
-          }
-        });
-
-        // Copy buttons
-        document.querySelectorAll(".copy-btn").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const pre = btn.closest(".code-snippet").querySelector("pre code");
-            if (!pre) return;
-            try {
-              await navigator.clipboard.writeText(pre.textContent);
-              btn.textContent = "Copied!";
-              setTimeout(() => {
-                btn.textContent = "Copy";
-              }, 1800);
-            } catch (err) {
-              btn.textContent = "Failed";
-              setTimeout(() => {
-                btn.textContent = "Copy";
-              }, 1800);
-            }
-          });
-        });
-
-        // Interactive Drill Diagram Switcher (Topic 2)
-        const drillBtns = Array.from(document.querySelectorAll("#drill-btn-group .sim-btn"));
-        const drillCaption = document.getElementById("drill-caption");
-        const boxCurr = document.getElementById("d-box-curr");
-        const txtCurr = document.getElementById("d-txt-curr");
-        const boxBack = document.getElementById("d-box-back");
-        const txtBack = document.getElementById("d-txt-back");
-        const boxProbe = document.getElementById("d-box-probe");
-        const txtHealthH = document.getElementById("d-txt-health-h");
-        const txtHealthS = document.getElementById("d-txt-health-s");
-        const wire3 = document.getElementById("d-wire-3");
-        const txtCommit = document.getElementById("d-txt-commit");
-
-        const drillDescriptions = {
-          good: "<strong>Normal Release:</strong> GitHub Actions pushes new image &rarr; EC2 starts container &rarr; Healthcheck probe returns 200 OK &rarr; Deployment passes!",
-          bad: "<strong>Broken Release (The Fire Drill):</strong> Buggy container starts. The healthcheck probe fails 12 times in a row. GHA detects the failure and enters the rescue block.",
-          recovered: "<strong>Automatic Rollback Triggered:</strong> Script restores <code>rollback.env</code>, relaunches the previous healthy container in &lt;2s, and exits 1 to alert developers without dropping users."
-        };
-
-        drillBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const flow = btn.dataset.flow;
-            drillBtns.forEach((b) => b.classList.toggle("active", b === btn));
-            if (drillCaption && drillDescriptions[flow]) {
-              drillCaption.innerHTML = drillDescriptions[flow];
-            }
-
-            if (flow === "bad") {
-              txtCommit.textContent = "broken-fix (sha-bad999)";
-              boxCurr.setAttribute("fill", "var(--rose-soft)");
-              boxCurr.setAttribute("stroke", "var(--rose)");
-              txtCurr.textContent = "release.env (sha-bad999)";
-              txtCurr.setAttribute("fill", "var(--rose-text)");
-
-              boxBack.setAttribute("fill", "var(--emerald-soft)");
-              boxBack.setAttribute("stroke", "var(--emerald-line)");
-              txtBack.textContent = "rollback.env (sha-0f55b41 ✓)";
-              txtBack.setAttribute("fill", "var(--emerald-text)");
-
-              boxProbe.setAttribute("fill", "var(--rose-soft)");
-              boxProbe.setAttribute("stroke", "var(--rose)");
-              txtHealthH.setAttribute("fill", "var(--rose-text)");
-              txtHealthS.setAttribute("fill", "var(--rose-text)");
-              txtHealthS.textContent = "Status: 500 FAIL (Attempt 12/12)";
-
-              wire3.setAttribute("stroke", "var(--rose)");
-              wire3.setAttribute("marker-end", "url(#d-arrow-rose)");
-            } else if (flow === "recovered") {
-              txtCommit.textContent = "Rollback Engaged";
-              boxCurr.setAttribute("fill", "var(--emerald-soft)");
-              boxCurr.setAttribute("stroke", "var(--emerald)");
-              txtCurr.textContent = "release.env (sha-0f55b41 Restored)";
-              txtCurr.setAttribute("fill", "var(--emerald-text)");
-
-              boxBack.setAttribute("fill", "var(--surface-2)");
-              boxBack.setAttribute("stroke", "var(--line)");
-              txtBack.textContent = "rollback.env (Standby)";
-              txtBack.setAttribute("fill", "var(--ink-muted)");
-
-              boxProbe.setAttribute("fill", "var(--emerald-soft)");
-              boxProbe.setAttribute("stroke", "var(--emerald)");
-              txtHealthH.setAttribute("fill", "var(--emerald-text)");
-              txtHealthS.setAttribute("fill", "var(--emerald-text)");
-              txtHealthS.textContent = "Status: 200 OK (Restored Live)";
-
-              wire3.setAttribute("stroke", "var(--emerald)");
-              wire3.setAttribute("marker-end", "url(#d-arrow-emerald)");
-            } else {
-              txtCommit.textContent = "main (sha-0f55b41)";
-              boxCurr.setAttribute("fill", "var(--emerald-soft)");
-              boxCurr.setAttribute("stroke", "var(--emerald-line)");
-              txtCurr.textContent = "release.env (sha-0f55b41)";
-              txtCurr.setAttribute("fill", "var(--emerald-text)");
-
-              boxBack.setAttribute("fill", "var(--surface-2)");
-              boxBack.setAttribute("stroke", "var(--line)");
-              txtBack.textContent = "rollback.env (Backup)";
-              txtBack.setAttribute("fill", "var(--ink-muted)");
-
-              boxProbe.setAttribute("fill", "var(--emerald-soft)");
-              boxProbe.setAttribute("stroke", "var(--emerald)");
-              txtHealthH.setAttribute("fill", "var(--emerald-text)");
-              txtHealthS.setAttribute("fill", "var(--emerald-text)");
-              txtHealthS.textContent = "Status: 200 OK (Healthy)";
-
-              wire3.setAttribute("stroke", "var(--emerald)");
-              wire3.setAttribute("marker-end", "url(#d-arrow-emerald)");
-            }
-          });
-        });
-
-        // Interactive Crime Scene Detective Board (Topic 3)
-        const crimeBtns = Array.from(document.querySelectorAll("#crime-btn-group .sim-btn"));
-        const crimeCaption = document.getElementById("crime-caption");
-        const txtError = document.getElementById("cs-txt-error");
-        const txtFix = document.getElementById("cs-txt-fix");
-
-        const crimeData = {
-          "1": {
-            caption: "<strong>Crime Scene 1 (The Factory / CI Gate):</strong> TypeScript compiler errors, Playwright browser failures, or lint issues. The delivery truck never leaves; zero images are pushed to GHCR.",
-            error: "TypeError: Property 'name' does not exist / Failing assertion in Playwright test",
-            fix: "Run 'pnpm test' locally; fix code bugs in local repo before pushing."
-          },
-          "2": {
-            caption: "<strong>Crime Scene 2 (The Warehouse / GHCR Registry):</strong> Registry authentication failures. GitHub token permissions lack 'packages: write' on CI runner or 'read:packages' on EC2.",
-            error: "denied: installation not allowed to Write organization package / 403 Forbidden",
-            fix: "Verify workflow has 'permissions: packages: write' and EC2 has valid read-only GHCR token."
-          },
-          "3": {
-            caption: "<strong>Crime Scene 3 (The Highway / SSH & Firewall):</strong> Network transport failures. Port 22 is blocked in the AWS Security Group or the private key has incorrect file permissions.",
-            error: "ssh: connect to host 3.7.136.55 port 22: Connection timed out / Permission denied (publickey)",
-            fix: "Ensure JIT IP whitelisting runs, verify EC2_SSH_KEY in GitHub secrets, run chmod 400 on key."
-          },
-          "4": {
-            caption: "<strong>Crime Scene 4 (The Kitchen / Runtime Container):</strong> Application boot crash. Container starts and immediately halts due to bad database credentials or missing SSL flags.",
-            error: "password authentication failed for user 'neondb_owner' / neon connection error",
-            fix: "Inspect /opt/todo-app/server.env on EC2; verify DATABASE_URL and sslmode=require."
-          },
-          "5": {
-            caption: "<strong>Crime Scene 5 (The Front Door / Public Ingress):</strong> Inbound network firewall block. Container stack is healthy internally, but port 80 is not open to 0.0.0.0/0.",
-            error: "curl http://localhost/api/health succeeds on EC2, but external browser times out",
-            fix: "Open AWS EC2 Security Group inbound rules: Allow HTTP (port 80) from 0.0.0.0/0."
-          }
-        };
-
-        crimeBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const scene = btn.dataset.scene;
-            crimeBtns.forEach((b) => b.classList.toggle("active", b === btn));
-
-            if (crimeCaption && crimeData[scene]) {
-              crimeCaption.innerHTML = crimeData[scene].caption;
-              txtError.textContent = crimeData[scene].error;
-              txtFix.textContent = crimeData[scene].fix;
-            }
-
-            // Highlight the active station in the SVG
-            for (let i = 1; i <= 5; i++) {
-              const box = document.querySelector(`#cs-box-${i} rect:first-child`);
-              if (box) {
-                if (String(i) === scene) {
-                  box.setAttribute("fill", "var(--rose-soft)");
-                  box.setAttribute("stroke", "var(--rose)");
-                  box.setAttribute("stroke-width", "2");
-                } else {
-                  box.setAttribute("fill", "var(--surface)");
-                  box.setAttribute("stroke", "var(--line-strong)");
-                  box.setAttribute("stroke-width", "1.5");
-                }
-              }
-            }
-          });
-        });
-
-        // Initialize UI
-        applyTheme();
-        updateProgress();
-        navigateToTopic(currentTopic, false);
       })();
     </script>
   </body>

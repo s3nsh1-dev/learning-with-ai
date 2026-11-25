@@ -1,1 +1,1 @@
-Stage 1 & 2: Reverse Proxy Architecture & The Dedicated Gateway
+Stage 1: Reverse proxy mechanics & dissecting the current edge

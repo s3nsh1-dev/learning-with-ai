@@ -3,7 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stages 1 &amp; 2: Reverse Proxy Architecture &amp; The Dedicated Gateway · Visual Explainer</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>Stage 1: Reverse Proxy Mechanics &amp; The Current Edge</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("learning_color_scheme");
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta && (saved === "light" || saved === "dark")) {
+            meta.content = saved;
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,143 +23,115 @@
       rel="stylesheet"
     />
     <style>
-      /* ==================================================================
-         Learning Reader — Minimal Reading-First Stylesheet (Reverse Proxy Stages 1 & 2)
-         Standard Lexend typography across body, controls, and headings.
-         Fluid, full-width responsive layout (Strictly no centered shells or max-width).
-         ================================================================== */
-
       :root {
-        --bg: #fbfaf7;
-        --surface: #ffffff;
-        --surface-2: #f2f1ea;
-        --ink: #21201b;
-        --ink-2: #474440;
-        --ink-muted: #6f6b63;
-        --ink-faint: #9d988d;
-        --line: #e4e2da;
-        --line-strong: #b8b4a9;
+        color-scheme: light dark;
 
-        --blue: #1e5fbf;
-        --blue-soft: #edf3fc;
-        --blue-line: #c3d6f1;
-        --blue-text: #17479c;
-
-        --emerald: #147a52;
-        --emerald-soft: #ecf4ee;
-        --emerald-line: #b9dfd0;
-        --emerald-text: #116340;
-
-        --amber: #96650a;
-        --amber-soft: #faf3e1;
-        --amber-line: #e6d6ac;
-        --amber-text: #775105;
-
-        --rose: #b3252c;
-        --rose-soft: #fbeeee;
-        --rose-line: #eec5c5;
-        --rose-text: #991f26;
-
-        --purple: #6449b8;
-        --purple-soft: #f1eefb;
-        --purple-line: #d5cdf0;
-        --purple-text: #4f3894;
-
-        --code-bg: #f5f4ef;
-        --code-ink: #26251f;
-        --code-border: #e4e2da;
-
-        --font-body: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-ui: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-heading: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+        --font-body: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-ui: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-heading: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
         --pad-x: clamp(1rem, 2.5vw, 2.5rem);
-        font-size: 16px;
+        --topbar-h: 56px;
+
+        /* Light blueprint palette (fallback + default) */
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-2: #eaeff5;
+        --ink: #111827;
+        --ink-2: #334155;
+        --ink-muted: #526277;
+        --line: #d4dde8;
+        --line-strong: #9fb0c4;
+
+        /* Semantic network roles */
+        --edge: #2563eb;
+        --edge-soft: #eaf1ff;
+        --edge-line: #b9cffc;
+        --edge-text: #1d4ed8;
+
+        --proxy: #0d7490;
+        --proxy-soft: #e6f6fa;
+        --proxy-line: #9cd9e8;
+        --proxy-text: #0a5b72;
+
+        --static: #6d28d9;
+        --static-soft: #f2ecfe;
+        --static-line: #cbb5fa;
+        --static-text: #5b21b6;
+
+        --api: #0f766e;
+        --api-soft: #e7f6f4;
+        --api-line: #a4dcd5;
+        --api-text: #0c5f58;
+
+        --warn: #c2410c;
+        --warn-soft: #fff0e8;
+        --warn-line: #f6c0a5;
+        --warn-text: #9a3412;
+
+        --code-bg: #eef2f7;
+        --code-ink: #172030;
+        --code-kw: #0a5b72;
+        --code-val: #6d28d9;
+        --code-var: #b45309;
+        --code-cmt: #64748b;
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --bg: #14171d;
-          --surface: #1a1e26;
-          --surface-2: #222733;
-          --ink: #e8ebf0;
-          --ink-2: #c4cad4;
-          --ink-muted: #959fad;
-          --ink-faint: #677180;
-          --line: #2b3342;
-          --line-strong: #465366;
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
 
-          --blue: #6aa8f7;
-          --blue-soft: rgba(106, 168, 247, 0.12);
-          --blue-line: #294977;
-          --blue-text: #96c2f9;
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(#f4f6f9, #0c1118);
+          --surface: light-dark(#ffffff, #131a24);
+          --surface-2: light-dark(#eaeff5, #1b2432);
+          --ink: light-dark(#111827, #e7edf5);
+          --ink-2: light-dark(#334155, #c3cedd);
+          --ink-muted: light-dark(#526277, #8b9bb2);
+          --line: light-dark(#d4dde8, #253244);
+          --line-strong: light-dark(#9fb0c4, #3d506b);
 
-          --emerald: #47c98b;
-          --emerald-soft: rgba(71, 201, 139, 0.12);
-          --emerald-line: #21593e;
-          --emerald-text: #7adcb0;
+          --edge: light-dark(#2563eb, #60a5fa);
+          --edge-soft: light-dark(#eaf1ff, rgba(96, 165, 250, 0.14));
+          --edge-line: light-dark(#b9cffc, #274a7a);
+          --edge-text: light-dark(#1d4ed8, #93c5fd);
 
-          --amber: #e5b349;
-          --amber-soft: rgba(229, 179, 73, 0.12);
-          --amber-line: #6c5422;
-          --amber-text: #edd082;
+          --proxy: light-dark(#0d7490, #22d3ee);
+          --proxy-soft: light-dark(#e6f6fa, rgba(34, 211, 238, 0.12));
+          --proxy-line: light-dark(#9cd9e8, #1b5a69);
+          --proxy-text: light-dark(#0a5b72, #67e8f9);
 
-          --rose: #e66d77;
-          --rose-soft: rgba(230, 109, 119, 0.12);
-          --rose-line: #713137;
-          --rose-text: #f09ea5;
+          --static: light-dark(#6d28d9, #a78bfa);
+          --static-soft: light-dark(#f2ecfe, rgba(167, 139, 250, 0.14));
+          --static-line: light-dark(#cbb5fa, #49387c);
+          --static-text: light-dark(#5b21b6, #c4b5fd);
 
-          --purple: #aa98f0;
-          --purple-soft: rgba(170, 152, 240, 0.12);
-          --purple-line: #493e75;
-          --purple-text: #c7bcfa;
+          --api: light-dark(#0f766e, #34d399);
+          --api-soft: light-dark(#e7f6f4, rgba(52, 211, 153, 0.13));
+          --api-line: light-dark(#a4dcd5, #1f5c4a);
+          --api-text: light-dark(#0c5f58, #6ee7b7);
 
-          --code-bg: #0f1217;
-          --code-ink: #dbe0e8;
-          --code-border: #2b3342;
+          --warn: light-dark(#c2410c, #fb923c);
+          --warn-soft: light-dark(#fff0e8, rgba(251, 146, 60, 0.13));
+          --warn-line: light-dark(#f6c0a5, #733d1f);
+          --warn-text: light-dark(#9a3412, #fdba74);
+
+          --code-bg: light-dark(#eef2f7, #090d13);
+          --code-ink: light-dark(#172030, #dce5f2);
+          --code-kw: light-dark(#0a5b72, #67e8f9);
+          --code-val: light-dark(#6d28d9, #c4b5fd);
+          --code-var: light-dark(#b45309, #fbbf24);
+          --code-cmt: light-dark(#64748b, #74859d);
         }
       }
 
-      :root[data-theme="dark"] {
-        --bg: #14171d;
-        --surface: #1a1e26;
-        --surface-2: #222733;
-        --ink: #e8ebf0;
-        --ink-2: #c4cad4;
-        --ink-muted: #959fad;
-        --ink-faint: #677180;
-        --line: #2b3342;
-        --line-strong: #465366;
-
-        --blue: #6aa8f7;
-        --blue-soft: rgba(106, 168, 247, 0.12);
-        --blue-line: #294977;
-        --blue-text: #96c2f9;
-
-        --emerald: #47c98b;
-        --emerald-soft: rgba(71, 201, 139, 0.12);
-        --emerald-line: #21593e;
-        --emerald-text: #7adcb0;
-
-        --amber: #e5b349;
-        --amber-soft: rgba(229, 179, 73, 0.12);
-        --amber-line: #6c5422;
-        --amber-text: #edd082;
-
-        --rose: #e66d77;
-        --rose-soft: rgba(230, 109, 119, 0.12);
-        --rose-line: #713137;
-        --rose-text: #f09ea5;
-
-        --purple: #aa98f0;
-        --purple-soft: rgba(170, 152, 240, 0.12);
-        --purple-line: #493e75;
-        --purple-text: #c7bcfa;
-
-        --code-bg: #0f1217;
-        --code-ink: #dbe0e8;
-        --code-border: #2b3342;
+      html {
+        accent-color: var(--proxy);
       }
 
       *,
@@ -161,30 +145,31 @@
       body {
         font-family: var(--font-body);
         font-size: 1rem;
-        line-height: 1.68;
+        line-height: 1.66;
         color: var(--ink);
         background: var(--bg);
-        min-height: 100vh;
+        min-height: 100dvh;
         -webkit-font-smoothing: antialiased;
       }
 
-      button, select, input {
+      button,
+      select,
+      input {
         font: inherit;
         color: inherit;
       }
 
       a {
-        color: var(--blue-text);
-        text-decoration: underline;
-        text-underline-offset: 2px;
+        color: var(--edge-text);
+        text-underline-offset: 3px;
       }
 
       :focus-visible {
-        outline: 2px solid var(--blue);
+        outline: 2px solid var(--proxy);
         outline-offset: 2px;
       }
 
-      /* ------------------------------ Top bar ------------------------------ */
+      /* ------------------------------ Topbar ------------------------------ */
 
       .topbar {
         position: sticky;
@@ -199,123 +184,113 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.6rem 1rem;
-        padding: 0.55rem var(--pad-x);
+        gap: 0.55rem 1rem;
+        padding: 0.6rem var(--pad-x);
       }
 
       .brand-group {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.6rem 1rem;
-      }
-
-      .brand-spec {
-        display: flex;
-        align-items: center;
-        gap: 0.55rem;
-        font-family: var(--font-mono);
-        font-size: 0.74rem;
-        letter-spacing: 0.03em;
-        color: var(--ink-muted);
-      }
-
-      .badge-rev {
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        letter-spacing: 0.03em;
-        padding: 0.14rem 0.45rem;
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        color: var(--ink-faint);
+        gap: 0.55rem 0.9rem;
       }
 
       .sidebar-toggle-btn {
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
+        padding: 0.34rem 0.68rem;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface-2);
         font-family: var(--font-ui);
         font-size: 0.82rem;
         font-weight: 600;
-        padding: 0.32rem 0.65rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: var(--surface);
-        color: var(--ink-2);
+        color: var(--ink);
         cursor: pointer;
-        transition: all 0.15s ease;
       }
       .sidebar-toggle-btn:hover {
-        background: var(--surface-2);
-        color: var(--ink);
+        border-color: var(--line-strong);
+      }
+
+      .brand-spec {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
+
+      .badge-rev {
+        padding: 0.14rem 0.45rem;
+        border: 1px solid var(--proxy-line);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-radius: 4px;
+        font-size: 0.68rem;
+        font-weight: 600;
       }
 
       .page-nav {
         display: flex;
         align-items: center;
-        gap: 0.35rem;
-        margin-left: 0.5rem;
+        gap: 0.3rem;
       }
 
       .nav-tab {
         display: inline-flex;
         align-items: center;
-        padding: 0.28rem 0.65rem;
-        border-radius: 6px;
+        padding: 0.3rem 0.68rem;
+        border-radius: 7px;
         font-family: var(--font-ui);
         font-size: 0.82rem;
         font-weight: 500;
         color: var(--ink-muted);
         text-decoration: none;
-        transition: all 0.15s ease;
       }
       .nav-tab:hover {
         background: var(--surface-2);
         color: var(--ink);
       }
       .nav-tab.active {
-        background: var(--blue-soft);
-        color: var(--blue-text);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
         font-weight: 600;
       }
 
       .topbar-actions {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.6rem;
       }
 
       .btn-help {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.28rem 0.55rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
+        padding: 0.3rem 0.62rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
         background: var(--surface);
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: 0.73rem;
         font-weight: 700;
-        letter-spacing: 0.05em;
-        color: var(--ink-2);
+        letter-spacing: 0.04em;
+        color: var(--ink);
         cursor: pointer;
-        transition: all 0.15s ease;
       }
       .btn-help:hover {
         background: var(--surface-2);
-        color: var(--ink);
       }
 
       .theme-picker {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        font-family: var(--font-ui);
         font-size: 0.76rem;
         color: var(--ink-muted);
       }
 
       .theme-select {
-        padding: 0.24rem 0.5rem;
+        padding: 0.25rem 0.48rem;
         border: 1px solid var(--line);
         border-radius: 6px;
         background: var(--surface);
@@ -324,119 +299,126 @@
         cursor: pointer;
       }
 
-      /* ------------------------------ Help Panel ------------------------------ */
+      /* ------------------------------ Native Dialog Help ------------------------------ */
 
-      .help-panel {
-        position: fixed;
-        inset: 0;
-        z-index: 60;
-        background: rgba(0, 0, 0, 0.45);
-        backdrop-filter: blur(2px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-      }
-      .help-panel[hidden] {
-        display: none !important;
-      }
-
-      .help-content {
-        background: var(--surface);
+      dialog.help-dialog {
+        margin: auto;
+        width: min(680px, calc(100dvw - 2rem));
+        max-height: 85dvh;
         border: 1px solid var(--line-strong);
         border-radius: 12px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
-        width: 100%;
-        max-width: 660px;
-        max-height: 85vh;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 0;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+      }
+
+      dialog.help-dialog:modal {
+        overscroll-behavior: contain;
+      }
+
+      dialog.help-dialog::backdrop {
+        background: rgba(6, 10, 18, 0.56);
+        backdrop-filter: blur(2px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
+
+      .help-body {
+        padding: 1.35rem 1.5rem;
         overflow-y: auto;
-        padding: 1.5rem 1.8rem;
+        max-height: 85dvh;
       }
 
       .help-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 1rem;
         padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
         border-bottom: 1px solid var(--line);
-        margin-bottom: 1.25rem;
       }
 
-      .help-head h3 {
+      .help-head h2 {
         font-family: var(--font-heading);
-        font-size: 1.15rem;
+        font-size: 1.1rem;
         font-weight: 700;
-        color: var(--ink);
       }
 
       .help-close-btn {
-        background: none;
-        border: none;
-        font-size: 1.25rem;
-        color: var(--ink-muted);
-        cursor: pointer;
-        padding: 0.2rem 0.5rem;
-        border-radius: 4px;
-      }
-      .help-close-btn:hover {
+        border: 1px solid var(--line);
         background: var(--surface-2);
-        color: var(--ink);
+        border-radius: 6px;
+        padding: 0.22rem 0.55rem;
+        cursor: pointer;
+        font-weight: 600;
       }
 
       .acronym-list {
         list-style: none;
-        display: flex;
-        flex-direction: column;
+        display: grid;
         gap: 0.85rem;
       }
 
       .acronym-list li {
         font-size: 0.92rem;
-        line-height: 1.5;
+        line-height: 1.52;
         color: var(--ink-2);
+        padding-bottom: 0.65rem;
+        border-bottom: 1px dashed var(--line);
+      }
+      .acronym-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
       }
 
       .acronym-list strong {
-        color: var(--blue-text);
         font-family: var(--font-mono);
+        color: var(--proxy-text);
       }
 
-      /* ------------------------------ Layout Shell ------------------------------ */
+      /* ------------------------------ Shell & Sticky Sidebar ------------------------------ */
 
       .shell {
         display: flex;
-        min-height: calc(100vh - 49px);
+        align-items: flex-start;
         width: 100%;
+        min-height: calc(100dvh - var(--topbar-h));
       }
 
       .sidebar-backdrop {
         display: none;
       }
 
-      /* ------------------------------ Sidebar ------------------------------ */
-
       .sidebar {
-        width: 320px;
+        width: 300px;
         flex-shrink: 0;
+        position: sticky;
+        top: var(--topbar-h);
+        height: calc(100dvh - var(--topbar-h));
         background: var(--surface);
         border-right: 1px solid var(--line);
-        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                    margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        display: flex;
-        flex-direction: column;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transition: margin-left 0.22s ease, transform 0.22s ease;
         z-index: 30;
       }
 
+      .shell.sidebar-collapsed .sidebar {
+        margin-left: -300px;
+      }
+
       .sidebar-inner {
-        padding: 1.25rem 1rem;
+        padding: 1.1rem 0.95rem;
         display: flex;
         flex-direction: column;
-        height: 100%;
-        overflow-y: auto;
+        min-height: 100%;
+        gap: 1rem;
       }
 
       .sidebar-head {
-        padding-bottom: 1rem;
+        padding-bottom: 0.9rem;
         border-bottom: 1px solid var(--line);
       }
 
@@ -444,30 +426,26 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.45rem;
       }
 
       .stage-tag {
         font-family: var(--font-mono);
         font-size: 0.68rem;
-        font-weight: 600;
-        text-transform: uppercase;
+        font-weight: 700;
         letter-spacing: 0.05em;
-        color: var(--blue-text);
-        background: var(--blue-soft);
-        padding: 0.15rem 0.45rem;
+        padding: 0.16rem 0.48rem;
         border-radius: 4px;
-        border: 1px solid var(--blue-line);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border: 1px solid var(--proxy-line);
       }
 
       .sidebar-close-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        border: 1px solid transparent;
-        border-radius: 4px;
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
         background: transparent;
         color: var(--ink-muted);
         cursor: pointer;
@@ -479,47 +457,43 @@
 
       .stage-name {
         font-family: var(--font-heading);
-        font-size: 1rem;
+        font-size: 0.98rem;
         font-weight: 700;
-        color: var(--ink);
         line-height: 1.35;
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.8rem;
       }
 
       .progress-box {
         background: var(--surface-2);
         border: 1px solid var(--line);
         border-radius: 8px;
-        padding: 0.75rem 0.85rem;
+        padding: 0.65rem 0.75rem;
       }
 
       .progress-labels {
         display: flex;
         justify-content: space-between;
-        font-family: var(--font-ui);
-        font-size: 0.76rem;
-        font-weight: 500;
+        font-size: 0.74rem;
+        font-weight: 600;
         color: var(--ink-muted);
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.35rem;
       }
 
       .progress-bar-track {
         height: 6px;
         background: var(--line);
-        border-radius: 3px;
+        border-radius: 999px;
         overflow: hidden;
       }
 
       .progress-bar-fill {
         height: 100%;
-        background: var(--blue);
-        border-radius: 3px;
         width: 0%;
-        transition: width 0.25s ease;
+        background: var(--api);
+        transition: width 0.2s ease;
       }
 
       .topic-nav {
-        margin-top: 1.25rem;
         display: flex;
         flex-direction: column;
         gap: 0.35rem;
@@ -528,33 +502,27 @@
       .topic-nav-btn {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.6rem;
         width: 100%;
-        padding: 0.6rem 0.75rem;
+        padding: 0.58rem 0.7rem;
         text-align: left;
         border: 1px solid transparent;
-        border-radius: 6px;
+        border-radius: 7px;
         background: transparent;
         color: var(--ink-2);
-        font-family: var(--font-ui);
-        font-size: 0.84rem;
+        font-size: 0.83rem;
         font-weight: 500;
         cursor: pointer;
-        transition: all 0.15s ease;
       }
       .topic-nav-btn:hover {
         background: var(--surface-2);
         color: var(--ink);
       }
       .topic-nav-btn.active {
-        background: var(--blue-soft);
-        color: var(--blue-text);
-        border-color: var(--blue-line);
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-color: var(--proxy-line);
         font-weight: 600;
-      }
-      .topic-nav-btn.completed .topic-num {
-        background: var(--emerald);
-        color: #ffffff;
       }
 
       .topic-num {
@@ -567,25 +535,25 @@
         background: var(--surface-2);
         font-family: var(--font-mono);
         font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--ink-muted);
+        font-weight: 700;
         flex-shrink: 0;
-        transition: all 0.15s ease;
+      }
+
+      .topic-nav-btn.completed .topic-num {
+        background: var(--api);
+        color: #ffffff;
       }
 
       .topic-nav-title {
         flex: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        min-width: 0;
+        line-height: 1.3;
       }
 
       .topic-check-icon {
         opacity: 0;
-        color: var(--emerald);
-        font-size: 0.9rem;
+        color: var(--api);
         font-weight: 700;
-        transition: opacity 0.15s ease;
       }
       .topic-nav-btn.completed .topic-check-icon {
         opacity: 1;
@@ -593,23 +561,19 @@
 
       .sidebar-footnote {
         margin-top: auto;
-        padding-top: 1.25rem;
-        font-size: 0.72rem;
-        color: var(--ink-faint);
-        line-height: 1.5;
+        padding-top: 0.85rem;
         border-top: 1px solid var(--line);
+        font-size: 0.73rem;
+        color: var(--ink-muted);
+        line-height: 1.48;
       }
 
-      /* ------------------------------ Main Content ------------------------------ */
+      /* ------------------------------ Main Workbench ------------------------------ */
 
       main {
         flex: 1;
         min-width: 0;
-        padding: 2.25rem var(--pad-x) 4rem;
-      }
-
-      .shell.sidebar-collapsed .sidebar {
-        margin-left: -320px;
+        padding: 1.65rem var(--pad-x) 3.25rem;
       }
 
       .lesson-frame {
@@ -617,141 +581,267 @@
       }
 
       .lesson-header {
-        margin-bottom: 2.5rem;
-        padding-bottom: 1.5rem;
+        margin-bottom: 1.75rem;
+        padding-bottom: 1.25rem;
         border-bottom: 1px solid var(--line);
       }
 
       .lesson-badge-row {
         display: flex;
-        align-items: center;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
+        gap: 0.45rem;
+        margin-bottom: 0.65rem;
       }
 
       .meta-tag {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.05em;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
         padding: 0.18rem 0.5rem;
-        border-radius: 4px;
+        border-radius: 5px;
         border: 1px solid var(--line);
       }
-      .meta-tag.blue {
-        background: var(--blue-soft);
-        color: var(--blue-text);
-        border-color: var(--blue-line);
+      .meta-tag.proxy {
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-color: var(--proxy-line);
       }
-      .meta-tag.emerald {
-        background: var(--emerald-soft);
-        color: var(--emerald-text);
-        border-color: var(--emerald-line);
+      .meta-tag.static {
+        background: var(--static-soft);
+        color: var(--static-text);
+        border-color: var(--static-line);
       }
-      .meta-tag.amber {
-        background: var(--amber-soft);
-        color: var(--amber-text);
-        border-color: var(--amber-line);
+      .meta-tag.api {
+        background: var(--api-soft);
+        color: var(--api-text);
+        border-color: var(--api-line);
+      }
+      .meta-tag.warn {
+        background: var(--warn-soft);
+        color: var(--warn-text);
+        border-color: var(--warn-line);
       }
 
       h1 {
         font-family: var(--font-heading);
-        font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+        font-size: clamp(1.45rem, 2.7vw, 2.15rem);
         font-weight: 700;
-        line-height: 1.25;
-        color: var(--ink);
+        line-height: 1.22;
         letter-spacing: -0.02em;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.55rem;
       }
 
       .lesson-lead {
-        font-size: 1.08rem;
-        line-height: 1.65;
+        font-size: 1rem;
         color: var(--ink-2);
       }
 
-      /* ------------------------------ Topic Sections ------------------------------ */
+      /* ------------------------------ Topics & Wide Workbench Split ------------------------------ */
 
       .topic-section {
         display: none;
       }
       .topic-section.active {
         display: block;
-        animation: fadeIn 0.2s ease;
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(4px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
       }
 
       .topic-eyebrow {
         font-family: var(--font-mono);
-        font-size: 0.78rem;
-        font-weight: 600;
+        font-size: 0.75rem;
+        font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--blue-text);
-        margin-bottom: 0.35rem;
+        color: var(--proxy-text);
+        margin-bottom: 0.25rem;
       }
 
       .topic-heading {
         font-family: var(--font-heading);
-        font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+        font-size: clamp(1.28rem, 2.2vw, 1.72rem);
         font-weight: 700;
-        line-height: 1.3;
-        color: var(--ink);
-        letter-spacing: -0.015em;
-        margin-bottom: 1.25rem;
+        line-height: 1.28;
+        margin-bottom: 1.1rem;
+      }
+
+      .split-stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.35rem 1.75rem;
+        align-items: start;
+      }
+
+      .split-visual {
+        min-width: 0;
+      }
+
+      @media (min-width: 1200px) {
+        .split-stage {
+          grid-template-columns: minmax(320px, 0.8fr) minmax(0, 1.35fr);
+        }
+        .split-visual {
+          position: sticky;
+          top: calc(var(--topbar-h) + 1rem);
+        }
+      }
+
+      .split-prose {
+        min-width: 0;
       }
 
       h3 {
         font-family: var(--font-heading);
-        font-size: 1.18rem;
-        font-weight: 600;
+        font-size: 1.06rem;
+        font-weight: 700;
+        margin: 1.35rem 0 0.55rem;
         color: var(--ink);
-        margin: 2rem 0 0.75rem 0;
+      }
+      .split-prose h3:first-child {
+        margin-top: 0;
       }
 
       p {
-        margin-bottom: 1.15rem;
+        margin-bottom: 0.9rem;
         color: var(--ink-2);
       }
 
-      ul, ol {
-        margin: 0 0 1.25rem 1.5rem;
+      ul,
+      ol {
+        margin: 0 0 1rem 1.35rem;
         color: var(--ink-2);
       }
-
       li {
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.42rem;
       }
 
       code {
         font-family: var(--font-mono);
-        font-size: 0.88em;
-        padding: 0.15em 0.35em;
+        font-size: 0.87em;
+        padding: 0.12em 0.34em;
         border-radius: 4px;
         background: var(--code-bg);
         color: var(--code-ink);
-        border: 1px solid var(--code-border);
+        border: 1px solid var(--line);
       }
 
-      /* ------------------------------ Code Snippets ------------------------------ */
+      /* ------------------------------ Interactive SVG Figures ------------------------------ */
+
+      .diagram-figure {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .diagram-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.55rem 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .sim-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.38rem;
+      }
+
+      .sim-btn {
+        padding: 0.32rem 0.62rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface-2);
+        font-size: 0.77rem;
+        font-weight: 600;
+        color: var(--ink-2);
+        cursor: pointer;
+      }
+      .sim-btn:hover {
+        border-color: var(--line-strong);
+        color: var(--ink);
+      }
+      .sim-btn[aria-pressed="true"] {
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-color: var(--proxy);
+      }
+
+      .diagram-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        padding: 0.45rem;
+      }
+
+      .diagram-scroll svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        font-family: var(--font-body);
+      }
+
+      @media (max-width: 720px) {
+        .diagram-scroll svg {
+          min-width: 580px;
+        }
+      }
+
+      .diagram-caption {
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 7px;
+        background: var(--surface-2);
+        border-left: 3px solid var(--proxy);
+        font-size: 0.86rem;
+        line-height: 1.5;
+        color: var(--ink-2);
+      }
+
+      /* ------------------------------ Callouts, Tables, Code ------------------------------ */
+
+      .callout {
+        padding: 0.85rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--proxy);
+        background: var(--proxy-soft);
+        margin: 1rem 0;
+        font-size: 0.93rem;
+      }
+      .callout.warn {
+        border-left-color: var(--warn);
+        background: var(--warn-soft);
+      }
+      .callout.api {
+        border-left-color: var(--api);
+        background: var(--api-soft);
+      }
+      .callout-title {
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+        color: var(--ink);
+      }
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
 
       .code-snippet {
-        margin: 1.25rem 0 1.5rem 0;
-        background: var(--code-bg);
-        border: 1px solid var(--code-border);
+        margin: 1rem 0;
+        border: 1px solid var(--line);
         border-radius: 8px;
+        background: var(--code-bg);
         overflow: hidden;
       }
 
@@ -759,89 +849,60 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.45rem 0.85rem;
+        padding: 0.42rem 0.8rem;
         background: var(--surface-2);
         border-bottom: 1px solid var(--line);
         font-family: var(--font-mono);
-        font-size: 0.76rem;
-        color: var(--ink-muted);
+        font-size: 0.75rem;
       }
 
       .code-file {
-        font-weight: 600;
-        color: var(--ink-2);
-      }
-
-      .copy-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        padding: 0.18rem 0.5rem;
-        font-family: var(--font-ui);
-        font-size: 0.72rem;
-        font-weight: 500;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        color: var(--ink-2);
-        cursor: pointer;
-        transition: all 0.12s ease;
-      }
-      .copy-btn:hover {
-        background: var(--line);
+        font-weight: 700;
         color: var(--ink);
       }
 
-      pre {
-        padding: 0.9rem 1.1rem;
-        overflow-x: auto;
-        font-family: var(--font-mono);
-        font-size: 0.85rem;
-        line-height: 1.6;
-        color: var(--code-ink);
+      .copy-btn {
+        padding: 0.18rem 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--surface);
+        font-family: var(--font-ui);
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
       }
 
+      pre {
+        padding: 0.85rem 1rem;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        line-height: 1.56;
+        color: var(--code-ink);
+      }
       pre code {
         background: none;
         border: none;
         padding: 0;
         font-size: inherit;
-        color: inherit;
       }
-
-      /* ------------------------------ Callouts & Tables ------------------------------ */
-
-      .callout {
-        padding: 1rem 1.25rem;
-        border-radius: 8px;
-        border-left: 4px solid var(--blue);
-        background: var(--blue-soft);
-        margin: 1.5rem 0;
+      .tok-kw {
+        color: var(--code-kw);
+        font-weight: 600;
       }
-      .callout.emerald {
-        border-left-color: var(--emerald);
-        background: var(--emerald-soft);
+      .tok-val {
+        color: var(--code-val);
       }
-      .callout.amber {
-        border-left-color: var(--amber);
-        background: var(--amber-soft);
+      .tok-var {
+        color: var(--code-var);
       }
-      .callout.rose {
-        border-left-color: var(--rose);
-        background: var(--rose-soft);
-      }
-
-      .callout-title {
-        font-family: var(--font-heading);
-        font-size: 0.92rem;
-        font-weight: 700;
-        margin-bottom: 0.35rem;
-        color: var(--ink);
+      .tok-cmt {
+        color: var(--code-cmt);
       }
 
       .table-frame {
         overflow-x: auto;
-        margin: 1.5rem 0;
+        margin: 1rem 0;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: var(--surface);
@@ -850,187 +911,118 @@
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
       }
-
-      th, td {
-        padding: 0.75rem 1rem;
+      th,
+      td {
+        padding: 0.65rem 0.85rem;
         text-align: left;
         border-bottom: 1px solid var(--line);
+        vertical-align: top;
       }
-
       th {
         background: var(--surface-2);
-        font-weight: 600;
+        font-weight: 700;
         color: var(--ink);
       }
-
       tr:last-child td {
         border-bottom: none;
       }
 
-      /* ------------------------------ Visual Diagrams ------------------------------ */
-
-      .diagram-figure {
-        margin: 2rem 0;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 1.25rem;
-      }
-
-      .diagram-toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
-      }
-
-      .diagram-title {
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: var(--ink);
-      }
-
-      .sim-btn-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-      }
-
-      .sim-btn {
-        padding: 0.32rem 0.65rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: var(--surface-2);
-        font-family: var(--font-ui);
-        font-size: 0.78rem;
-        font-weight: 500;
-        color: var(--ink-2);
-        cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .sim-btn:hover {
-        background: var(--line);
-        color: var(--ink);
-      }
-      .sim-btn.active {
-        background: var(--blue-soft);
-        color: var(--blue-text);
-        border-color: var(--blue-line);
-        font-weight: 600;
-      }
-
-      .diagram-caption {
-        padding: 0.75rem 1rem;
-        background: var(--surface-2);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        font-size: 0.85rem;
-        margin-bottom: 1.25rem;
-        color: var(--ink-2);
-        line-height: 1.5;
-      }
-
-      /* ------------------------------ Footer Navigation ------------------------------ */
+      /* ------------------------------ Footer Controls ------------------------------ */
 
       .lesson-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 1rem;
-        padding-top: 2rem;
+        gap: 0.85rem 1rem;
+        padding-top: 1.5rem;
+        margin-top: 2rem;
         border-top: 1px solid var(--line);
-        margin-top: 3rem;
+      }
+
+      .footer-left {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
       }
 
       .btn-complete {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.45rem;
         padding: 0.55rem 1rem;
-        border-radius: 8px;
         border: 1px solid var(--line-strong);
+        border-radius: 8px;
         background: var(--surface);
-        font-family: var(--font-ui);
-        font-size: 0.88rem;
         font-weight: 600;
-        color: var(--ink-2);
+        font-size: 0.88rem;
         cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .btn-complete:hover {
-        background: var(--surface-2);
-        color: var(--ink);
       }
       .btn-complete.completed {
-        background: var(--emerald-soft);
-        border-color: var(--emerald-line);
-        color: var(--emerald-text);
+        background: var(--api-soft);
+        border-color: var(--api);
+        color: var(--api-text);
+      }
+
+      .key-hint {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
       }
 
       .nav-buttons {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.6rem;
       }
 
       .btn-nav {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.55rem 1.1rem;
-        border-radius: 8px;
+        padding: 0.55rem 1rem;
         border: 1px solid var(--line);
+        border-radius: 8px;
         background: var(--surface);
-        font-family: var(--font-ui);
         font-size: 0.88rem;
-        font-weight: 500;
-        color: var(--ink);
+        font-weight: 600;
         cursor: pointer;
-        transition: all 0.15s ease;
-      }
-      .btn-nav:hover:not(:disabled) {
-        background: var(--surface-2);
       }
       .btn-nav:disabled {
-        opacity: 0.4;
+        opacity: 0.42;
         cursor: not-allowed;
       }
       .btn-nav.primary {
-        background: var(--blue);
+        background: var(--proxy);
+        border-color: var(--proxy);
         color: #ffffff;
-        border-color: var(--blue);
-        font-weight: 600;
-      }
-      .btn-nav.primary:hover:not(:disabled) {
-        background: #174ea6;
       }
 
       .status-announcer {
         position: absolute;
         width: 1px;
         height: 1px;
-        padding: 0;
-        margin: -1px;
         overflow: hidden;
-        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
         white-space: nowrap;
-        border: 0;
       }
 
-      @media (max-width: 860px) {
-        .shell {
-          position: relative;
+      @media (prefers-reduced-motion: reduce) {
+        .sidebar,
+        .progress-bar-fill {
+          transition: none;
         }
+      }
+
+      /* ------------------------------ Mobile Drawer ------------------------------ */
+
+      @media (max-width: 860px) {
         .sidebar {
           position: fixed;
-          top: 49px;
-          bottom: 0;
+          top: 0;
           left: 0;
+          height: 100dvh;
+          z-index: 60;
           transform: translateX(-100%);
           margin-left: 0 !important;
         }
@@ -1040,9 +1032,9 @@
         .sidebar-backdrop {
           display: block;
           position: fixed;
-          inset: 49px 0 0 0;
-          background: rgba(0, 0, 0, 0.4);
-          z-index: 25;
+          inset: 0;
+          z-index: 55;
+          background: rgba(6, 10, 18, 0.5);
           opacity: 0;
           pointer-events: none;
           transition: opacity 0.2s ease;
@@ -1055,35 +1047,25 @@
     </style>
   </head>
   <body>
-    <!-- Top Navigation Header -->
-    <header class="topbar">
+    <header class="topbar" id="topbar">
       <div class="topbar-inner">
         <div class="brand-group">
           <button
             class="sidebar-toggle-btn"
             id="sidebar-toggle-btn"
+            type="button"
             aria-label="Toggle Topic Sidebar"
             aria-expanded="true"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
               <line x1="9" y1="3" x2="9" y2="21"></line>
             </svg>
             <span>Topics</span>
           </button>
           <div class="brand-spec">
-            <span>REVERSE PROXY TRACK</span>
-            <span class="badge-rev">STAGES 01 &amp; 02 / 08</span>
+            <span>REVERSE PROXY</span>
+            <span class="badge-rev">STAGE 01 / 08</span>
           </div>
           <nav class="page-nav" aria-label="Page switcher">
             <a href="/index.html" class="nav-tab active" aria-current="page">Lesson</a>
@@ -1091,22 +1073,12 @@
             <a href="/disposable.html" class="nav-tab">Scratchpad</a>
           </nav>
         </div>
+
         <div class="topbar-actions">
-          <button
-            class="btn-help"
-            id="help-toggle"
-            aria-expanded="false"
-            aria-controls="help-panel"
-          >
-            HELP
-          </button>
+          <button class="btn-help" id="help-toggle" type="button">HELP</button>
           <div class="theme-picker">
             <label for="theme-select">Theme:</label>
-            <select
-              id="theme-select"
-              class="theme-select"
-              aria-label="Appearance Mode"
-            >
+            <select id="theme-select" class="theme-select" aria-label="Appearance Mode">
               <option value="system">System</option>
               <option value="light">Light</option>
               <option value="dark">Dark</option>
@@ -1114,64 +1086,38 @@
           </div>
         </div>
       </div>
-
-      <!-- In-Page Technical Glossary -->
-      <div class="help-panel" id="help-panel" hidden>
-        <div class="help-content">
-          <div class="help-head">
-            <h3>Reverse Proxy Plain-English Glossary</h3>
-            <button
-              class="help-close-btn"
-              id="help-close"
-              aria-label="Close Help"
-            >
-              ✕
-            </button>
-          </div>
-          <ul class="acronym-list">
-            <li>
-              <strong>Reverse Proxy</strong> — <em>The Receptionist</em>: An edge server accepting public requests and dispatching them internally to upstream services.
-            </li>
-            <li>
-              <strong>Upstream</strong> — <em>The Kitchen / Workshop</em>: The internal backend servers (like Express or a React static host) that sit behind the reverse proxy.
-            </li>
-            <li>
-              <strong>Docker Embedded DNS (127.0.0.11)</strong> — <em>The Company Directory</em>: An internal phonebook Docker provides so containers find each other via service names like <code>server</code> or <code>client</code>.
-            </li>
-            <li>
-              <strong>Single-Responsibility Principle (SRP)</strong> — <em>One Job Per Worker</em>: Keeping your edge routing infrastructure separate from frontend assets and backend code.
-            </li>
-            <li>
-              <strong>Bridge Network</strong> — <em>The Private Office Hallway</em>: An isolated internal network where containers communicate directly without exposing ports to the host.
-            </li>
-            <li>
-              <strong>try_files</strong> — <em>The Catch-All Bouncer</em>: Nginx directive that serves existing files if they exist, or falls back to <code>/index.html</code> for React client-side routing.
-            </li>
-          </ul>
-        </div>
-      </div>
     </header>
 
-    <!-- Content Shell -->
+    <dialog class="help-dialog" id="help-panel" closedby="any" aria-labelledby="help-title">
+      <div class="help-body">
+        <div class="help-head">
+          <h2 id="help-title">Stage 1 Plain-English Glossary</h2>
+          <form method="dialog">
+            <button class="help-close-btn" id="help-close" aria-label="Close Help">✕</button>
+          </form>
+        </div>
+        <ul class="acronym-list">
+          <li><strong>Reverse Proxy (RP)</strong> — A single front-door server that accepts public requests and forwards each one to the right internal service.</li>
+          <li><strong>Edge</strong> — The public boundary where internet traffic enters your server (host ports <code>80</code> and <code>443</code>).</li>
+          <li><strong>Upstream</strong> — An internal backend service (like <code>client:80</code> or <code>server:5000</code>) that sits behind the reverse proxy with no public port.</li>
+          <li><strong>conf.d drop-in</strong> — A partial Nginx file inside <code>/etc/nginx/conf.d/</code> that is automatically pasted inside the main config's <code>http {}</code> block.</li>
+          <li><strong>URI</strong> — The path portion of a request after the domain (for example, <code>/api/todos</code> in <code>https://s3nsh1-dev.online/api/todos</code>).</li>
+          <li><strong>127.0.0.11</strong> — Docker's built-in DNS resolver inside every Compose bridge network that maps service names like <code>server</code> to live container IPs.</li>
+        </ul>
+      </div>
+    </dialog>
+
     <div class="shell" id="shell">
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <!-- Sidebar -->
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-inner">
           <div class="sidebar-head">
             <div class="sidebar-header-row">
-              <span class="stage-tag">STAGES 01 &amp; 02</span>
-              <button
-                class="sidebar-close-btn"
-                id="sidebar-close-btn"
-                aria-label="Close Sidebar"
-              >
-                ✕
-              </button>
+              <span class="stage-tag">STAGE 01</span>
+              <button class="sidebar-close-btn" id="sidebar-close-btn" type="button" aria-label="Close Sidebar">✕</button>
             </div>
-            <div class="stage-name">Architecture &amp; The Dedicated Gateway</div>
-
+            <div class="stage-name">Reverse Proxy Mechanics &amp; The Current Edge</div>
             <div class="progress-box">
               <div class="progress-labels">
                 <span>PROGRESS</span>
@@ -1183,915 +1129,595 @@
             </div>
           </div>
 
-          <nav
-            class="topic-nav"
-            aria-label="Stage Topics"
-            id="topic-nav-container"
-          >
-            <!-- Generated dynamically -->
-          </nav>
+          <nav class="topic-nav" id="topic-nav-container" aria-label="Stage 1 Topics"></nav>
 
           <div class="sidebar-footnote">
-            <strong>Explicit Completion Rule:</strong> Visiting a topic does not complete it. Click "Mark Topic Complete" when you understand the mechanics.
+            Visiting a topic does not complete it. Click <strong>Mark Topic Complete</strong> once the mechanism clicks.
           </div>
         </div>
       </aside>
 
-      <!-- Main Lesson Articles -->
       <main id="main">
         <article class="lesson-frame">
           <header class="lesson-header">
             <div class="lesson-badge-row">
-              <span class="meta-tag blue">STAGE 01: ARCHITECTURE</span>
-              <span class="meta-tag emerald">STAGE 02: DEDICATED GATEWAY</span>
-              <span class="meta-tag amber">ELI5 VISUAL EXPLAINER</span>
+              <span class="meta-tag proxy">GATEWAY / NGINX</span>
+              <span class="meta-tag static">CLIENT STATIC</span>
+              <span class="meta-tag api">SERVER API</span>
+              <span class="meta-tag warn">CURRENT COUPLING</span>
             </div>
-            <h1>Reverse Proxy Architecture &amp; The Dedicated Gateway</h1>
+            <h1>Stage 1: Reverse Proxy Mechanics &amp; Dissecting the Current Edge</h1>
             <p class="lesson-lead">
-              In Stages 1 through 7 of our CI/CD track, we deployed our Todo app to AWS EC2 on plain HTTP port 80. But our client container is doing two completely different jobs at once: serving static React files <em>and</em> proxying API traffic. Stages 1 &amp; 2 teach you why this dual-role setup breaks down in production, how Docker's invisible DNS switchboard works, and how to separate the front door into a dedicated, professional gateway container.
+              Right now, <code>docker-beginner-simulation</code> exposes <code>vite preview</code> directly on host port <code>80</code> in <code>prod-compose.yaml</code>. Before we put a dedicated Nginx <code>gateway</code> in front in Stage 2, map where traffic flows today and master the four Nginx rules that trip up beginners.
             </p>
           </header>
 
-          <!-- ============================================================
-               TOPIC 1: THE DUAL-ROLE PROBLEM
-               ============================================================ -->
-          <section
-            class="topic-section active"
-            data-id="topic-dual-role-problem"
-            data-title="1. The Dual-Role Problem (Bundling React & Proxy)"
-          >
+          <!-- TOPIC 1 -->
+          <section class="topic-section active" data-id="t1-current-edge" data-title="1. Current Edge: Why vite preview Fails Prod">
             <div class="topic-eyebrow">01 / Architectural Diagnosis</div>
-            <h2 class="topic-heading">The Dual-Role Problem: Why Bundling React &amp; Proxy Breaks Down</h2>
+            <h2 class="topic-heading">Why Exposing <code>vite preview</code> on Port 80 Breaks Down in Production</h2>
 
-            <p class="lead-paragraph">
-              Imagine you hire someone to be the <strong>head chef</strong> in your restaurant, but you also force them to stand out on the street wearing a suit, greeting guests, checking coats, and taking reservations. Every time you want to change the front-door dress code, the kitchen shuts down!
-            </p>
-            <p>
-              That is exactly what our Todo app is currently doing inside <code>client/</code>.
-            </p>
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>Everyday mental model</h3>
+                <p>
+                  Think of a restaurant where the <strong>pastry chef</strong> (your React build) also has to stand outside on the street greeting customers, checking IDs, blocking troublemakers, and running orders back to the grill. Whenever you want a better bouncer or new door locks, you have to pull the chef out of the kitchen.
+                </p>
+                <p>
+                  That is your current Todo stack: <code>client/Dockerfile</code> runs <code>vite preview</code> on port <code>3000</code>, and <code>prod-compose.yaml</code> wires public port <code>80:3000</code> straight into it.
+                </p>
 
-            <!-- DIAGRAM 1: Blast Radius / Rebuild Coupling -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Mechanism: The Blast Radius of Bundling Proxy + App</span>
-              </div>
-              <div class="diagram-caption">
-                <strong>Why Bundling Hurts:</strong> In the current setup (top), a simple 1-line proxy rule edit or TLS certificate change forces the entire Vite frontend to recompile, busting browser caches. In the Gateway pattern (bottom), the Gateway rebuilds in 0.5s with zero impact on the frontend.
-              </div>
-              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Blast Radius of Bundled Proxy Diagram">
-                <defs>
-                  <marker id="d1-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
-                  </marker>
-                  <marker id="d1-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                </defs>
+                <h3>What is wrong with this shortcut</h3>
+                <ul>
+                  <li><strong>Wrong tool for the public edge:</strong> <code>vite preview</code> is a local Node preview utility—not a hardened edge proxy. It lacks real rate limiting, probe blocking, gzip control, and Let's Encrypt TLS reload semantics.</li>
+                  <li><strong>Blast radius &amp; rebuild coupling:</strong> Edge rules sit inside <code>client/vite.config.ts</code>. Changing proxy rules or certificates forces rebuilding/restarting the Node <code>client</code> image.</li>
+                  <li><strong>Three Compose files to keep in sync:</strong> Currently <code>compose.yaml</code> (dev), <code>test-compose.yaml</code> (Playwright), and <code>prod-compose.yaml</code> (EC2) all publish <code>client</code> directly.</li>
+                </ul>
 
-                <!-- SECTION 1: THE BUNDLED MONOLITH (CURRENT) -->
-                <rect x="15" y="15" width="910" height="125" rx="10" fill="var(--rose-soft)" stroke="var(--rose-line)" stroke-width="1.5" />
-                <text x="35" y="40" font-size="12" font-weight="700" fill="var(--rose-text)">CURRENT ARCHITECTURE: DUAL-ROLE CLIENT CONTAINER (TIGHT COUPLING)</text>
-
-                <!-- Step 1 -->
-                <rect x="35" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
-                <text x="120" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Minor Proxy Change</text>
-                <text x="120" y="100" text-anchor="middle" font-size="9" fill="var(--ink-muted)">e.g. Rate limit or TLS cert</text>
-
-                <path d="M 205 87 L 245 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
-
-                <!-- Step 2 -->
-                <rect x="250" y="55" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="1.5" />
-                <text x="360" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">2. Full App Rebuild Forced</text>
-                <text x="360" y="95" text-anchor="middle" font-size="9" fill="var(--ink-2)">Node.js + Vite compiles 100MB dist/</text>
-                <text x="360" y="110" text-anchor="middle" font-size="9" fill="var(--rose)">Invalidates Docker build cache (2m+)</text>
-
-                <path d="M 470 87 L 510 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
-
-                <!-- Step 3 -->
-                <rect x="515" y="55" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
-                <text x="605" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. Container Restart</text>
-                <text x="605" y="100" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Port 80 drops active users</text>
-
-                <path d="M 695 87 L 735 87" stroke="var(--rose)" stroke-width="2" marker-end="url(#d1-arr-rose)" />
-
-                <!-- Step 4 -->
-                <rect x="740" y="55" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--rose)" stroke-width="2" />
-                <text x="825" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--rose-text)">💥 Unwanted Result</text>
-                <text x="825" y="100" text-anchor="middle" font-size="9" fill="var(--ink-2)">Client browser cache busted</text>
-
-                <!-- SECTION 2: THE DECOUPLED GATEWAY (TARGET) -->
-                <rect x="15" y="160" width="910" height="135" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald-line)" stroke-width="1.5" />
-                <text x="35" y="185" font-size="12" font-weight="700" fill="var(--emerald-text)">TARGET ARCHITECTURE: DEDICATED REVERSE PROXY GATEWAY (ZERO COUPLING)</text>
-
-                <!-- Step 1 -->
-                <rect x="35" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
-                <text x="120" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. Minor Proxy Change</text>
-                <text x="120" y="245" text-anchor="middle" font-size="9" fill="var(--ink-muted)">gateway/nginx.conf</text>
-
-                <path d="M 205 232 L 245 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
-
-                <!-- Step 2 -->
-                <rect x="250" y="200" width="220" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
-                <text x="360" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">2. Sub-Second Image Build</text>
-                <text x="360" y="245" text-anchor="middle" font-size="9" fill="var(--ink-2)">Copies 1 text file onto Alpine (0.4s)</text>
-                <text x="360" y="258" text-anchor="middle" font-size="9" fill="var(--emerald)">React image untouched!</text>
-
-                <path d="M 470 232 L 510 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
-
-                <!-- Step 3 -->
-                <rect x="515" y="200" width="180" height="65" rx="6" fill="var(--surface)" stroke="var(--line-strong)" />
-                <text x="605" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. Graceful Reload</text>
-                <text x="605" y="245" text-anchor="middle" font-size="9" fill="var(--ink-muted)">nginx -s reload (0s downtime)</text>
-
-                <path d="M 695 232 L 735 232" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d1-arr-emerald)" />
-
-                <!-- Step 4 -->
-                <rect x="740" y="200" width="170" height="65" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="2" />
-                <text x="825" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--emerald-text)">✓ Clean Victory</text>
-                <text x="825" y="245" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Cache warm, zero downtime</text>
-              </svg>
-            </figure>
-
-            <h3>How Our Current Client Container Works</h3>
-            <p>
-              Take a look at what is currently running inside <code>client/</code>:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">client/nginx.conf (The Current Dual-Role Configuration)</span>
-              </div>
-              <pre><code>server {
-    listen 80;
-    server_name _;
-    root /usr/share/nginx/html;
-    index index.html;
-
-    # JOB 1: Reverse Proxy (Traffic Controller to Express backend)
-    location /api/ {
-        proxy_pass http://server:5000;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    # JOB 2: Static Web Server (Delivering HTML, JS, CSS from disk)
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}</code></pre>
-            </div>
-
-            <p>
-              In local development, this seems convenient: one container serves React and routes <code>/api/</code> to Express. But in production, this dual-role design causes severe friction:
-            </p>
-
-            <div class="table-frame">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Production Challenge</th>
-                    <th>What Happens With Current Dual-Role Setup</th>
-                    <th>What Happens With Dedicated Gateway</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>TLS Certificate Renewal</strong></td>
-                    <td>Let's Encrypt certificates renew every 60–90 days. Because certs would be mounted into the React container, renewing or tweaking TLS requires rebuilding or restarting the React container.</td>
-                    <td>Certificates live exclusively on the Gateway. The React container is completely unaware of TLS.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Security Headers &amp; Rate Limiting</strong></td>
-                    <td>Tuning rate limits (e.g. 10 req/s on <code>/api/</code>) requires changing the frontend image's Nginx config and pushing a new client image through CI/CD.</td>
-                    <td>The Gateway manages traffic policy independently. Frontend developers never touch edge security rules.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Asset Caching &amp; CDN</strong></td>
-                    <td>Nginx must balance caching static Vite chunks while simultaneously handling unbuffered API streaming.</td>
-                    <td>The Gateway delegates static delivery to the client container or a CDN, and specializes in routing.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Security Boundary</strong></td>
-                    <td>The container holding application code and built assets directly binds to host port 80. An edge vulnerability exposes the application container directly.</td>
-                    <td>Only the Gateway container touches the public internet. All application services sit behind an unexposed internal bridge.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="callout rose">
-              <div class="callout-title">⚠️ The Core Principle: Single Responsibility</div>
-              <p>
-                In production, <strong>edge routing is infrastructure</strong>, while <strong>React static files are application code</strong>. They move at different speeds, are owned by different concerns, and should never be baked into the same container image.
-              </p>
-            </div>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 2: THE GATEWAY PATTERN
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-gateway-pattern"
-            data-title="2. The Gateway Pattern (Separation of Concerns)"
-          >
-            <div class="topic-eyebrow">02 / System Architecture</div>
-            <h2 class="topic-heading">The Gateway Pattern: Separation of Concerns for Production</h2>
-
-            <p class="lead-paragraph">
-              Think of an office building. The public does not walk directly into the accounting department or the server room. Everyone enters through the <strong>front lobby</strong>. The receptionist checks badges, enforces security, and routes visitors to the right department.
-            </p>
-
-            <p>
-              In microservices and containerized architectures, this receptionist is called an <strong>API Gateway</strong> or <strong>Edge Reverse Proxy</strong>.
-            </p>
-
-            <!-- Interactive Architecture Switcher -->
-            <div class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Interactive Topology: Dual-Role Monolith vs. Dedicated Gateway</span>
-                <div class="sim-btn-group" id="arch-btn-group">
-                  <button class="sim-btn active" data-arch="current">1. Current (Dual-Role Client)</button>
-                  <button class="sim-btn" data-arch="gateway">2. Production Gateway Pattern</button>
+                <div class="table-frame">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Current File</th>
+                        <th>Today's Role</th>
+                        <th>Target Gateway Split</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>prod-compose.yaml</code></td>
+                        <td>Publishes <code>client</code> on <code>80:3000</code></td>
+                        <td>Only <code>gateway</code> publishes <code>80</code>/<code>443</code></td>
+                      </tr>
+                      <tr>
+                        <td><code>client/Dockerfile</code></td>
+                        <td>Runs Node + <code>vite preview</code></td>
+                        <td>Pure static Nginx on internal <code>:80</code></td>
+                      </tr>
+                      <tr>
+                        <td><code>client/vite.config.ts</code></td>
+                        <td>Proxies <code>/api</code> → <code>server:5000</code></td>
+                        <td>Dev-only; prod routing moves to <code>gateway</code></td>
+                      </tr>
+                      <tr>
+                        <td><code>server/src/index.ts</code></td>
+                        <td>Express API on internal <code>:5000</code></td>
+                        <td>Stays internal; trusts <code>gateway</code> headers</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
-              <div class="diagram-caption" id="arch-caption">
-                <strong>Current Architecture:</strong> Browser traffic hits the Client container on port 80. Client's Nginx serves static files <em>and</em> reverse-proxies /api to the Server container.
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Topology: Current Edge vs. Dedicated Gateway</span>
+                    <div class="sim-btn-group" id="arch-toggle">
+                      <button class="sim-btn" type="button" data-mode="current" aria-pressed="true">1. Today (vite preview)</button>
+                      <button class="sim-btn" type="button" data-mode="gateway" aria-pressed="false">2. Target (Dedicated Gateway)</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 860 320" role="img" aria-label="Comparison between current vite preview container and target dedicated gateway architecture">
+                      <defs>
+                        <marker id="m-edge" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--edge)"/></marker>
+                        <marker id="m-proxy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--proxy)"/></marker>
+                        <marker id="m-static" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--static)"/></marker>
+                        <marker id="m-api" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--api)"/></marker>
+                        <marker id="m-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--warn)"/></marker>
+                      </defs>
+
+                      <!-- Visitor -->
+                      <rect x="18" y="105" width="145" height="108" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                      <text x="90" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="var(--edge-text)">Browser / CI</text>
+                      <text x="90" y="162" text-anchor="middle" font-size="11" fill="var(--ink-2)">s3nsh1-dev.online</text>
+                      <text id="d1-port-lbl" x="90" y="185" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--warn-text)">HTTP :80 only</text>
+
+                      <!-- Wire 1 -->
+                      <path id="d1-w-in" d="M 163 159 L 238 159" stroke="var(--warn)" stroke-width="2.5" marker-end="url(#m-warn)" fill="none"/>
+                      <text id="d1-w-in-lbl" x="200" y="147" text-anchor="middle" font-size="11" font-weight="600" fill="var(--warn-text)">80:3000</text>
+
+                      <!-- Front Container -->
+                      <g id="d1-front">
+                        <rect id="d1-front-box" x="242" y="34" width="275" height="252" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+                        <text id="d1-front-title" x="380" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="var(--warn-text)">client (vite preview :3000)</text>
+                        <text id="d1-front-sub" x="380" y="84" text-anchor="middle" font-size="11" fill="var(--ink-2)">Bound directly to public port 80</text>
+
+                        <rect x="262" y="102" width="235" height="52" rx="6" fill="var(--surface)" stroke="var(--line-strong)"/>
+                        <text id="d1-r1" x="380" y="125" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">1. Serves React ./dist</text>
+                        <text id="d1-r1-sub" x="380" y="143" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Node preview server</text>
+
+                        <rect x="262" y="168" width="235" height="52" rx="6" fill="var(--surface)" stroke="var(--line-strong)"/>
+                        <text id="d1-r2" x="380" y="191" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">2. Proxies /api/*</text>
+                        <text id="d1-r2-sub" x="380" y="209" text-anchor="middle" font-size="11" fill="var(--ink-muted)">via vite.config.ts proxy</text>
+
+                        <rect id="d1-pill" x="262" y="234" width="235" height="36" rx="6" fill="var(--surface)" stroke="var(--warn)"/>
+                        <text id="d1-pill-txt" x="380" y="257" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warn-text)">Coupled: No TLS, no rate limit</text>
+                      </g>
+
+                      <!-- Pure Client (hidden in current, shown in gateway) -->
+                      <g id="d1-pure-client" opacity="0.22">
+                        <rect x="605" y="34" width="235" height="106" rx="9" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2" stroke-dasharray="5 4"/>
+                        <text x="722" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="var(--static-text)">client (Pure Static)</text>
+                        <text x="722" y="88" text-anchor="middle" font-size="11" fill="var(--ink-2)">Internal :80 (no host ports)</text>
+                        <text x="722" y="110" text-anchor="middle" font-size="11" fill="var(--static-text)">Only serves React ./dist</text>
+                      </g>
+
+                      <!-- Static Branch Wire -->
+                      <path id="d1-w-static" d="M 517 110 L 600 88" stroke="var(--static)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#m-static)" fill="none" opacity="0.2"/>
+                      <text id="d1-w-static-lbl" x="560" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="var(--static-text)" opacity="0.2">/*</text>
+
+                      <!-- API Branch Wire -->
+                      <path id="d1-w-api" d="M 517 205 L 600 226" stroke="var(--api)" stroke-width="2.5" marker-end="url(#m-api)" fill="none"/>
+                      <text x="560" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="var(--api-text)">/api/*</text>
+
+                      <!-- Express Server -->
+                      <rect x="605" y="176" width="235" height="110" rx="9" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                      <text x="722" y="208" text-anchor="middle" font-size="13" font-weight="700" fill="var(--api-text)">server (Express :5000)</text>
+                      <text x="722" y="230" text-anchor="middle" font-size="11" fill="var(--ink-2)">Internal :5000 (no host ports)</text>
+                      <text x="722" y="252" text-anchor="middle" font-size="11" fill="var(--api-text)">REST API + PostgreSQL</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="arch-caption">
+                    <strong>Today in <code>prod-compose.yaml</code>:</strong> Host port <code>80</code> hits <code>vite preview</code> on <code>client:3000</code>, coupling frontend assets, Node preview runtime, and <code>/api</code> proxying inside one container.
+                  </figcaption>
+                </figure>
               </div>
-
-              <svg viewBox="0 0 940 280" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" aria-label="Architecture Comparison Diagram">
-                <defs>
-                  <marker id="rp-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
-                  </marker>
-                  <marker id="rp-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                  <marker id="rp-arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
-                  </marker>
-                </defs>
-
-                <!-- Internet / Visitor -->
-                <g id="rp-node-visitor">
-                  <rect x="20" y="90" width="140" height="85" rx="8" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
-                  <text x="90" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--blue-text)">Public Visitor</text>
-                  <text x="90" y="142" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Browser / Mobile</text>
-                  <text x="90" y="158" text-anchor="middle" font-size="9" fill="var(--blue)">port 80 / 443</text>
-                </g>
-
-                <!-- Box 1: Gateway or Client -->
-                <g id="rp-node-front">
-                  <rect id="rp-box-front" x="240" y="45" width="230" height="180" rx="10" fill="var(--amber-soft)" stroke="var(--amber-line)" stroke-width="2" />
-                  <text id="rp-txt-front-title" x="355" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber-text)">client (Dual Role)</text>
-                  <text id="rp-txt-front-sub" x="355" y="95" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Host Port 80:80</text>
-                  
-                  <rect id="rp-badge-1" x="260" y="115" width="190" height="38" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                  <text id="rp-txt-role1" x="355" y="138" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">1. Serves React /dist</text>
-
-                  <rect id="rp-badge-2" x="260" y="165" width="190" height="38" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                  <text id="rp-txt-role2" x="355" y="188" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">2. Proxies /api/ to server:5000</text>
-                </g>
-
-                <!-- Box 2: Middle / Client Backend (Appears in Gateway mode) -->
-                <g id="rp-node-client-pure" opacity="0">
-                  <rect x="540" y="25" width="210" height="100" rx="10" fill="var(--surface)" stroke="var(--purple-line)" stroke-width="2" />
-                  <text x="645" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="var(--purple-text)">client (Pure Static)</text>
-                  <text x="645" y="75" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Internal port 80 only</text>
-                  <text x="645" y="98" text-anchor="middle" font-size="9" fill="var(--purple)">Serves /usr/share/nginx/html</text>
-                </g>
-
-                <!-- Box 3: Express Server -->
-                <g id="rp-node-server">
-                  <rect id="rp-box-server" x="540" y="145" width="210" height="100" rx="10" fill="var(--surface)" stroke="var(--emerald-line)" stroke-width="2" />
-                  <text x="645" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-text)">server (Express API)</text>
-                  <text x="645" y="195" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Internal port 5000 only</text>
-                  <text x="645" y="218" text-anchor="middle" font-size="9" fill="var(--emerald)">Database Queries &amp; Auth</text>
-                </g>
-
-                <!-- PostgreSQL Neon Cloud -->
-                <g id="rp-node-db">
-                  <rect x="800" y="145" width="120" height="100" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5" />
-                  <text x="860" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">PostgreSQL</text>
-                  <text x="860" y="205" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Neon Cloud</text>
-                </g>
-
-                <!-- Wires -->
-                <path id="rp-wire-in" d="M 160 132 L 240 132" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#rp-arrow-blue)" fill="none" />
-                <path id="rp-wire-proxy" d="M 470 184 L 540 184" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#rp-arrow-emerald)" fill="none" />
-                <path id="rp-wire-static" d="M 470 95 L 540 75" stroke="var(--purple)" stroke-width="2" marker-end="url(#rp-arrow-purple)" fill="none" opacity="0" />
-                <path id="rp-wire-db" d="M 750 195 L 800 195" stroke="var(--line-strong)" stroke-width="2" fill="none" stroke-dasharray="4,4" />
-              </svg>
             </div>
-
-            <h3>The Three Golden Rules of the Gateway Pattern</h3>
-            <ol>
-              <li>
-                <strong>One Public Front Door:</strong> Only the <code>gateway</code> container publishes ports (<code>80:80</code> and <code>443:443</code>). The <code>client</code> and <code>server</code> containers publish zero host ports.
-              </li>
-              <li>
-                <strong>Private Internal Network:</strong> The <code>client</code>, <code>server</code>, and <code>gateway</code> communicate over an internal Docker network where external hackers cannot reach them.
-              </li>
-              <li>
-                <strong>Isolated Life Cycles:</strong> When frontend developers update React components, only the <code>client</code> container updates. When security engineers update TLS certificates or rate limits, only the <code>gateway</code> updates. Zero cross-contamination.
-              </li>
-            </ol>
           </section>
 
-          <!-- ============================================================
-               TOPIC 3: DOCKER'S INVISIBLE SWITCHBOARD
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-docker-dns"
-            data-title="3. Docker's Invisible Switchboard (Embedded DNS)"
-          >
-            <div class="topic-eyebrow">03 / Networking Internals</div>
-            <h2 class="topic-heading">Docker's Invisible Switchboard: Embedded DNS &amp; Service Discovery</h2>
+          <!-- TOPIC 2 -->
+          <section class="topic-section" data-id="t2-nginx-contexts" data-title="2. Reading nginx.conf vs conf.d/*.conf">
+            <div class="topic-eyebrow">02 / Config Anatomy</div>
+            <h2 class="topic-heading">Config Contexts: Full <code>nginx.conf</code> vs. <code>conf.d/default.conf</code></h2>
 
-            <p class="lead-paragraph">
-              When Nginx writes <code>proxy_pass http://server:5000;</code>, how does Nginx know what <code>server</code> means? In standard networking, "server" is not a valid domain name like <code>google.com</code> or an IP address like <code>172.18.0.3</code>.
-            </p>
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>Bridging from your Nana exercise</h3>
+                <p>
+                  In <code>my_first_rp_app_taught_my_nana_tech</code>, you wrote a complete <code>/etc/nginx/nginx.conf</code> from top to bottom: <code>events {}</code>, <code>http {}</code>, <code>upstream {}</code>, and <code>server {}</code>.
+                </p>
+                <p>
+                  In official <code>nginx:stable-alpine</code> images, the default <code>/etc/nginx/nginx.conf</code> ends with <code>include /etc/nginx/conf.d/*.conf;</code> inside its <code>http {}</code> block. That is why many repos only ship a <code>server {}</code> fragment copied to <code>conf.d/default.conf</code>.
+                </p>
 
-            <p>
-              The magic that makes this work is <strong>Docker's Embedded DNS Server</strong>.
-            </p>
+                <h3>Which pattern should you use?</h3>
+                <ul>
+                  <li><strong><code>gateway/nginx.conf</code> (full file):</strong> Best when you own the edge—you see <code>events {}</code>, <code>log_format</code>, <code>gzip</code>, <code>limit_req_zone</code>, and <code>upstream {}</code> in one place.</li>
+                  <li><strong><code>client/nginx.conf</code> (<code>conf.d/default.conf</code>):</strong> Great for a tiny pure-static server that only needs one <code>server {}</code> block.</li>
+                  <li><strong>Context rule:</strong> Never put <code>http {}</code> inside <code>conf.d/default.conf</code>, and never put <code>upstream</code> or <code>limit_req_zone</code> inside <code>server {}</code>—<code>nginx -t</code> will reject it.</li>
+                </ul>
 
-            <!-- DIAGRAM 3: Docker DNS Resolution Flow -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Mechanism: Docker DNS Resolution (127.0.0.11) vs. Static IP Pitfall</span>
-                <div class="sim-btn-group" id="dns-btn-group">
-                  <button class="sim-btn active" data-dns="normal">1. Dynamic DNS Discovery</button>
-                  <button class="sim-btn" data-dns="redeploy">2. Container Redeployment</button>
-                </div>
-              </div>
+                <div class="code-snippet">
+                  <div class="code-header">
+                    <span class="code-file">Context nesting rule (what goes where)</span>
+                    <button class="copy-btn" type="button">Copy</button>
+                  </div>
+                  <pre><code><span class="tok-kw">events</span> { <span class="tok-kw">worker_connections</span> <span class="tok-val">1024</span>; }  <span class="tok-cmt"># Main/Events: connections</span>
 
-              <div class="diagram-caption" id="dns-caption">
-                <strong>Dynamic DNS:</strong> Gateway queries <code>127.0.0.11</code> on UDP port 53. Docker's internal daemon looks up the container name in its bridge registry and returns the live IP (<code>172.18.0.4</code>).
-              </div>
+<span class="tok-kw">http</span> {                               <span class="tok-cmt"># Shared HTTP rules, upstreams, rate zones</span>
+    <span class="tok-kw">upstream</span> <span class="tok-val">server_api</span> { ... }      <span class="tok-cmt"># Must live in http {}, NOT server {}</span>
+    <span class="tok-kw">limit_req_zone</span> ...;              <span class="tok-cmt"># Must live in http {}, NOT server {}</span>
 
-              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Docker Embedded DNS Mechanism Diagram">
-                <defs>
-                  <marker id="d3-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
-                  </marker>
-                  <marker id="d3-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
-                  </marker>
-                  <marker id="d3-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                  <marker id="d3-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
-                  </marker>
-                </defs>
-
-                <!-- Box 1: Gateway Container -->
-                <g id="d3-node-gateway">
-                  <rect x="25" y="55" width="230" height="200" rx="10" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
-                  <text x="140" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="var(--blue-text)">gateway container</text>
-                  <text x="140" y="105" text-anchor="middle" font-size="10" fill="var(--ink-muted)">IP: 172.18.0.2</text>
-
-                  <rect x="45" y="120" width="190" height="50" rx="6" fill="var(--surface-2)" stroke="var(--line)" />
-                  <text x="140" y="142" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">/etc/resolv.conf</text>
-                  <text x="140" y="158" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--blue-text)">nameserver 127.0.0.11</text>
-
-                  <rect x="45" y="180" width="190" height="55" rx="6" fill="var(--code-bg)" stroke="var(--code-border)" />
-                  <text x="140" y="202" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--code-ink)">proxy_pass http://server:5000;</text>
-                  <text x="140" y="222" text-anchor="middle" font-size="9" fill="var(--ink-muted)">"Who is 'server'?"</text>
-                </g>
-
-                <!-- Center Box: Docker Daemon Embedded DNS (127.0.0.11) -->
-                <g id="d3-node-dns">
-                  <rect x="350" y="25" width="240" height="250" rx="10" fill="var(--purple-soft)" stroke="var(--purple-line)" stroke-width="2" />
-                  <text x="470" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="var(--purple-text)">Docker Embedded DNS</text>
-                  <text x="470" y="75" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--purple)">127.0.0.11:53 (UDP/TCP)</text>
-
-                  <!-- Internal DNS Table -->
-                  <rect x="370" y="95" width="200" height="160" rx="6" fill="var(--surface)" stroke="var(--line)" />
-                  <text x="470" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">Bridge Network State Table</text>
-
-                  <line x1="370" y1="130" x2="570" y2="130" stroke="var(--line)" />
-
-                  <text x="385" y="152" font-size="9" font-family="var(--font-mono)" fill="var(--ink-2)">gateway &rarr; 172.18.0.2</text>
-                  <text x="385" y="177" font-size="9" font-family="var(--font-mono)" fill="var(--ink-2)">client  &rarr; 172.18.0.3</text>
-                  <text id="d3-txt-dns-server" x="385" y="202" font-size="9" font-family="var(--font-mono)" font-weight="700" fill="var(--emerald-text)">server  &rarr; 172.18.0.4 ✓</text>
-                  <text id="d3-txt-dns-note" x="470" y="235" text-anchor="middle" font-size="8.5" fill="var(--ink-muted)">Updates automatically on boot</text>
-                </g>
-
-                <!-- Box 3: Target Server Container -->
-                <g id="d3-node-server">
-                  <rect id="d3-box-target" x="690" y="75" width="220" height="150" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
-                  <text x="800" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="var(--emerald-text)">server container</text>
-                  <text id="d3-txt-server-ip" x="800" y="125" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="600" fill="var(--emerald-text)">IP: 172.18.0.4</text>
-                  <text x="800" y="145" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Listening on port 5000</text>
-                  
-                  <rect x="715" y="160" width="170" height="40" rx="5" fill="var(--surface)" stroke="var(--line)" />
-                  <text id="d3-txt-server-state" x="800" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">Connected to PostgreSQL</text>
-                </g>
-
-                <!-- Arrows -->
-                <!-- 1. Query to DNS -->
-                <path d="M 255 135 L 350 135" stroke="var(--blue)" stroke-width="2" marker-end="url(#d3-arr-blue)" />
-                <text x="302" y="125" text-anchor="middle" font-size="9" font-weight="600" fill="var(--blue)">1. A? server</text>
-
-                <!-- 2. DNS Answer back -->
-                <path d="M 350 170 L 255 170" stroke="var(--purple)" stroke-width="2" marker-end="url(#d3-arr-purple)" />
-                <text id="d3-txt-answer" x="302" y="190" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--purple)">2. 172.18.0.4</text>
-
-                <!-- 3. Direct HTTP proxy connection -->
-                <path id="d3-wire-stream" d="M 255 220 C 450 310, 600 310, 690 200" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#d3-arr-emerald)" fill="none" />
-                <text id="d3-txt-stream" x="480" y="295" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">3. TCP HTTP stream &rarr; http://172.18.0.4:5000</text>
-              </svg>
-            </figure>
-
-            <h3>The Magic IP: <code>127.0.0.11</code></h3>
-            <p>
-              Whenever Docker creates a user-defined bridge network (which Docker Compose does automatically for every project), it starts an invisible DNS server listening on the loopback IP:
-            </p>
-            <div class="callout blue">
-              <div class="callout-title">📡 Docker's Built-in DNS: 127.0.0.11</div>
-              <p>
-                Every container on a Docker Compose network has its <code>/etc/resolv.conf</code> automatically configured with:
-                <br /><code>nameserver 127.0.0.11</code>
-              </p>
-            </div>
-
-            <p>
-              Here is the exact step-by-step sequence that occurs when a request arrives:
-            </p>
-
-            <ol>
-              <li>A visitor hits your EC2 IP at <code>http://3.7.136.55/api/todos</code>.</li>
-              <li>Host port 80 forwards the TCP packet into the <code>gateway</code> container.</li>
-              <li>The Gateway's Nginx matches <code>location /api/</code> and sees <code>proxy_pass http://server:5000;</code>.</li>
-              <li>Nginx asks <code>127.0.0.11</code>: <em>"Who is 'server'?"</em></li>
-              <li>Docker's DNS looks at its active container registry and answers: <em>"'server' is currently at IP 172.18.0.4"</em>.</li>
-              <li>Nginx opens an internal HTTP connection to <code>172.18.0.4:5000</code> and pipes the response back to the visitor.</li>
-            </ol>
-
-            <h3>Why Hardcoding IPs in Nginx is a Fatal Mistake</h3>
-            <p>
-              Container IP addresses in Docker are <strong>ephemeral</strong>. Whenever a container restarts, updates, or redeploys:
-            </p>
-            <ul>
-              <li>Old container stops &rarr; IP <code>172.18.0.4</code> is released back to Docker's pool.</li>
-              <li>New container starts &rarr; It might be assigned <code>172.18.0.5</code>.</li>
-            </ul>
-            <p>
-              If your Nginx config hardcoded <code>proxy_pass http://172.18.0.4:5000;</code>, your app would immediately die with <strong>502 Bad Gateway (Connection Refused)</strong>. By using the service name <code>http://server:5000</code>, Docker DNS seamlessly points to the new container!
-            </p>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 4: THE GATEWAY BLUEPRINT
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-gateway-blueprint"
-            data-title="4. The Gateway Blueprint (gateway/nginx.conf & Dockerfile)"
-          >
-            <div class="topic-eyebrow">04 / Hands-On Code</div>
-            <h2 class="topic-heading">The Gateway Blueprint: Crafting <code>gateway/nginx.conf</code> &amp; Dockerfile</h2>
-
-            <p class="lead-paragraph">
-              Now let's look at how the Gateway takes incoming visitor requests, inspects the URL path, injects standard forwarding identity headers, and splits traffic between Express and the React static server.
-            </p>
-
-            <!-- DIAGRAM 4: Request Demultiplexer & Header Injection -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Mechanism: Path Demultiplexing &amp; Header Injection</span>
-              </div>
-              <div class="diagram-caption">
-                <strong>How the Gateway Routes:</strong> When requests hit port 80, Nginx inspects the URI prefix. If it starts with <code>/api/</code>, it injects client identity headers and routes to <code>server:5000</code>. Otherwise, it serves the React SPA from <code>client:80</code>.
-              </div>
-
-              <svg viewBox="0 0 940 310" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Gateway Path Demultiplexing and Header Injection Diagram">
-                <defs>
-                  <marker id="d4-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--blue)" />
-                  </marker>
-                  <marker id="d4-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                  <marker id="d4-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--purple)" />
-                  </marker>
-                </defs>
-
-                <!-- Incoming HTTP Requests -->
-                <rect x="25" y="35" width="220" height="235" rx="10" fill="var(--surface)" stroke="var(--blue)" stroke-width="2" />
-                <text x="135" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--blue-text)">Incoming Visitor Traffic</text>
-                <text x="135" y="85" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Visitor IP: 103.21.244.2</text>
-
-                <!-- Request Box A -->
-                <rect x="40" y="105" width="190" height="60" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald-line)" />
-                <text x="135" y="128" text-anchor="middle" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--emerald-text)">GET /api/todos</text>
-                <text x="135" y="148" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">REST API Request</text>
-
-                <!-- Request Box B -->
-                <rect x="40" y="180" width="190" height="60" rx="6" fill="var(--purple-soft)" stroke="var(--purple-line)" />
-                <text x="135" y="203" text-anchor="middle" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--purple-text)">GET /assets/app.js</text>
-                <text x="135" y="223" text-anchor="middle" font-size="8.5" fill="var(--ink-2)">Static Frontend Asset</text>
-
-                <!-- Center Box: Gateway Nginx -->
-                <rect x="300" y="20" width="310" height="265" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2" />
-                <text x="455" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">gateway /etc/nginx/nginx.conf</text>
-
-                <!-- Rule 1: /api/ -->
-                <rect x="320" y="70" width="270" height="85" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5" />
-                <text x="335" y="92" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--emerald-text)">location /api/ {</text>
-                <text x="350" y="110" font-size="9" font-family="var(--font-mono)" fill="var(--ink)">proxy_pass http://server:5000;</text>
-                <text x="350" y="125" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-muted)">proxy_set_header X-Forwarded-For ...</text>
-                <text x="335" y="142" font-size="10" font-family="var(--font-mono)" fill="var(--emerald-text)">}</text>
-
-                <!-- Rule 2: / -->
-                <rect x="320" y="170" width="270" height="85" rx="6" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.5" />
-                <text x="335" y="192" font-size="10" font-family="var(--font-mono)" font-weight="700" fill="var(--purple-text)">location / {</text>
-                <text x="350" y="210" font-size="9" font-family="var(--font-mono)" fill="var(--ink)">proxy_pass http://client:80;</text>
-                <text x="350" y="225" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink-muted)">proxy_set_header Host $host;</text>
-                <text x="335" y="242" font-size="10" font-family="var(--font-mono)" fill="var(--purple-text)">}</text>
-
-                <!-- Upstream 1: Express Server -->
-                <rect x="670" y="45" width="240" height="105" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="2" />
-                <text x="790" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald-text)">server container (:5000)</text>
-                <rect x="685" y="85" width="210" height="50" rx="5" fill="var(--surface)" stroke="var(--line)" />
-                <text x="790" y="105" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink)">X-Forwarded-For: 103.21.244.2</text>
-                <text x="790" y="122" text-anchor="middle" font-size="8.5" fill="var(--emerald-text)">✓ Knows real visitor IP</text>
-
-                <!-- Upstream 2: Client Static Server -->
-                <rect x="670" y="170" width="240" height="105" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="2" />
-                <text x="790" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="var(--purple-text)">client container (:80)</text>
-                <rect x="685" y="210" width="210" height="50" rx="5" fill="var(--surface)" stroke="var(--line)" />
-                <text x="790" y="230" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--ink)">root /usr/share/nginx/html</text>
-                <text x="790" y="247" text-anchor="middle" font-size="8.5" fill="var(--purple-text)">✓ Delivers static Vite build</text>
-
-                <!-- Wires -->
-                <path d="M 245 135 L 320 110" stroke="var(--emerald)" stroke-width="2" marker-end="url(#d4-arr-emerald)" />
-                <path d="M 245 210 L 320 210" stroke="var(--purple)" stroke-width="2" marker-end="url(#d4-arr-purple)" />
-
-                <path d="M 590 110 L 670 95" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#d4-arr-emerald)" />
-                <path d="M 590 215 L 670 215" stroke="var(--purple)" stroke-width="2.5" marker-end="url(#d4-arr-purple)" />
-              </svg>
-            </figure>
-
-            <h3>1. The Gateway Nginx Configuration</h3>
-            <p>
-              We create a new directory named <code>gateway/</code> in the project root. Inside, we write <code>gateway/nginx.conf</code>:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">gateway/nginx.conf (The Dedicated Reverse Proxy Gateway)</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>events {
-    worker_connections 1024;
-}
-
-http {
-    include       /etc/nginx/mime.types;
-    default_type  application/octet-stream;
-
-    # Performance
-    sendfile on;
-    keepalive_timeout 65;
-
-    server {
-        listen 80;
-        server_name _;
-
-        # Route 1: Express REST API
-        location /api/ {
-            proxy_pass http://server:5000;
-            proxy_http_version 1.1;
-
-            # Forward client identity so Express knows the real visitor
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-        }
-
-        # Route 2: React Static Single-Page App (SPA)
-        location / {
-            proxy_pass http://client:80;
-            proxy_http_version 1.1;
-
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
+    <span class="tok-kw">server</span> {                         <span class="tok-cmt"># Virtual host (ports 80 / 443)</span>
+        <span class="tok-kw">listen</span> <span class="tok-val">80</span>;
+        <span class="tok-kw">location</span> <span class="tok-val">/api/</span> {             <span class="tok-cmt"># Route matching &amp; proxy_pass</span>
+            <span class="tok-kw">proxy_pass</span> <span class="tok-val">http://server:5000</span>;
         }
     }
 }</code></pre>
-            </div>
-
-            <h3>2. The Cleaned-Up Client Nginx Configuration</h3>
-            <p>
-              Now that the Gateway handles the <code>/api/</code> reverse proxying, what happens to the <code>client/</code> container?
-            </p>
-            <p>
-              It gets simplified to a <strong>pure, high-performance static file server</strong>! Notice that the <code>location /api/</code> block is completely gone from the client:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">client/nginx.conf (Simplified Pure Static Host)</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>server {
-    listen 80;
-    server_name _;
-    root /usr/share/nginx/html;
-    index index.html;
-
-    # Handles React Router HTML5 pushState navigation
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}</code></pre>
-            </div>
-
-            <h3>3. The Gateway Dockerfile</h3>
-            <p>
-              Because the gateway only routes traffic, its image is feather-light: standard Alpine Nginx with our configuration file baked in:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">gateway/Dockerfile</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>FROM nginx:stable-alpine
-
-# Replace default configuration with our gateway blueprint
-COPY nginx.conf /etc/nginx/nginx.conf
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]</code></pre>
-            </div>
-
-            <div class="callout emerald">
-              <div class="callout-title">💡 Why This Makes Builds 10x Faster</div>
-              <p>
-                In the old architecture, updating Nginx rules meant re-running <code>pnpm run build</code> in the Vite client. With this separation, rebuilding the Gateway container takes <strong>under 1 second</strong> because it only copies a single text file onto Alpine Nginx!
-              </p>
-            </div>
-          </section>
-
-          <!-- ============================================================
-               TOPIC 5: THE 3-CONTAINER COMPOSE CONTRACT
-               ============================================================ -->
-          <section
-            class="topic-section"
-            data-id="topic-compose-contract"
-            data-title="5. The 3-Container Compose Contract (Production Rewiring)"
-          >
-            <div class="topic-eyebrow">05 / Deployment Topology</div>
-            <h2 class="topic-heading">The 3-Container Compose Contract: Rewiring <code>docker-compose.prod.yml</code></h2>
-
-            <p class="lead-paragraph">
-              The final piece of Stage 2 is putting all three services together in <code>docker-compose.prod.yml</code>.
-            </p>
-
-            <!-- DIAGRAM 5: Startup Race Condition vs. condition: service_healthy -->
-            <figure class="diagram-figure">
-              <div class="diagram-toolbar">
-                <span class="diagram-title">Mechanism: Startup Race Condition vs. condition: service_healthy</span>
-                <div class="sim-btn-group" id="race-btn-group">
-                  <button class="sim-btn active" data-race="naive">1. Naive Startup (502 Crash)</button>
-                  <button class="sim-btn" data-race="healthy">2. Protected (service_healthy)</button>
                 </div>
               </div>
 
-              <div class="diagram-caption" id="race-caption">
-                <strong>Naive Startup Race Condition:</strong> Without health conditions, Gateway opens port 80 in 0.1s. Express takes 3s to initialize its database connection. Early visitors immediately hit <code>502 Bad Gateway</code>!
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Mechanism: Nginx Block Hierarchy &amp; Drop-In Injection</span>
+                    <div class="sim-btn-group" id="ctx-toggle">
+                      <button class="sim-btn" type="button" data-mode="full" aria-pressed="true">Full gateway/nginx.conf</button>
+                      <button class="sim-btn" type="button" data-mode="dropin" aria-pressed="false">conf.d/default.conf</button>
+                      <button class="sim-btn" type="button" data-mode="error" aria-pressed="false">Wrong Context Error</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 860 345" role="img" aria-label="Diagram of Nginx configuration contexts showing main, events, http, server, and location scopes">
+                      <!-- Main scope -->
+                      <rect x="18" y="16" width="824" height="314" rx="10" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+                      <text x="36" y="42" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">MAIN SCOPE (/etc/nginx/nginx.conf)</text>
+
+                      <!-- Events box -->
+                      <rect id="d2-events-box" x="38" y="58" width="230" height="252" rx="8" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="1.5"/>
+                      <text x="54" y="84" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--proxy-text)">events { }</text>
+                      <text x="54" y="110" font-size="11" fill="var(--ink-2)">worker_connections 1024;</text>
+                      <text id="d2-events-note" x="54" y="140" font-size="11" fill="var(--proxy-text)">Owned in gateway/nginx.conf</text>
+
+                      <!-- Http box -->
+                      <rect id="d2-http-box" x="288" y="58" width="534" height="252" rx="8" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                      <text x="306" y="84" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--proxy-text)">http { ... }</text>
+                      <text id="d2-http-sub" x="430" y="84" font-size="11" fill="var(--ink-2)">upstream · limit_req_zone · log_format · gzip</text>
+
+                      <!-- Server box -->
+                      <rect id="d2-srv-box" x="310" y="104" width="490" height="190" rx="8" fill="var(--surface)" stroke="var(--edge)" stroke-width="2"/>
+                      <text id="d2-srv-title" x="328" y="130" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--edge-text)">server { listen 80; server_name _; }</text>
+
+                      <!-- Location A -->
+                      <rect x="330" y="148" width="215" height="126" rx="7" fill="var(--api-soft)" stroke="var(--api)" stroke-width="1.5"/>
+                      <text x="346" y="174" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--api-text)">location /api/ {</text>
+                      <text x="356" y="198" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">proxy_pass</text>
+                      <text x="356" y="218" font-size="11" font-family="var(--ink-2)">http://server:5000;</text>
+                      <text x="346" y="256" font-size="12" font-family="var(--font-mono)" fill="var(--api-text)">}</text>
+
+                      <!-- Location B -->
+                      <rect x="562" y="148" width="218" height="126" rx="7" fill="var(--static-soft)" stroke="var(--static)" stroke-width="1.5"/>
+                      <text x="578" y="174" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--static-text)">location / {</text>
+                      <text id="d2-locb-l1" x="588" y="198" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">proxy_pass</text>
+                      <text id="d2-locb-l2" x="588" y="218" font-size="11" font-family="var(--ink-2)">http://client:80;</text>
+                      <text x="578" y="256" font-size="12" font-family="var(--font-mono)" fill="var(--static-text)">}</text>
+
+                      <!-- Error badge (only visible in error mode) -->
+                      <g id="d2-err-badge" opacity="0">
+                        <rect x="330" y="108" width="450" height="32" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+                        <text x="555" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--warn-text)">nginx -t FAILS: "http" or "limit_req_zone" nested inside wrong scope!</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="ctx-caption">
+                    <strong>Full <code>gateway/nginx.conf</code>:</strong> Replacing <code>/etc/nginx/nginx.conf</code> gives your gateway complete control from <code>events {}</code> down to every <code>location {}</code>.
+                  </figcaption>
+                </figure>
               </div>
-
-              <svg viewBox="0 0 940 300" width="100%" height="auto" style="display: block; overflow: visible; font-family: var(--font-body, 'Lexend', sans-serif);" role="img" aria-label="Compose Healthcheck Startup Sequence Diagram">
-                <defs>
-                  <marker id="d5-arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--rose)" />
-                  </marker>
-                  <marker id="d5-arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--emerald)" />
-                  </marker>
-                </defs>
-
-                <!-- Time Axis -->
-                <line x1="60" y1="260" x2="880" y2="260" stroke="var(--line-strong)" stroke-width="2" />
-                <text x="60" y="280" font-size="10" font-weight="600" fill="var(--ink-muted)">t = 0.0s (docker compose up)</text>
-                <text x="470" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink-muted)">t = 1.5s (DB Handshake)</text>
-                <text x="880" y="280" text-anchor="end" font-size="10" font-weight="600" fill="var(--ink-muted)">t = 3.5s (Ready)</text>
-
-                <!-- Lane 1: Express Server -->
-                <text x="60" y="45" font-size="11" font-weight="700" fill="var(--ink)">Express Server Container</text>
-                
-                <rect x="60" y="55" width="380" height="45" rx="6" fill="var(--amber-soft)" stroke="var(--amber-line)" />
-                <text x="250" y="82" text-anchor="middle" font-size="10" fill="var(--amber-text)">Node.js Booting &amp; Handshaking with Neon PostgreSQL...</text>
-
-                <rect x="460" y="55" width="420" height="45" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5" />
-                <text x="670" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">✓ PostgreSQL Connected &amp; /api/health returns 200 OK</text>
-
-                <!-- Lane 2: Gateway Container -->
-                <text x="60" y="135" font-size="11" font-weight="700" fill="var(--ink)">Gateway Nginx Container</text>
-
-                <rect id="d5-box-gw-1" x="60" y="145" width="380" height="50" rx="6" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.5" />
-                <text id="d5-txt-gw-1-h" x="250" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="var(--rose-text)">Port 80 OPEN prematurely</text>
-                <text id="d5-txt-gw-1-s" x="250" y="185" text-anchor="middle" font-size="9" fill="var(--rose-text)">Visitor gets 502 Bad Gateway!</text>
-
-                <rect id="d5-box-gw-2" x="460" y="145" width="420" height="50" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald-line)" />
-                <text id="d5-txt-gw-2-h" x="670" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald-text)">Accepting Traffic</text>
-                <text id="d5-txt-gw-2-s" x="670" y="185" text-anchor="middle" font-size="9" fill="var(--emerald-text)">Backend is now reachable</text>
-
-                <!-- Indicator Arrow -->
-                <path id="d5-wire-indicator" d="M 250 145 L 250 105" stroke="var(--rose)" stroke-width="2" marker-end="url(#d5-arr-rose)" />
-                <text id="d5-txt-indicator" x="260" y="125" font-size="9" font-weight="700" fill="var(--rose-text)">Connection Refused!</text>
-              </svg>
-            </figure>
-
-            <h3>The Before vs. After Port Contract</h3>
-            <div class="table-frame">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Service</th>
-                    <th>Old Compose Setup</th>
-                    <th>New 3-Container Production Setup</th>
-                    <th>Why This Matters</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>gateway</strong></td>
-                    <td><em>Did not exist</em></td>
-                    <td><code>ports: ["80:80"]</code></td>
-                    <td>The single public entry point to the host machine.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>client</strong></td>
-                    <td><code>ports: ["80:80"]</code></td>
-                    <td><code>expose: ["80"]</code> (No host ports!)</td>
-                    <td>Shielded from internet port scans; accessible only by gateway.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>server</strong></td>
-                    <td><code>expose: ["5000"]</code></td>
-                    <td><code>expose: ["5000"]</code> (No host ports!)</td>
-                    <td>Shielded from internet port scans; accessible only by gateway.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h3>The Updated Production Compose Blueprint</h3>
-            <p>
-              Here is the updated <code>docker-compose.prod.yml</code> structure:
-            </p>
-
-            <div class="code-snippet">
-              <div class="code-header">
-                <span class="code-file">docker-compose.prod.yml (3-Container Gateway Architecture)</span>
-                <button class="copy-btn">Copy</button>
-              </div>
-              <pre><code>services:
-  gateway:
-    image: ghcr.io/${IMAGE_REPO:-s3nsh1-dev/docker-beginner-simulation}-gateway:${IMAGE_TAG:-latest}
-    init: true
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    depends_on:
-      client:
-        condition: service_started
-      server:
-        condition: service_healthy
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  client:
-    image: ghcr.io/${IMAGE_REPO:-s3nsh1-dev/docker-beginner-simulation}-client:${IMAGE_TAG:-latest}
-    init: true
-    restart: unless-stopped
-    expose:
-      - "80"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  server:
-    image: ghcr.io/${IMAGE_REPO:-s3nsh1-dev/docker-beginner-simulation}-server:${IMAGE_TAG:-latest}
-    init: true
-    restart: unless-stopped
-    expose:
-      - "5000"
-    env_file:
-      - ./server.env
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          'node -e "fetch(\'http://localhost:5000/api/health\').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"',
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"</code></pre>
-            </div>
-
-            <h3>Startup Sequencing with <code>depends_on</code></h3>
-            <p>
-              Notice how the gateway uses Docker Compose's advanced dependency controls:
-            </p>
-            <ul>
-              <li>
-                <code>server: condition: service_healthy</code>: The gateway will <strong>refuse to boot</strong> until the Express backend has connected to Neon PostgreSQL and passed its health check. Visitors will never see broken 502 Bad Gateway errors during cold boots!
-              </li>
-              <li>
-                <code>client: condition: service_started</code>: The gateway ensures the static Nginx file host is running before attempting to proxy frontend requests.
-              </li>
-            </ul>
-
-            <div class="callout emerald">
-              <div class="callout-title">🎯 Ready for Assessment</div>
-              <p>
-                You now understand the complete mechanics of the Gateway pattern, Docker's embedded DNS resolver, and the 3-container production Compose topology. Head over to the <a href="/MCQ.html">Assessment page</a> to test your mastery before we build and verify this configuration!
-              </p>
             </div>
           </section>
 
-          <!-- Footer Actions -->
+          <!-- TOPIC 3 -->
+          <section class="topic-section" data-id="t3-location-matching" data-title="3. How Nginx Picks a location Block">
+            <div class="topic-eyebrow">03 / Request Routing Priority</div>
+            <h2 class="topic-heading">Nginx <code>location</code> Priority: Not Top-to-Bottom Like <code>if/else</code></h2>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>The core surprise for beginners</h3>
+                <p>
+                  In Express, routes run in the exact order you register them. In Nginx, <strong>prefix <code>location</code> blocks do NOT care about line order</strong>—Nginx inspects all candidates using a 4-step precedence ladder.
+                </p>
+
+                <h3>The 4-tier matching ladder</h3>
+                <ol>
+                  <li><strong><code>=</code> Exact match (wins immediately):</strong> <code>location = /api/health</code> stops searching on an exact URI match.</li>
+                  <li><strong><code>^~</code> Priority prefix (stops regex):</strong> If the longest matching prefix has <code>^~</code> (e.g. <code>location ^~ /assets/</code>), Nginx skips regex checks and uses it right away.</li>
+                  <li><strong><code>~</code> / <code>~*</code> Regex (first match in file wins):</strong> Case-sensitive (<code>~</code>) or insensitive (<code>~*</code>) regexes run in file order—this is how Stage 5's <code>location ~ /\.</code> catches <code>/.env</code> before <code>location /</code>!</li>
+                  <li><strong>Plain prefix (longest match wins):</strong> <code>location /api/</code> (5 chars) beats <code>location /</code> (1 char) regardless of which appears first in the file.</li>
+                </ol>
+
+                <div class="callout warn">
+                  <div class="callout-title">Why SPA catch-alls leak dotfiles without regex blocking</div>
+                  <p>
+                    Without <code>location ~ /\. { deny all; }</code>, a request to <code>GET /.env</code> falls to <code>location /</code>, which proxies to <code>client</code>'s <code>try_files ... /index.html</code> and returns <code>200 OK</code> HTML instead of blocking the scanner.
+                  </p>
+                </div>
+              </div>
+
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Interactive Router: Click a Request to Trace Nginx's Decision</span>
+                    <div class="sim-btn-group" id="loc-toggle">
+                      <button class="sim-btn" type="button" data-req="health" aria-pressed="true">/api/health</button>
+                      <button class="sim-btn" type="button" data-req="assets" aria-pressed="false">/assets/app.js</button>
+                      <button class="sim-btn" type="button" data-req="env" aria-pressed="false">/.env</button>
+                      <button class="sim-btn" type="button" data-req="todos" aria-pressed="false">/api/todos</button>
+                      <button class="sim-btn" type="button" data-req="spa" aria-pressed="false">/todos/42</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 860 355" role="img" aria-label="Interactive Nginx location precedence decision flow">
+                      <!-- Incoming Request -->
+                      <rect x="20" y="130" width="175" height="90" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                      <text x="107" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--edge-text)">Incoming URI</text>
+                      <text id="d3-uri" x="107" y="183" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">/api/health</text>
+                      <text x="107" y="205" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Evaluated by Nginx</text>
+
+                      <!-- Tier 1 -->
+                      <rect id="d3-t1" x="245" y="22" width="320" height="62" rx="7" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2.2"/>
+                      <text x="262" y="46" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">1. Exact: location = /api/health</text>
+                      <text id="d3-t1-s" x="262" y="67" font-size="11" font-weight="600" fill="var(--api-text)">MATCH — stops immediately!</text>
+
+                      <!-- Tier 2 -->
+                      <rect id="d3-t2" x="245" y="98" width="320" height="62" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+                      <text x="262" y="122" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">2. Priority prefix: location ^~ /assets/</text>
+                      <text id="d3-t2-s" x="262" y="143" font-size="11" fill="var(--ink-muted)">Not evaluated (Tier 1 stopped)</text>
+
+                      <!-- Tier 3 -->
+                      <rect id="d3-t3" x="245" y="174" width="320" height="62" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+                      <text x="262" y="198" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">3. Regex: location ~ /\.</text>
+                      <text id="d3-t3-s" x="262" y="219" font-size="11" fill="var(--ink-muted)">Not evaluated</text>
+
+                      <!-- Tier 4 -->
+                      <rect id="d3-t4" x="245" y="250" width="320" height="82" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+                      <text x="262" y="274" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">4. Longest prefix wins:</text>
+                      <text x="272" y="294" font-size="11" font-family="var(--font-mono)" fill="var(--ink-2)">/api/ (5 chars) vs / (1 char)</text>
+                      <text id="d3-t4-s" x="262" y="316" font-size="11" fill="var(--ink-muted)">Fallback if Tiers 1–3 don't stop</text>
+
+                      <!-- Connecting Arrow from Request -->
+                      <path id="d3-wire" d="M 195 175 L 245 53" stroke="var(--api)" stroke-width="2.5" fill="none"/>
+
+                      <!-- Outcome Box -->
+                      <rect id="d3-out" x="615" y="118" width="225" height="114" rx="9" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                      <text id="d3-out-title" x="727" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="var(--api-text)">Winner: server:5000</text>
+                      <text id="d3-out-sub" x="727" y="175" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">GET /api/health</text>
+                      <text id="d3-out-note" x="727" y="204" text-anchor="middle" font-size="11" fill="var(--ink-2)">Fastest exact-match path</text>
+
+                      <path id="d3-wire-out" d="M 565 53 L 615 175" stroke="var(--api)" stroke-width="2.5" fill="none"/>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="loc-caption">
+                    <strong>Exact match (<code>=</code>) wins immediately:</strong> <code>GET /api/health</code> stops at Tier 1 without running regex checks.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- TOPIC 4 -->
+          <section class="topic-section" data-id="t4-proxy-pass" data-title="4. The proxy_pass Trailing-Slash Rule">
+            <div class="topic-eyebrow">04 / Forwarding Semantics</div>
+            <h2 class="topic-heading">One Slash Changes Everything: <code>proxy_pass</code> URI Rewriting</h2>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>The #1 silent bug in Nginx configs</h3>
+                <p>
+                  In <code>server/src/index.ts</code>, your Todo routes are mounted under <code>app.use("/api/todos", todoRoutes)</code>—Express expects the path to <strong>keep</strong> <code>/api/todos</code>.
+                </p>
+                <p>
+                  In Nginx, putting a single <code>/</code> at the end of <code>proxy_pass</code> inside <code>location /api/</code> tells Nginx to <strong>strip <code>/api/</code> and replace it with <code>/</code></strong>!
+                </p>
+                <ul>
+                  <li><strong>No URI path (keep prefix):</strong> <code>proxy_pass http://server:5000;</code> forwards <code>/api/todos</code> → Express returns <code>200 OK</code>.</li>
+                  <li><strong>Trailing slash (strip prefix):</strong> <code>proxy_pass http://server:5000/;</code> rewrites <code>/api/todos</code> into <code>/todos</code> → Express returns <code>404 Cannot GET /todos</code>.</li>
+                </ul>
+
+                <h3>Forwarding real client identity</h3>
+                <p>
+                  Because TCP arrives at Express from <code>gateway</code>'s internal container IP, always pass four standard headers so Express logs and rate limiters see the true visitor:
+                </p>
+                <div class="code-snippet">
+                  <div class="code-header">
+                    <span class="code-file">Correct /api/ block for docker-beginner-simulation</span>
+                    <button class="copy-btn" type="button">Copy</button>
+                  </div>
+                  <pre><code><span class="tok-kw">location</span> <span class="tok-val">/api/</span> {
+    <span class="tok-kw">proxy_pass</span> <span class="tok-val">http://server:5000</span>;          <span class="tok-cmt"># NO trailing slash! Keeps /api/*</span>
+    <span class="tok-kw">proxy_http_version</span> <span class="tok-val">1.1</span>;
+    <span class="tok-kw">proxy_set_header</span> <span class="tok-val">Host</span> <span class="tok-var">$host</span>;
+    <span class="tok-kw">proxy_set_header</span> <span class="tok-val">X-Real-IP</span> <span class="tok-var">$remote_addr</span>;
+    <span class="tok-kw">proxy_set_header</span> <span class="tok-val">X-Forwarded-For</span> <span class="tok-var">$proxy_add_x_forwarded_for</span>;
+    <span class="tok-kw">proxy_set_header</span> <span class="tok-val">X-Forwarded-Proto</span> <span class="tok-var">$scheme</span>;
+}</code></pre>
+                </div>
+              </div>
+
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Mechanism: Trailing Slash URI Rewrite vs. Preservation</span>
+                    <div class="sim-btn-group" id="pp-toggle">
+                      <button class="sim-btn" type="button" data-mode="keep" aria-pressed="true">No slash (:5000;)</button>
+                      <button class="sim-btn" type="button" data-mode="strip" aria-pressed="false">Trailing slash (:5000/;)</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 860 300" role="img" aria-label="Diagram comparing proxy_pass without trailing slash versus with trailing slash">
+                      <defs>
+                        <marker id="m4-edge" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--edge)"/></marker>
+                        <marker id="m4-api" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--api)"/></marker>
+                        <marker id="m4-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--warn)"/></marker>
+                      </defs>
+
+                      <!-- Browser -->
+                      <rect x="20" y="75" width="165" height="125" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                      <text x="102" y="110" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--edge-text)">Browser</text>
+                      <text x="102" y="138" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">GET /api/todos</text>
+                      <text x="102" y="166" text-anchor="middle" font-size="11" fill="var(--ink-muted)">IP: 203.0.113.9</text>
+
+                      <path d="M 185 137 L 250 137" stroke="var(--edge)" stroke-width="2.5" marker-end="url(#m4-edge)" fill="none"/>
+
+                      <!-- Gateway -->
+                      <rect x="255" y="45" width="285" height="190" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                      <text x="397" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">gateway: location /api/</text>
+                      <rect x="273" y="92" width="249" height="44" rx="6" fill="var(--surface)" stroke="var(--line-strong)"/>
+                      <text id="d4-rule" x="397" y="119" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--api-text)">proxy_pass http://server:5000;</text>
+
+                      <rect x="273" y="148" width="249" height="68" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+                      <text x="397" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Injected Forwarding Headers:</text>
+                      <text x="397" y="189" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-2)">X-Forwarded-For: 203.0.113.9</text>
+                      <text x="397" y="206" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-2)">Host + X-Real-IP + X-Forwarded-Proto</text>
+
+                      <!-- Out Wire -->
+                      <path id="d4-wire" d="M 540 137 L 615 137" stroke="var(--api)" stroke-width="2.5" marker-end="url(#m4-api)" fill="none"/>
+                      <text id="d4-sent" x="577" y="122" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--api-text)">/api/todos</text>
+
+                      <!-- Express -->
+                      <rect id="d4-srv" x="620" y="65" width="220" height="150" rx="9" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                      <text x="730" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--api-text)">Express server:5000</text>
+                      <text x="730" y="120" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink-2)">app.use("/api/todos")</text>
+                      <rect x="638" y="138" width="184" height="58" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+                      <text id="d4-recv" x="730" y="162" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">Receives: /api/todos</text>
+                      <text id="d4-status" x="730" y="183" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">200 OK (Todo JSON)</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="pp-caption">
+                    <strong>No trailing slash (<code>http://server:5000;</code>):</strong> Nginx passes the full original URI <code>/api/todos</code>, so Express's <code>app.use("/api/todos")</code> matches cleanly.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- TOPIC 5 -->
+          <section class="topic-section" data-id="t5-docker-dns" data-title="5. Docker DNS (127.0.0.11) & Boundary Split">
+            <div class="topic-eyebrow">05 / Container Networking &amp; Checkpoint</div>
+            <h2 class="topic-heading">Docker Embedded DNS (<code>127.0.0.11</code>) &amp; Your 3-Container Contract</h2>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>How <code>http://server:5000</code> resolves inside Docker</h3>
+                <p>
+                  Every Compose bridge network automatically runs an internal DNS server at <code>127.0.0.11</code> inside each container's <code>/etc/resolv.conf</code>. When <code>gateway</code> resolves <code>server</code>, Docker returns that container's current private bridge IP (e.g. <code>172.18.0.4</code>).
+                </p>
+                <p>
+                  Container IPs are temporary—every deploy or container crash can assign a new IP like <code>172.18.0.5</code>. Using service names (<code>server</code>, <code>client</code>) instead of IPs keeps routing alive across deployments.
+                </p>
+
+                <div class="callout api">
+                  <div class="callout-title">Stage 1 Ready-Check before building Stage 2</div>
+                  <p>
+                    You are ready to move on when you can: (1) trace a browser request through <code>prod-compose.yaml</code> today, (2) predict which <code>location</code> block matches any path, (3) explain why <code>http://server:5000;</code> differs from <code>http://server:5000/;</code>, and (4) complete the <a href="/MCQ.html">Stage 1 Assessment</a>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Mechanism: Docker Embedded DNS vs. Hardcoded IP Crash</span>
+                    <div class="sim-btn-group" id="dns-toggle">
+                      <button class="sim-btn" type="button" data-mode="normal" aria-pressed="true">1. Normal Lookup</button>
+                      <button class="sim-btn" type="button" data-mode="redeploy" aria-pressed="false">2. Server Redeployed</button>
+                      <button class="sim-btn" type="button" data-mode="hardcoded" aria-pressed="false">3. Hardcoded IP Bug</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 860 310" role="img" aria-label="Docker embedded DNS resolution diagram showing service name lookup versus hardcoded IP failure">
+                      <defs>
+                        <marker id="m5-proxy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--proxy)"/></marker>
+                        <marker id="m5-static" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--static)"/></marker>
+                        <marker id="m5-api" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--api)"/></marker>
+                        <marker id="m5-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--warn)"/></marker>
+                      </defs>
+
+                      <!-- Gateway -->
+                      <rect x="20" y="55" width="225" height="190" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                      <text x="132" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="var(--proxy-text)">gateway (172.18.0.2)</text>
+                      <rect x="38" y="102" width="189" height="52" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+                      <text x="132" y="123" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">/etc/resolv.conf</text>
+                      <text x="132" y="142" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--proxy-text)">nameserver 127.0.0.11</text>
+
+                      <rect x="38" y="168" width="189" height="56" rx="6" fill="var(--code-bg)" stroke="var(--line)"/>
+                      <text id="d5-cfg" x="132" y="192" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">proxy_pass</text>
+                      <text id="d5-target" x="132" y="211" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--api-text)">http://server:5000;</text>
+
+                      <!-- Docker DNS -->
+                      <rect x="320" y="28" width="235" height="190" rx="9" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2"/>
+                      <text x="437" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--static-text)">Docker DNS (127.0.0.11)</text>
+                      <rect x="338" y="74" width="199" height="126" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+                      <text x="437" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Live Bridge Table</text>
+                      <line x1="338" y1="106" x2="537" y2="106" stroke="var(--line)"/>
+                      <text x="352" y="128" font-size="11" font-family="var(--font-mono)" fill="var(--ink-2)">gateway → 172.18.0.2</text>
+                      <text x="352" y="150" font-size="11" font-family="var(--font-mono)" fill="var(--ink-2)">client  → 172.18.0.3</text>
+                      <text id="d5-dns-row" x="352" y="174" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--api-text)">server  → 172.18.0.4</text>
+
+                      <!-- Server -->
+                      <rect id="d5-srv-box" x="625" y="65" width="215" height="150" rx="9" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                      <text x="732" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="var(--api-text)">server container</text>
+                      <text id="d5-srv-ip" x="732" y="124" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">IP: 172.18.0.4:5000</text>
+                      <rect x="645" y="144" width="175" height="48" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+                      <text id="d5-srv-state" x="732" y="173" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--api-text)">200 OK (/api/health)</text>
+
+                      <!-- DNS Wires -->
+                      <path id="d5-q" d="M 245 112 L 316 112" stroke="var(--proxy)" stroke-width="2" marker-end="url(#m5-proxy)" fill="none"/>
+                      <text id="d5-q-lbl" x="280" y="102" text-anchor="middle" font-size="11" font-weight="600" fill="var(--proxy-text)">1. server?</text>
+
+                      <path id="d5-a" d="M 316 150 L 245 150" stroke="var(--static)" stroke-width="2" marker-end="url(#m5-static)" fill="none"/>
+                      <text id="d5-a-lbl" x="280" y="168" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--static-text)">2. .0.4</text>
+
+                      <!-- TCP Stream -->
+                      <path id="d5-stream" d="M 245 224 C 390 290, 560 290, 625 190" stroke="var(--api)" stroke-width="2.5" marker-end="url(#m5-api)" fill="none"/>
+                      <text id="d5-stream-lbl" x="440" y="286" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--api-text)">3. HTTP → 172.18.0.4:5000 (Success)</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="dns-caption">
+                    <strong>Normal lookup:</strong> <code>gateway</code> asks Docker's embedded DNS (<code>127.0.0.11</code>) for <code>server</code> and connects to the live container IP <code>172.18.0.4</code>.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
           <footer class="lesson-footer">
-            <button class="btn-complete" id="complete-btn" aria-pressed="false">
-              <span class="btn-check-icon" aria-hidden="true">✓</span>
-              <span id="complete-label">Mark Topic Complete</span>
-            </button>
+            <div class="footer-left">
+              <button class="btn-complete" id="complete-btn" type="button" aria-pressed="false">
+                <span aria-hidden="true">✓</span>
+                <span id="complete-label">Mark Topic Complete</span>
+              </button>
+              <span class="key-hint">Keys: [ Prev · ] Next</span>
+            </div>
 
             <div class="nav-buttons">
-              <button class="btn-nav" id="prev-btn" disabled>&larr; Previous</button>
-              <button class="btn-nav primary" id="next-btn">
-                Next Topic &rarr;
-              </button>
+              <button class="btn-nav" id="prev-btn" type="button" disabled>&larr; Previous</button>
+              <button class="btn-nav primary" id="next-btn" type="button">Next Topic &rarr;</button>
             </div>
           </footer>
         </article>
 
-        <div
-          class="status-announcer"
-          id="status-announcer"
-          aria-live="polite"
-        ></div>
+        <div class="status-announcer" id="status-announcer" aria-live="polite"></div>
       </main>
     </div>
 
-    <!-- Interactive Scripts -->
     <script>
       (function () {
         "use strict";
 
-        const STORAGE_KEY = "learning-ai:reverse-proxy:stages-01-02-eli5";
-        const STORAGE_KEY_TOPIC = `${STORAGE_KEY}:topic`;
-        const STORAGE_KEY_PROGRESS = `${STORAGE_KEY}:progress`;
-        const STORAGE_KEY_THEME = `${STORAGE_KEY}:theme`;
+        const STORAGE_KEY = "learning-ai:reverse-proxy:stage-01";
+        const SIDEBAR_KEY = "learning_sidebar_collapsed";
+        const THEME_KEY = "learning_color_scheme";
 
         const topicSections = Array.from(document.querySelectorAll(".topic-section"));
-        const topicIds = topicSections.map((sec) => sec.dataset.id);
+        const topicIds = topicSections.map((s) => s.dataset.id);
 
-        let completedTopics = new Set();
+        let state = { current: topicIds[0], done: [] };
         try {
-          const saved = localStorage.getItem(STORAGE_KEY_PROGRESS);
-          if (saved) {
-            completedTopics = new Set(JSON.parse(saved));
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.done)) {
+              state.done = parsed.done.filter((id) => topicIds.includes(id));
+            }
+            if (parsed && topicIds.includes(parsed.current)) {
+              state.current = parsed.current;
+            }
           }
-        } catch (e) {
-          console.warn("Could not load progress", e);
+        } catch (e) {}
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
         }
 
-        let currentTopic = topicIds[0];
-        const savedTopic = localStorage.getItem(STORAGE_KEY_TOPIC);
-        if (savedTopic && topicIds.includes(savedTopic)) {
-          currentTopic = savedTopic;
-        }
-
-        // DOM Elements
+        const shell = document.getElementById("shell");
+        const topbar = document.getElementById("topbar");
         const navContainer = document.getElementById("topic-nav-container");
         const progressBar = document.getElementById("progress-bar");
         const progressText = document.getElementById("progress-text");
@@ -2099,78 +1725,105 @@ CMD ["nginx", "-g", "daemon off;"]</code></pre>
         const nextBtn = document.getElementById("next-btn");
         const completeBtn = document.getElementById("complete-btn");
         const completeLabel = document.getElementById("complete-label");
-        const statusAnnouncer = document.getElementById("status-announcer");
-        const shell = document.getElementById("shell");
+        const announcer = document.getElementById("status-announcer");
         const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
         const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
         const sidebarBackdrop = document.getElementById("sidebar-backdrop");
         const helpToggle = document.getElementById("help-toggle");
         const helpPanel = document.getElementById("help-panel");
-        const helpClose = document.getElementById("help-close");
         const themeSelect = document.getElementById("theme-select");
+        const schemeMeta = document.querySelector('meta[name="color-scheme"]');
 
-        // Theme management
-        function applyTheme(theme) {
-          const activeTheme = theme || localStorage.getItem(STORAGE_KEY_THEME) || "system";
-          themeSelect.value = activeTheme;
-          if (activeTheme === "system") {
-            document.documentElement.removeAttribute("data-theme");
-          } else {
-            document.documentElement.setAttribute("data-theme", activeTheme);
-          }
+        // Sync sticky offset to actual wrapped topbar height
+        function syncTopbarHeight() {
+          document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
+        }
+        syncTopbarHeight();
+        if ("ResizeObserver" in window) {
+          new ResizeObserver(syncTopbarHeight).observe(topbar);
+        } else {
+          window.addEventListener("resize", syncTopbarHeight);
         }
 
+        // 3-state color-scheme persistence + cross-tab sync
+        function applyTheme(choice) {
+          const val = choice === "light" || choice === "dark" ? choice : "system";
+          themeSelect.value = val;
+          schemeMeta.content = val === "system" ? "light dark" : val;
+        }
+        try {
+          applyTheme(localStorage.getItem(THEME_KEY) || "system");
+        } catch (e) {
+          applyTheme("system");
+        }
         themeSelect.addEventListener("change", (e) => {
           const val = e.target.value;
-          localStorage.setItem(STORAGE_KEY_THEME, val);
+          try {
+            if (val === "system") localStorage.removeItem(THEME_KEY);
+            else localStorage.setItem(THEME_KEY, val);
+          } catch (err) {}
           applyTheme(val);
         });
-
-        // Sidebar toggle
-        sidebarToggleBtn.addEventListener("click", () => {
-          if (window.innerWidth <= 860) {
-            shell.classList.toggle("sidebar-open");
-          } else {
-            shell.classList.toggle("sidebar-collapsed");
-          }
+        window.addEventListener("storage", (e) => {
+          if (e.key === THEME_KEY) applyTheme(e.newValue || "system");
         });
 
+        // Native <dialog> help modal + closedby fallback
+        helpToggle.addEventListener("click", () => helpPanel.showModal());
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          const outside = (e) => {
+            const r = helpPanel.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOutside = false;
+          helpPanel.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+          helpPanel.addEventListener("pointerup", (e) => {
+            if (pressedOutside && outside(e)) helpPanel.close();
+          });
+        }
+
+        // Sidebar collapse persistence
+        function restoreSidebar() {
+          try {
+            if (localStorage.getItem(SIDEBAR_KEY) === "true") {
+              shell.classList.add("sidebar-collapsed");
+              sidebarToggleBtn.setAttribute("aria-expanded", "false");
+            }
+          } catch (e) {}
+        }
+        restoreSidebar();
+
+        sidebarToggleBtn.addEventListener("click", () => {
+          if (window.innerWidth <= 860) {
+            const open = shell.classList.toggle("sidebar-open");
+            sidebarToggleBtn.setAttribute("aria-expanded", String(open));
+          } else {
+            const collapsed = shell.classList.toggle("sidebar-collapsed");
+            sidebarToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+            try { localStorage.setItem(SIDEBAR_KEY, String(collapsed)); } catch (e) {}
+          }
+        });
         sidebarCloseBtn.addEventListener("click", () => {
           if (window.innerWidth <= 860) {
             shell.classList.remove("sidebar-open");
+            sidebarToggleBtn.setAttribute("aria-expanded", "false");
           } else {
             shell.classList.add("sidebar-collapsed");
+            sidebarToggleBtn.setAttribute("aria-expanded", "false");
+            try { localStorage.setItem(SIDEBAR_KEY, "true"); } catch (e) {}
           }
         });
-
         sidebarBackdrop.addEventListener("click", () => {
           shell.classList.remove("sidebar-open");
+          sidebarToggleBtn.setAttribute("aria-expanded", "false");
         });
 
-        // Help panel
-        helpToggle.addEventListener("click", () => {
-          helpPanel.hidden = false;
-          helpToggle.setAttribute("aria-expanded", "true");
-        });
-
-        helpClose.addEventListener("click", () => {
-          helpPanel.hidden = true;
-          helpToggle.setAttribute("aria-expanded", "false");
-        });
-
-        helpPanel.addEventListener("click", (e) => {
-          if (e.target === helpPanel) {
-            helpPanel.hidden = true;
-            helpToggle.setAttribute("aria-expanded", "false");
-          }
-        });
-
-        // Generate navigation buttons
+        // Build sidebar nav
         topicSections.forEach((sec, idx) => {
           const btn = document.createElement("button");
+          btn.type = "button";
           btn.className = "topic-nav-btn";
           btn.dataset.id = sec.dataset.id;
-          btn.setAttribute("role", "tab");
 
           const num = document.createElement("span");
           num.className = "topic-num";
@@ -2184,285 +1837,337 @@ CMD ["nginx", "-g", "daemon off;"]</code></pre>
           icon.className = "topic-check-icon";
           icon.textContent = "✓";
 
-          btn.appendChild(num);
-          btn.appendChild(title);
-          btn.appendChild(icon);
-
+          btn.append(num, title, icon);
           btn.addEventListener("click", () => {
-            navigateToTopic(sec.dataset.id, true);
-            if (window.innerWidth <= 860) {
-              shell.classList.remove("sidebar-open");
-            }
+            navigate(sec.dataset.id, true);
+            if (window.innerWidth <= 860) shell.classList.remove("sidebar-open");
           });
-
           navContainer.appendChild(btn);
         });
 
-        function updateProgress() {
-          const count = completedTopics.size;
+        function renderProgress() {
           const total = topicIds.length;
+          const count = state.done.length;
           progressText.textContent = `${count} / ${total} complete`;
-          const pct = Math.round((count / total) * 100);
-          progressBar.style.width = `${pct}%`;
+          progressBar.style.width = `${Math.round((count / total) * 100)}%`;
 
-          document.querySelectorAll(".topic-nav-btn").forEach((btn) => {
-            const id = btn.dataset.id;
-            btn.classList.toggle("completed", completedTopics.has(id));
+          navContainer.querySelectorAll(".topic-nav-btn").forEach((btn) => {
+            btn.classList.toggle("completed", state.done.includes(btn.dataset.id));
           });
         }
 
-        function navigateToTopic(topicId, announce) {
-          if (!topicIds.includes(topicId)) return;
-          currentTopic = topicId;
-          localStorage.setItem(STORAGE_KEY_TOPIC, currentTopic);
+        function navigate(id, announce) {
+          if (!topicIds.includes(id)) return;
+          state.current = id;
+          saveState();
 
           topicSections.forEach((sec) => {
-            const isActive = sec.dataset.id === currentTopic;
-            sec.classList.toggle("active", isActive);
-            if (isActive && announce) {
-              const heading = sec.querySelector(".topic-heading");
-              if (heading) {
-                statusAnnouncer.textContent = `Navigated to ${heading.textContent}`;
-              }
+            const active = sec.dataset.id === id;
+            sec.classList.toggle("active", active);
+            if (active && announce) {
+              const h = sec.querySelector(".topic-heading");
+              if (h) announcer.textContent = `Topic: ${h.textContent}`;
             }
           });
 
-          document.querySelectorAll(".topic-nav-btn").forEach((btn) => {
-            const id = btn.dataset.id;
-            const isActive = id === currentTopic;
-            btn.classList.toggle("active", isActive);
-            btn.setAttribute("aria-selected", String(isActive));
+          navContainer.querySelectorAll(".topic-nav-btn").forEach((btn) => {
+            const active = btn.dataset.id === id;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-current", active ? "step" : "false");
           });
 
-          const isCompleted = completedTopics.has(currentTopic);
-          completeBtn.classList.toggle("completed", isCompleted);
-          completeBtn.setAttribute("aria-pressed", String(isCompleted));
-          completeLabel.textContent = isCompleted ? "Completed ✓" : "Mark Topic Complete";
+          const isDone = state.done.includes(id);
+          completeBtn.classList.toggle("completed", isDone);
+          completeBtn.setAttribute("aria-pressed", String(isDone));
+          completeLabel.textContent = isDone ? "Completed ✓" : "Mark Topic Complete";
 
-          const curIdx = topicIds.indexOf(currentTopic);
-          prevBtn.disabled = curIdx === 0;
-          nextBtn.disabled = curIdx === topicIds.length - 1;
-
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          const idx = topicIds.indexOf(id);
+          prevBtn.disabled = idx === 0;
+          nextBtn.disabled = idx === topicIds.length - 1;
+          window.scrollTo({ top: 0, behavior: "auto" });
         }
 
         completeBtn.addEventListener("click", () => {
-          if (completedTopics.has(currentTopic)) {
-            completedTopics.delete(currentTopic);
+          const id = state.current;
+          if (state.done.includes(id)) {
+            state.done = state.done.filter((x) => x !== id);
           } else {
-            completedTopics.add(currentTopic);
+            state.done.push(id);
           }
-          localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(Array.from(completedTopics)));
-          updateProgress();
-
-          const isCompleted = completedTopics.has(currentTopic);
-          completeBtn.classList.toggle("completed", isCompleted);
-          completeBtn.setAttribute("aria-pressed", String(isCompleted));
-          completeLabel.textContent = isCompleted ? "Completed ✓" : "Mark Topic Complete";
-          statusAnnouncer.textContent = isCompleted
-            ? "Topic marked as complete."
-            : "Topic marked as incomplete.";
+          saveState();
+          renderProgress();
+          navigate(id, false);
+          announcer.textContent = state.done.includes(id) ? "Topic marked complete." : "Topic marked incomplete.";
         });
 
         prevBtn.addEventListener("click", () => {
-          const curIdx = topicIds.indexOf(currentTopic);
-          if (curIdx > 0) {
-            navigateToTopic(topicIds[curIdx - 1], true);
-          }
+          const idx = topicIds.indexOf(state.current);
+          if (idx > 0) navigate(topicIds[idx - 1], true);
         });
-
         nextBtn.addEventListener("click", () => {
-          const curIdx = topicIds.indexOf(currentTopic);
-          if (curIdx < topicIds.length - 1) {
-            navigateToTopic(topicIds[curIdx + 1], true);
-          }
+          const idx = topicIds.indexOf(state.current);
+          if (idx < topicIds.length - 1) navigate(topicIds[idx + 1], true);
         });
 
-        // Keyboard navigation (Alt + Left/Right)
+        // Non-conflicting keyboard shortcuts ([ and ])
         document.addEventListener("keydown", (e) => {
-          if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
-          const idx = topicIds.indexOf(currentTopic);
-          if ((e.key === "ArrowRight" || e.key === "PageDown") && e.altKey) {
-            if (idx < topicIds.length - 1) {
-              e.preventDefault();
-              navigateToTopic(topicIds[idx + 1], true);
-            }
-          } else if ((e.key === "ArrowLeft" || e.key === "PageUp") && e.altKey) {
-            if (idx > 0) {
-              e.preventDefault();
-              navigateToTopic(topicIds[idx - 1], true);
-            }
-          }
+          if (helpPanel.open || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+          const idx = topicIds.indexOf(state.current);
+          if (e.key === "]" && idx < topicIds.length - 1) navigate(topicIds[idx + 1], true);
+          else if (e.key === "[" && idx > 0) navigate(topicIds[idx - 1], true);
         });
 
-        // Copy buttons
+        // Copy snippet buttons
         document.querySelectorAll(".copy-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            const pre = btn.closest(".code-snippet").querySelector("pre code");
-            if (!pre) return;
+            const code = btn.closest(".code-snippet").querySelector("pre code");
+            if (!code) return;
             try {
-              await navigator.clipboard.writeText(pre.textContent);
+              await navigator.clipboard.writeText(code.textContent);
               btn.textContent = "Copied!";
-              setTimeout(() => {
-                btn.textContent = "Copy";
-              }, 1800);
-            } catch (err) {
+            } catch (e) {
               btn.textContent = "Failed";
-              setTimeout(() => {
-                btn.textContent = "Copy";
-              }, 1800);
             }
+            setTimeout(() => { btn.textContent = "Copy"; }, 1600);
           });
         });
 
-        // Interactive Architecture Diagram Switcher (Topic 2)
-        const archBtns = Array.from(document.querySelectorAll("#arch-btn-group .sim-btn"));
-        const archCaption = document.getElementById("arch-caption");
-        const nodeClientPure = document.getElementById("rp-node-client-pure");
-        const boxFront = document.getElementById("rp-box-front");
-        const txtFrontTitle = document.getElementById("rp-txt-front-title");
-        const txtFrontSub = document.getElementById("rp-txt-front-sub");
-        const txtRole1 = document.getElementById("rp-txt-role1");
-        const txtRole2 = document.getElementById("rp-txt-role2");
-        const wireStatic = document.getElementById("rp-wire-static");
-        const wireProxy = document.getElementById("rp-wire-proxy");
+        function bindToggleGroup(groupId, onSelect) {
+          const btns = Array.from(document.querySelectorAll(`#${groupId} .sim-btn`));
+          btns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+              onSelect(btn);
+            });
+          });
+        }
 
-        const archDescriptions = {
-          current: "<strong>Current Architecture (Dual-Role):</strong> Visitor hits Client on port 80. The Client container serves static files <em>and</em> reverse-proxies /api/ to the Express backend.",
-          gateway: "<strong>Production Gateway Pattern:</strong> Visitor hits Gateway on port 80. Gateway routes /api/ to Server and / to Client. Neither Client nor Server exposes any host ports!"
+        // Diagram 1: Architecture toggle
+        bindToggleGroup("arch-toggle", (btn) => {
+          const gw = btn.dataset.mode === "gateway";
+          document.getElementById("d1-port-lbl").textContent = gw ? "HTTPS :443 / :80" : "HTTP :80 only";
+          document.getElementById("d1-port-lbl").setAttribute("fill", gw ? "var(--edge-text)" : "var(--warn-text)");
+          const win = document.getElementById("d1-w-in");
+          win.setAttribute("stroke", gw ? "var(--edge)" : "var(--warn)");
+          win.setAttribute("marker-end", gw ? "url(#m-edge)" : "url(#m-warn)");
+          document.getElementById("d1-w-in-lbl").textContent = gw ? "80/443" : "80:3000";
+          document.getElementById("d1-w-in-lbl").setAttribute("fill", gw ? "var(--edge-text)" : "var(--warn-text)");
+
+          document.getElementById("d1-front-box").setAttribute("fill", gw ? "var(--proxy-soft)" : "var(--warn-soft)");
+          document.getElementById("d1-front-box").setAttribute("stroke", gw ? "var(--proxy)" : "var(--warn)");
+          document.getElementById("d1-front-title").textContent = gw ? "gateway (Nginx :80/:443)" : "client (vite preview :3000)";
+          document.getElementById("d1-front-title").setAttribute("fill", gw ? "var(--proxy-text)" : "var(--warn-text)");
+          document.getElementById("d1-front-sub").textContent = gw ? "Only service exposing host ports" : "Bound directly to public port 80";
+          document.getElementById("d1-r1").textContent = gw ? "1. Routes /* → client:80" : "1. Serves React ./dist";
+          document.getElementById("d1-r1-sub").textContent = gw ? "Static Nginx internal host" : "Node preview server";
+          document.getElementById("d1-r2").textContent = gw ? "2. Routes /api/* → server:5000" : "2. Proxies /api/*";
+          document.getElementById("d1-r2-sub").textContent = gw ? "Forwards X-Forwarded-* headers" : "via vite.config.ts proxy";
+          document.getElementById("d1-pill").setAttribute("stroke", gw ? "var(--proxy)" : "var(--warn)");
+          document.getElementById("d1-pill-txt").textContent = gw ? "TLS + Rate Limit + Gzip + Headers" : "Coupled: No TLS, no rate limit";
+          document.getElementById("d1-pill-txt").setAttribute("fill", gw ? "var(--proxy-text)" : "var(--warn-text)");
+
+          document.getElementById("d1-pure-client").setAttribute("opacity", gw ? "1" : "0.22");
+          document.getElementById("d1-w-static").setAttribute("opacity", gw ? "1" : "0.2");
+          document.getElementById("d1-w-static").setAttribute("stroke-dasharray", gw ? "none" : "5 4");
+          document.getElementById("d1-w-static-lbl").setAttribute("opacity", gw ? "1" : "0.2");
+          document.getElementById("arch-caption").innerHTML = gw
+            ? "<strong>Target 3-Container Topology:</strong> Only <code>gateway</code> binds host ports; <code>client</code> serves static files internally and <code>server</code> handles <code>/api/*</code>."
+            : "<strong>Today in <code>prod-compose.yaml</code>:</strong> Host port <code>80</code> hits <code>vite preview</code> on <code>client:3000</code>, coupling frontend assets, Node preview runtime, and <code>/api</code> proxying inside one container.";
+        });
+
+        // Diagram 2: Context toggle
+        bindToggleGroup("ctx-toggle", (btn) => {
+          const m = btn.dataset.mode;
+          document.getElementById("d2-events-box").setAttribute("opacity", m === "dropin" ? "0.28" : "1");
+          document.getElementById("d2-events-note").textContent = m === "dropin" ? "Inherited from image default" : "Owned in gateway/nginx.conf";
+          document.getElementById("d2-http-box").setAttribute("stroke-dasharray", m === "dropin" ? "6 4" : "none");
+          document.getElementById("d2-srv-box").setAttribute("stroke", m === "error" ? "var(--warn)" : "var(--edge)");
+          document.getElementById("d2-err-badge").setAttribute("opacity", m === "error" ? "1" : "0");
+          document.getElementById("d2-locb-l1").textContent = m === "dropin" ? "try_files $uri" : "proxy_pass";
+          document.getElementById("d2-locb-l2").textContent = m === "dropin" ? "$uri/ /index.html;" : "http://client:80;";
+          document.getElementById("ctx-caption").innerHTML = m === "full"
+            ? "<strong>Full <code>gateway/nginx.conf</code>:</strong> Replacing <code>/etc/nginx/nginx.conf</code> gives your gateway complete control from <code>events {}</code> down to every <code>location {}</code>."
+            : m === "dropin"
+              ? "<strong>Drop-in <code>conf.d/default.conf</code>:</strong> Ideal for a pure-static <code>client</code> image—Nginx pastes this file inside its built-in <code>http {}</code> wrapper automatically."
+              : "<strong>Context mismatch:</strong> Writing <code>http {}</code> inside <code>conf.d/default.conf</code> or placing <code>limit_req_zone</code> inside <code>server {}</code> makes <code>nginx -t</code> abort immediately.";
+        });
+
+        // Diagram 3: Location precedence simulator
+        const locCases = {
+          health: {
+            uri: "/api/health",
+            tier: 1,
+            wire: "M 195 175 L 245 53",
+            wireOut: "M 565 53 L 615 175",
+            color: "var(--api)",
+            soft: "var(--api-soft)",
+            text: "var(--api-text)",
+            s1: "MATCH — stops immediately!",
+            s2: "Skipped (Tier 1 stopped)",
+            s3: "Skipped",
+            s4: "Skipped",
+            outTitle: "Winner: server:5000",
+            outSub: "GET /api/health",
+            outNote: "Exact (=) wins instantly",
+            cap: "<strong>Exact match (<code>=</code>) wins immediately:</strong> <code>GET /api/health</code> stops at Tier 1 without running regex checks."
+          },
+          assets: {
+            uri: "/assets/app.js",
+            tier: 2,
+            wire: "M 195 175 L 245 129",
+            wireOut: "M 565 129 L 615 175",
+            color: "var(--static)",
+            soft: "var(--static-soft)",
+            text: "var(--static-text)",
+            s1: "Miss (not /api/health)",
+            s2: "MATCH (^~) — skips regex!",
+            s3: "Skipped (^~ stopped search)",
+            s4: "Not needed",
+            outTitle: "Winner: client:80",
+            outSub: "Cache: immutable (Stage 4)",
+            outNote: "Priority prefix (^~) stops regex",
+            cap: "<strong>Priority prefix (<code>^~</code>):</strong> Matches <code>/assets/</code> and stops before regex rules run—great for hashed Vite bundles."
+          },
+          env: {
+            uri: "/.env",
+            tier: 3,
+            wire: "M 195 175 L 245 205",
+            wireOut: "M 565 205 L 615 175",
+            color: "var(--warn)",
+            soft: "var(--warn-soft)",
+            text: "var(--warn-text)",
+            s1: "Miss",
+            s2: "Miss",
+            s3: "MATCH (~ /\\.) — Blocked!",
+            s4: "Overridden by regex match",
+            outTitle: "Blocked: 403 Forbidden",
+            outSub: "deny all;",
+            outNote: "Never reaches SPA catch-all",
+            cap: "<strong>Regex wins over plain prefix <code>/</code>:</strong> <code>location ~ /\\.</code> catches <code>/.env</code> and returns <code>403</code> instead of leaking <code>200 index.html</code>."
+          },
+          todos: {
+            uri: "/api/todos",
+            tier: 4,
+            wire: "M 195 175 L 245 291",
+            wireOut: "M 565 291 L 615 175",
+            color: "var(--api)",
+            soft: "var(--api-soft)",
+            text: "var(--api-text)",
+            s1: "Miss",
+            s2: "Miss",
+            s3: "Miss",
+            s4: "MATCH: /api/ (5) beats / (1)",
+            outTitle: "Winner: server:5000",
+            outSub: "GET /api/todos",
+            outNote: "Longest prefix wins any order",
+            cap: "<strong>Longest prefix wins:</strong> Both <code>/api/</code> and <code>/</code> match <code>/api/todos</code>, so Nginx picks <code>/api/</code> regardless of line order."
+          },
+          spa: {
+            uri: "/todos/42",
+            tier: 4,
+            wire: "M 195 175 L 245 291",
+            wireOut: "M 565 291 L 615 175",
+            color: "var(--static)",
+            soft: "var(--static-soft)",
+            text: "var(--static-text)",
+            s1: "Miss",
+            s2: "Miss",
+            s3: "Miss",
+            s4: "MATCH: / fallback",
+            outTitle: "Winner: client:80",
+            outSub: "try_files → /index.html",
+            outNote: "React handles client route",
+            cap: "<strong>Prefix fallback (<code>/</code>):</strong> No exact, <code>^~</code>, regex, or <code>/api/</code> match—Nginx routes to <code>client</code> for React SPA routing."
+          }
         };
 
-        archBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const arch = btn.dataset.arch;
-            archBtns.forEach((b) => b.classList.toggle("active", b === btn));
-            if (archCaption && archDescriptions[arch]) {
-              archCaption.innerHTML = archDescriptions[arch];
-            }
-
-            if (arch === "gateway") {
-              boxFront.setAttribute("fill", "var(--blue-soft)");
-              boxFront.setAttribute("stroke", "var(--blue)");
-              txtFrontTitle.textContent = "gateway (Nginx)";
-              txtFrontTitle.setAttribute("fill", "var(--blue-text)");
-              txtFrontSub.textContent = "Host Port 80:80 (Only Public Door)";
-              txtRole1.textContent = "1. Routes / to client:80";
-              txtRole2.textContent = "2. Routes /api/ to server:5000";
-
-              nodeClientPure.setAttribute("opacity", "1");
-              wireStatic.setAttribute("opacity", "1");
-              wireProxy.setAttribute("d", "M 470 184 L 540 184");
-            } else {
-              boxFront.setAttribute("fill", "var(--amber-soft)");
-              boxFront.setAttribute("stroke", "var(--amber-line)");
-              txtFrontTitle.textContent = "client (Dual Role)";
-              txtFrontTitle.setAttribute("fill", "var(--amber-text)");
-              txtFrontSub.textContent = "Host Port 80:80";
-              txtRole1.textContent = "1. Serves React /dist";
-              txtRole2.textContent = "2. Proxies /api/ to server:5000";
-
-              nodeClientPure.setAttribute("opacity", "0");
-              wireStatic.setAttribute("opacity", "0");
-              wireProxy.setAttribute("d", "M 470 184 L 540 184");
-            }
+        bindToggleGroup("loc-toggle", (btn) => {
+          const c = locCases[btn.dataset.req];
+          document.getElementById("d3-uri").textContent = c.uri;
+          [1, 2, 3, 4].forEach((n) => {
+            const box = document.getElementById(`d3-t${n}`);
+            const sub = document.getElementById(`d3-t${n}-s`);
+            const active = c.tier === n;
+            box.setAttribute("fill", active ? c.soft : "var(--surface)");
+            box.setAttribute("stroke", active ? c.color : "var(--line)");
+            box.setAttribute("stroke-width", active ? "2.2" : "1");
+            sub.textContent = c[`s${n}`];
+            sub.setAttribute("fill", active ? c.text : "var(--ink-muted)");
           });
+          document.getElementById("d3-wire").setAttribute("d", c.wire);
+          document.getElementById("d3-wire").setAttribute("stroke", c.color);
+          document.getElementById("d3-wire-out").setAttribute("d", c.wireOut);
+          document.getElementById("d3-wire-out").setAttribute("stroke", c.color);
+          document.getElementById("d3-out").setAttribute("fill", c.soft);
+          document.getElementById("d3-out").setAttribute("stroke", c.color);
+          document.getElementById("d3-out-title").textContent = c.outTitle;
+          document.getElementById("d3-out-title").setAttribute("fill", c.text);
+          document.getElementById("d3-out-sub").textContent = c.outSub;
+          document.getElementById("d3-out-note").textContent = c.outNote;
+          document.getElementById("loc-caption").innerHTML = c.cap;
         });
 
-        // Interactive DNS Diagram Switcher (Topic 3)
-        const dnsBtns = Array.from(document.querySelectorAll("#dns-btn-group .sim-btn"));
-        const dnsCaption = document.getElementById("dns-caption");
-        const txtDnsServer = document.getElementById("d3-txt-dns-server");
-        const txtServerIp = document.getElementById("d3-txt-server-ip");
-        const txtAnswer = document.getElementById("d3-txt-answer");
-        const txtStream = document.getElementById("d3-txt-stream");
-        const wireStream = document.getElementById("d3-wire-stream");
-        const boxTarget = document.getElementById("d3-box-target");
-
-        const dnsDescriptions = {
-          normal: "<strong>Dynamic DNS Discovery:</strong> Gateway queries <code>127.0.0.11</code>. Docker's daemon looks up the container name in its bridge registry and returns the live IP (<code>172.18.0.4</code>). Gateway streams directly to port 5000.",
-          redeploy: "<strong>Container Redeployment Scenario:</strong> Server container restarts or redeploys, receiving new IP <code>172.18.0.5</code>. Docker DNS automatically updates its table. A hardcoded IP (172.18.0.4) would break immediately, but service name resolution adapts seamlessly!"
-        };
-
-        dnsBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const mode = btn.dataset.dns;
-            dnsBtns.forEach((b) => b.classList.toggle("active", b === btn));
-            if (dnsCaption && dnsDescriptions[mode]) {
-              dnsCaption.innerHTML = dnsDescriptions[mode];
-            }
-
-            if (mode === "redeploy") {
-              txtDnsServer.textContent = "server  → 172.18.0.5 (New IP!)";
-              txtDnsServer.setAttribute("fill", "var(--blue-text)");
-              txtServerIp.textContent = "IP: 172.18.0.5 (Reassigned)";
-              txtAnswer.textContent = "2. 172.18.0.5";
-              txtStream.textContent = "3. TCP HTTP stream → http://172.18.0.5:5000 (Success!)";
-              boxTarget.setAttribute("stroke", "var(--blue)");
-            } else {
-              txtDnsServer.textContent = "server  → 172.18.0.4 ✓";
-              txtDnsServer.setAttribute("fill", "var(--emerald-text)");
-              txtServerIp.textContent = "IP: 172.18.0.4";
-              txtAnswer.textContent = "2. 172.18.0.4";
-              txtStream.textContent = "3. TCP HTTP stream → http://172.18.0.4:5000";
-              boxTarget.setAttribute("stroke", "var(--emerald)");
-            }
-          });
+        // Diagram 4: proxy_pass trailing slash toggle
+        bindToggleGroup("pp-toggle", (btn) => {
+          const strip = btn.dataset.mode === "strip";
+          document.getElementById("d4-rule").textContent = strip ? "proxy_pass http://server:5000/;" : "proxy_pass http://server:5000;";
+          document.getElementById("d4-rule").setAttribute("fill", strip ? "var(--warn-text)" : "var(--api-text)");
+          const w = document.getElementById("d4-wire");
+          w.setAttribute("stroke", strip ? "var(--warn)" : "var(--api)");
+          w.setAttribute("marker-end", strip ? "url(#m4-warn)" : "url(#m4-api)");
+          document.getElementById("d4-sent").textContent = strip ? "/todos (stripped!)" : "/api/todos";
+          document.getElementById("d4-sent").setAttribute("fill", strip ? "var(--warn-text)" : "var(--api-text)");
+          document.getElementById("d4-srv").setAttribute("fill", strip ? "var(--warn-soft)" : "var(--api-soft)");
+          document.getElementById("d4-srv").setAttribute("stroke", strip ? "var(--warn)" : "var(--api)");
+          document.getElementById("d4-recv").textContent = strip ? "Receives: /todos" : "Receives: /api/todos";
+          document.getElementById("d4-status").textContent = strip ? "404 Cannot GET /todos" : "200 OK (Todo JSON)";
+          document.getElementById("d4-status").setAttribute("fill", strip ? "var(--warn-text)" : "var(--api-text)");
+          document.getElementById("pp-caption").innerHTML = strip
+            ? "<strong>Trailing slash trap (<code>http://server:5000/;</code>):</strong> Nginx strips <code>/api/</code> and sends <code>/todos</code>—so Express fails with <code>404</code> because routes live at <code>/api/todos</code>."
+            : "<strong>No trailing slash (<code>http://server:5000;</code>):</strong> Nginx passes the full original URI <code>/api/todos</code>, so Express's <code>app.use(\"/api/todos\")</code> matches cleanly.";
         });
 
-        // Interactive Race Condition Diagram Switcher (Topic 5)
-        const raceBtns = Array.from(document.querySelectorAll("#race-btn-group .sim-btn"));
-        const raceCaption = document.getElementById("race-caption");
-        const boxGw1 = document.getElementById("d5-box-gw-1");
-        const txtGw1H = document.getElementById("d5-txt-gw-1-h");
-        const txtGw1S = document.getElementById("d5-txt-gw-1-s");
-        const wireIndicator = document.getElementById("d5-wire-indicator");
-        const txtIndicator = document.getElementById("d5-txt-indicator");
+        // Diagram 5: Docker DNS toggle
+        bindToggleGroup("dns-toggle", (btn) => {
+          const m = btn.dataset.mode;
+          const bad = m === "hardcoded";
+          const redep = m === "redeploy";
+          document.getElementById("d5-target").textContent = bad ? "http://172.18.0.4:5000;" : "http://server:5000;";
+          document.getElementById("d5-target").setAttribute("fill", bad ? "var(--warn-text)" : "var(--api-text)");
+          document.getElementById("d5-dns-row").textContent = m === "normal" ? "server  → 172.18.0.4" : "server  → 172.18.0.5 (New!)";
+          document.getElementById("d5-dns-row").setAttribute("fill", redep ? "var(--proxy-text)" : "var(--api-text)");
+          document.getElementById("d5-srv-ip").textContent = m === "normal" ? "IP: 172.18.0.4:5000" : "IP: 172.18.0.5:5000";
+          document.getElementById("d5-srv-box").setAttribute("fill", bad ? "var(--warn-soft)" : "var(--api-soft)");
+          document.getElementById("d5-srv-box").setAttribute("stroke", bad ? "var(--warn)" : "var(--api)");
+          document.getElementById("d5-srv-state").textContent = bad ? "502 Connection Refused!" : "200 OK (/api/health)";
+          document.getElementById("d5-srv-state").setAttribute("fill", bad ? "var(--warn-text)" : "var(--api-text)");
 
-        const raceDescriptions = {
-          naive: "<strong>Naive Startup Race Condition:</strong> Without health conditions, Gateway opens port 80 in 0.1s. Express takes 1.5s to initialize its database connection. Early visitors immediately hit <code>502 Bad Gateway</code>!",
-          healthy: "<strong>Production Orchestration (condition: service_healthy):</strong> Gateway remains paused in WAITING state until Express finishes database initialization and passes its health probe. Port 80 opens only when the stack is 100% ready!"
-        };
+          document.getElementById("d5-q").setAttribute("opacity", bad ? "0.2" : "1");
+          document.getElementById("d5-q-lbl").setAttribute("opacity", bad ? "0.2" : "1");
+          document.getElementById("d5-a").setAttribute("opacity", bad ? "0.2" : "1");
+          document.getElementById("d5-a-lbl").setAttribute("opacity", bad ? "0.2" : "1");
+          document.getElementById("d5-a-lbl").textContent = m === "normal" ? "2. .0.4" : "2. .0.5";
 
-        raceBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const mode = btn.dataset.race;
-            raceBtns.forEach((b) => b.classList.toggle("active", b === btn));
-            if (raceCaption && raceDescriptions[mode]) {
-              raceCaption.innerHTML = raceDescriptions[mode];
-            }
+          const st = document.getElementById("d5-stream");
+          st.setAttribute("stroke", bad ? "var(--warn)" : "var(--api)");
+          st.setAttribute("marker-end", bad ? "url(#m5-warn)" : "url(#m5-api)");
+          st.setAttribute("stroke-dasharray", bad ? "6 4" : "none");
+          document.getElementById("d5-stream-lbl").textContent = bad
+            ? "3. Tries dead IP 172.18.0.4 → 502 Bad Gateway!"
+            : m === "redeploy"
+              ? "3. HTTP → 172.18.0.5:5000 (Auto-updated!)"
+              : "3. HTTP → 172.18.0.4:5000 (Success)";
+          document.getElementById("d5-stream-lbl").setAttribute("fill", bad ? "var(--warn-text)" : "var(--api-text)");
 
-            if (mode === "healthy") {
-              boxGw1.setAttribute("fill", "var(--surface-2)");
-              boxGw1.setAttribute("stroke", "var(--line)");
-              txtGw1H.textContent = "Gateway WAITING (Port 80 Closed)";
-              txtGw1H.setAttribute("fill", "var(--ink-muted)");
-              txtGw1S.textContent = "Pauses until server becomes healthy";
-              txtGw1S.setAttribute("fill", "var(--ink-faint)");
-
-              wireIndicator.setAttribute("stroke", "var(--emerald)");
-              wireIndicator.setAttribute("marker-end", "url(#d5-arr-emerald)");
-              txtIndicator.textContent = "✓ Awaiting Health Pass";
-              txtIndicator.setAttribute("fill", "var(--emerald-text)");
-            } else {
-              boxGw1.setAttribute("fill", "var(--rose-soft)");
-              boxGw1.setAttribute("stroke", "var(--rose)");
-              txtGw1H.textContent = "Port 80 OPEN prematurely";
-              txtGw1H.setAttribute("fill", "var(--rose-text)");
-              txtGw1S.textContent = "Visitor gets 502 Bad Gateway!";
-              txtGw1S.setAttribute("fill", "var(--rose-text)");
-
-              wireIndicator.setAttribute("stroke", "var(--rose)");
-              wireIndicator.setAttribute("marker-end", "url(#d5-arr-rose)");
-              txtIndicator.textContent = "Connection Refused!";
-              txtIndicator.setAttribute("fill", "var(--rose-text)");
-            }
-          });
+          document.getElementById("dns-caption").innerHTML = bad
+            ? "<strong>Hardcoded IP failure:</strong> Bypassing <code>127.0.0.11</code> breaks immediately when <code>server</code> recreates at <code>172.18.0.5</code>."
+            : redep
+              ? "<strong>After container recreate:</strong> Docker updates <code>127.0.0.11</code> to <code>172.18.0.5</code> automatically—using service name <code>server</code> survives redeploys."
+              : "<strong>Normal lookup:</strong> <code>gateway</code> asks Docker's embedded DNS (<code>127.0.0.11</code>) for <code>server</code> and connects to the live container IP <code>172.18.0.4</code>.";
         });
 
-        // Initialize UI
-        applyTheme();
-        updateProgress();
-        navigateToTopic(currentTopic, false);
+        renderProgress();
+        navigate(state.current, false);
       })();
     </script>
   </body>
