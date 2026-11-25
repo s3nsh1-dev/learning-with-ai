@@ -153,27 +153,40 @@ busting, and why `index.html` must never be cached immutably.
 1-year `Cache-Control` header, `index.html` returns `no-cache`, and JSON
 API responses are gzip-compressed.
 
-## Stage 5: Security hardening and rate limiting
+## Stage 5: Security hardening, rate limiting, and request filtering
 
 **Status:** Pending
 
-Protect the Express API from abuse and configure the security headers
-that browsers rely on to prevent XSS, clickjacking, and MIME sniffing.
+Protect the Express API from abuse, configure the security headers that
+browsers rely on to prevent XSS, clickjacking, and MIME sniffing, and
+filter out reconnaissance probes before they reach the application.
+(Motivated by a real probe from `186.247.173.32` observed in production
+logs — endpoint enumeration of `/api/config`, `/api/keys`, `/.env`,
+`/swagger.json`, followed by registration brute-force attempts.)
 
 **Capstone work:** Add `limit_req_zone` scoped to `/api/` endpoints with
 a reasonable burst. Hide server identity with `server_tokens off`. Add
 response headers: `X-Content-Type-Options: nosniff`,
 `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
-and a starter `Content-Security-Policy`. Verify rate limiting by sending
-rapid requests with a shell loop and confirming `429 Too Many Requests`.
+and a starter `Content-Security-Policy`. Block dotfile access
+(`/.env`, `/.git`, `/.htaccess`) with a `location ~ /\. { deny all; }`
+rule so the SPA catch-all never serves `index.html` for sensitive paths.
+Deny known recon paths (`/swagger.json`, `/openapi.json`, `/wp-admin`)
+that scanners probe on every public server. Restrict HTTP methods to
+only those the Todo app uses (`GET`, `POST`, `PATCH`, `DELETE`,
+`OPTIONS`, `HEAD`), rejecting everything else with `405`. Verify rate
+limiting by sending rapid requests with a shell loop and confirming
+`429 Too Many Requests`.
 
 **Stage assessment (MCQ.html):** Complete the Stage 5 assessment covering
 `limit_req_zone` mechanics, burst vs. delay, `server_tokens`, each
-security header's purpose, and CSP directive scoping.
+security header's purpose, CSP directive scoping, dotfile blocking,
+recon path filtering, and HTTP method restriction.
 
 **Ready to continue when:** `curl -I` shows all five security headers,
-rapid API requests return `429`, and `Server:` no longer reveals the
-Nginx version.
+rapid API requests return `429`, `Server:` no longer reveals the Nginx
+version, `curl /.env` returns `403`/`404` instead of `200`, and an
+unsupported HTTP method returns `405`.
 
 ## Stage 6: DNS and TLS termination with Let's Encrypt
 
