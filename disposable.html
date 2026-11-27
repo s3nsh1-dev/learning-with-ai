@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Scratchpad · Ad-Hoc Visual Explainer</title>
+    <title>Scratchpad: Stage 1 Deep-Dive Q&amp;A (9 Questions)</title>
     <script>
       (function () {
         try {
@@ -32,6 +32,7 @@
         --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
         --pad-x: clamp(1rem, 2.5vw, 2.5rem);
+        --topbar-h: 56px;
 
         --bg: #f4f6f9;
         --surface: #ffffff;
@@ -42,6 +43,11 @@
         --line: #d4dde8;
         --line-strong: #9fb0c4;
 
+        --edge: #2563eb;
+        --edge-soft: #eaf1ff;
+        --edge-line: #b9cffc;
+        --edge-text: #1d4ed8;
+
         --proxy: #0d7490;
         --proxy-soft: #e6f6fa;
         --proxy-line: #9cd9e8;
@@ -49,14 +55,25 @@
 
         --static: #6d28d9;
         --static-soft: #f2ecfe;
+        --static-line: #cbb5fa;
         --static-text: #5b21b6;
 
         --api: #0f766e;
         --api-soft: #e7f6f4;
+        --api-line: #a4dcd5;
         --api-text: #0c5f58;
+
+        --warn: #c2410c;
+        --warn-soft: #fff0e8;
+        --warn-line: #f6c0a5;
+        --warn-text: #9a3412;
 
         --code-bg: #eef2f7;
         --code-ink: #172030;
+        --code-kw: #0a5b72;
+        --code-val: #6d28d9;
+        --code-var: #b45309;
+        --code-cmt: #64748b;
       }
 
       :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -77,6 +94,11 @@
           --line: light-dark(#d4dde8, #253244);
           --line-strong: light-dark(#9fb0c4, #3d506b);
 
+          --edge: light-dark(#2563eb, #60a5fa);
+          --edge-soft: light-dark(#eaf1ff, rgba(96, 165, 250, 0.14));
+          --edge-line: light-dark(#b9cffc, #274a7a);
+          --edge-text: light-dark(#1d4ed8, #93c5fd);
+
           --proxy: light-dark(#0d7490, #22d3ee);
           --proxy-soft: light-dark(#e6f6fa, rgba(34, 211, 238, 0.12));
           --proxy-line: light-dark(#9cd9e8, #1b5a69);
@@ -84,14 +106,25 @@
 
           --static: light-dark(#6d28d9, #a78bfa);
           --static-soft: light-dark(#f2ecfe, rgba(167, 139, 250, 0.14));
+          --static-line: light-dark(#cbb5fa, #49387c);
           --static-text: light-dark(#5b21b6, #c4b5fd);
 
           --api: light-dark(#0f766e, #34d399);
           --api-soft: light-dark(#e7f6f4, rgba(52, 211, 153, 0.13));
+          --api-line: light-dark(#a4dcd5, #1f5c4a);
           --api-text: light-dark(#0c5f58, #6ee7b7);
+
+          --warn: light-dark(#c2410c, #fb923c);
+          --warn-soft: light-dark(#fff0e8, rgba(251, 146, 60, 0.13));
+          --warn-line: light-dark(#f6c0a5, #733d1f);
+          --warn-text: light-dark(#9a3412, #fdba74);
 
           --code-bg: light-dark(#eef2f7, #090d13);
           --code-ink: light-dark(#172030, #dce5f2);
+          --code-kw: light-dark(#0a5b72, #67e8f9);
+          --code-val: light-dark(#6d28d9, #c4b5fd);
+          --code-var: light-dark(#b45309, #fbbf24);
+          --code-cmt: light-dark(#64748b, #74859d);
         }
       }
 
@@ -110,7 +143,7 @@
       body {
         font-family: var(--font-body);
         font-size: 1rem;
-        line-height: 1.65;
+        line-height: 1.66;
         color: var(--ink);
         background: var(--bg);
         min-height: 100dvh;
@@ -118,15 +151,23 @@
       }
 
       button,
-      select {
+      select,
+      input {
         font: inherit;
         color: inherit;
+      }
+
+      a {
+        color: var(--edge-text);
+        text-underline-offset: 3px;
       }
 
       :focus-visible {
         outline: 2px solid var(--proxy);
         outline-offset: 2px;
       }
+
+      /* ------------------------------ Topbar ------------------------------ */
 
       .topbar {
         position: sticky;
@@ -150,6 +191,23 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 0.55rem 0.9rem;
+      }
+
+      .sidebar-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.34rem 0.68rem;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface-2);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .sidebar-toggle-btn:hover {
+        border-color: var(--line-strong);
       }
 
       .brand-spec {
@@ -235,6 +293,8 @@
         cursor: pointer;
       }
 
+      /* ------------------------------ Native Dialog Help ------------------------------ */
+
       dialog.help-dialog {
         margin: auto;
         width: min(680px, calc(100dvw - 2rem));
@@ -257,6 +317,8 @@
       }
       .help-body {
         padding: 1.35rem 1.5rem;
+        overflow-y: auto;
+        max-height: 85dvh;
       }
       .help-head {
         display: flex;
@@ -265,6 +327,10 @@
         padding-bottom: 0.75rem;
         margin-bottom: 1rem;
         border-bottom: 1px solid var(--line);
+      }
+      .help-head h2 {
+        font-size: 1.08rem;
+        font-weight: 700;
       }
       .help-close-btn {
         border: 1px solid var(--line);
@@ -277,74 +343,374 @@
       .acronym-list {
         list-style: none;
         display: grid;
-        gap: 0.75rem;
+        gap: 0.85rem;
       }
       .acronym-list li {
         font-size: 0.92rem;
         color: var(--ink-2);
+        padding-bottom: 0.65rem;
+        border-bottom: 1px dashed var(--line);
+      }
+      .acronym-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
       }
       .acronym-list strong {
         font-family: var(--font-mono);
         color: var(--proxy-text);
       }
 
-      main {
+      /* ------------------------------ Shell & Sticky Sidebar ------------------------------ */
+
+      .shell {
+        display: flex;
+        align-items: flex-start;
         width: 100%;
-        padding: 2rem var(--pad-x) 3.5rem;
+        min-height: calc(100dvh - var(--topbar-h));
       }
 
-      .hero {
-        padding-bottom: 1.25rem;
-        margin-bottom: 1.5rem;
+      .sidebar-backdrop {
+        display: none;
+      }
+
+      .sidebar {
+        width: 310px;
+        flex-shrink: 0;
+        position: sticky;
+        top: var(--topbar-h);
+        height: calc(100dvh - var(--topbar-h));
+        background: var(--surface);
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transition: margin-left 0.22s ease, transform 0.22s ease;
+        z-index: 30;
+      }
+
+      .shell.sidebar-collapsed .sidebar {
+        margin-left: -310px;
+      }
+
+      .sidebar-inner {
+        padding: 1.1rem 0.95rem;
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        gap: 1rem;
+      }
+
+      .sidebar-head {
+        padding-bottom: 0.9rem;
         border-bottom: 1px solid var(--line);
       }
-      .eyebrow {
+
+      .sidebar-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.45rem;
+      }
+
+      .stage-tag {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 0.16rem 0.48rem;
+        border-radius: 4px;
+        background: var(--static-soft);
+        color: var(--static-text);
+        border: 1px solid var(--static-line);
+      }
+
+      .sidebar-close-btn {
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: transparent;
+        color: var(--ink-muted);
+        cursor: pointer;
+      }
+
+      .stage-name {
+        font-size: 0.96rem;
+        font-weight: 700;
+        line-height: 1.35;
+        margin-bottom: 0.8rem;
+      }
+
+      .progress-box {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0.65rem 0.75rem;
+      }
+
+      .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin-bottom: 0.35rem;
+      }
+
+      .progress-bar-track {
+        height: 6px;
+        background: var(--line);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--api);
+        transition: width 0.2s ease;
+      }
+
+      .topic-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .topic-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        width: 100%;
+        padding: 0.52rem 0.65rem;
+        text-align: left;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--ink-2);
+        font-size: 0.81rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .topic-nav-btn:hover {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .topic-nav-btn.active {
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-color: var(--proxy-line);
+        font-weight: 600;
+      }
+
+      .topic-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--surface-2);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .topic-nav-btn.completed .topic-num {
+        background: var(--api);
+        color: #ffffff;
+      }
+
+      .topic-nav-title {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.3;
+      }
+
+      .topic-check-icon {
+        opacity: 0;
+        color: var(--api);
+        font-weight: 700;
+      }
+      .topic-nav-btn.completed .topic-check-icon {
+        opacity: 1;
+      }
+
+      .sidebar-footnote {
+        margin-top: auto;
+        padding-top: 0.85rem;
+        border-top: 1px solid var(--line);
+        font-size: 0.73rem;
+        color: var(--ink-muted);
+      }
+
+      /* ------------------------------ Main Content ------------------------------ */
+
+      main {
+        flex: 1;
+        min-width: 0;
+        padding: 1.65rem var(--pad-x) 3.25rem;
+      }
+
+      .lesson-frame {
+        width: 100%;
+      }
+
+      .lesson-header {
+        margin-bottom: 1.65rem;
+        padding-bottom: 1.15rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .lesson-badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .meta-tag {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 0.18rem 0.5rem;
+        border-radius: 5px;
+        border: 1px solid var(--line);
+      }
+      .meta-tag.proxy {
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-color: var(--proxy-line);
+      }
+      .meta-tag.static {
+        background: var(--static-soft);
+        color: var(--static-text);
+        border-color: var(--static-line);
+      }
+      .meta-tag.api {
+        background: var(--api-soft);
+        color: var(--api-text);
+        border-color: var(--api-line);
+      }
+
+      h1 {
+        font-family: var(--font-heading);
+        font-size: clamp(1.4rem, 2.5vw, 2rem);
+        font-weight: 700;
+        line-height: 1.24;
+        margin-bottom: 0.45rem;
+      }
+
+      .lesson-lead {
+        color: var(--ink-2);
+      }
+
+      .topic-section {
+        display: none;
+      }
+      .topic-section.active {
+        display: block;
+      }
+
+      .topic-eyebrow {
         font-family: var(--font-mono);
         font-size: 0.75rem;
         font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
         color: var(--proxy-text);
-        margin-bottom: 0.35rem;
-      }
-      h1 {
-        font-family: var(--font-heading);
-        font-size: clamp(1.4rem, 2.5vw, 1.95rem);
-        font-weight: 700;
-        margin-bottom: 0.45rem;
-      }
-      .lead {
-        color: var(--ink-2);
+        margin-bottom: 0.25rem;
       }
 
-      .grid-cards {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
+      .topic-heading {
+        font-size: clamp(1.22rem, 2vw, 1.6rem);
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 0.85rem;
       }
-      @media (min-width: 1024px) {
-        .grid-cards {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .question-quote {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        font-size: 0.94rem;
+        color: var(--ink-2);
+        margin-bottom: 0.85rem;
+      }
+      .question-quote strong {
+        color: var(--ink);
+      }
+
+      .short-answer {
+        padding: 0.85rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--proxy-line);
+        border-left: 4px solid var(--proxy);
+        background: var(--proxy-soft);
+        margin-bottom: 1.25rem;
+        font-size: 0.96rem;
+        color: var(--ink);
+      }
+      .short-answer .sa-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--proxy-text);
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+
+      .split-stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.35rem 1.75rem;
+        align-items: start;
+      }
+
+      .split-visual {
+        min-width: 0;
+      }
+
+      @media (min-width: 1200px) {
+        .split-stage {
+          grid-template-columns: minmax(320px, 0.82fr) minmax(0, 1.35fr);
+        }
+        .split-visual {
+          position: sticky;
+          top: calc(var(--topbar-h) + 1rem);
         }
       }
 
-      .card {
+      .split-prose {
         min-width: 0;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 1.25rem 1.35rem;
       }
-      .card h2 {
-        font-size: 1.05rem;
+
+      h3 {
+        font-size: 1.04rem;
         font-weight: 700;
-        margin-bottom: 0.65rem;
+        margin: 1.25rem 0 0.5rem;
       }
-      .card p {
+      .split-prose h3:first-child {
+        margin-top: 0;
+      }
+
+      p {
+        margin-bottom: 0.85rem;
         color: var(--ink-2);
-        font-size: 0.94rem;
-        margin-bottom: 0.75rem;
       }
-      .card p:last-child {
-        margin-bottom: 0;
+
+      ul,
+      ol {
+        margin: 0 0 1rem 1.35rem;
+        color: var(--ink-2);
+      }
+      li {
+        margin-bottom: 0.42rem;
       }
 
       code {
@@ -357,53 +723,328 @@
         border: 1px solid var(--line);
       }
 
+      .callout {
+        padding: 0.85rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--api);
+        background: var(--api-soft);
+        margin: 1rem 0;
+        font-size: 0.93rem;
+      }
+      .callout.warn {
+        border-left-color: var(--warn);
+        background: var(--warn-soft);
+      }
+      .callout-title {
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+      }
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
+
+      .code-snippet {
+        margin: 1rem 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--code-bg);
+        overflow: hidden;
+      }
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.42rem 0.8rem;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--line);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+      }
+      .code-file {
+        font-weight: 700;
+      }
+      .copy-btn {
+        padding: 0.18rem 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--surface);
+        font-family: var(--font-ui);
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      pre {
+        padding: 0.85rem 1rem;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        line-height: 1.56;
+        color: var(--code-ink);
+      }
+      pre code {
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      .tok-kw {
+        color: var(--code-kw);
+        font-weight: 600;
+      }
+      .tok-val {
+        color: var(--code-val);
+      }
+      .tok-var {
+        color: var(--code-var);
+      }
+      .tok-cmt {
+        color: var(--code-cmt);
+      }
+
+      .table-frame {
+        overflow-x: auto;
+        margin: 1rem 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+      th,
+      td {
+        padding: 0.62rem 0.8rem;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        background: var(--surface-2);
+        font-weight: 700;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* ------------------------------ Interactive SVG Figures ------------------------------ */
+
+      .diagram-figure {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+      }
+
+      .diagram-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.55rem 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+
+      .sim-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.38rem;
+      }
+
+      .sim-btn {
+        padding: 0.32rem 0.62rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface-2);
+        font-size: 0.77rem;
+        font-weight: 600;
+        color: var(--ink-2);
+        cursor: pointer;
+      }
+      .sim-btn:hover {
+        border-color: var(--line-strong);
+        color: var(--ink);
+      }
+      .sim-btn[aria-pressed="true"] {
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border-color: var(--proxy);
+      }
+
       .diagram-scroll {
         overflow-x: auto;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: var(--bg);
         padding: 0.45rem;
-        margin-top: 0.6rem;
       }
+
       .diagram-scroll svg {
         display: block;
         width: 100%;
-        min-width: 520px;
         height: auto;
         font-family: var(--font-body);
       }
 
-      .quick-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.65rem;
-        margin-top: 0.85rem;
+      @media (max-width: 720px) {
+        .diagram-scroll svg {
+          min-width: 580px;
+        }
       }
-      .btn-link {
+
+      .diagram-caption {
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 7px;
+        background: var(--surface-2);
+        border-left: 3px solid var(--proxy);
+        font-size: 0.86rem;
+        line-height: 1.5;
+        color: var(--ink-2);
+      }
+
+      /* ------------------------------ Footer Controls ------------------------------ */
+
+      .lesson-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.85rem 1rem;
+        padding-top: 1.5rem;
+        margin-top: 2rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .footer-left {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .btn-complete {
         display: inline-flex;
         align-items: center;
-        padding: 0.5rem 0.95rem;
+        gap: 0.45rem;
+        padding: 0.55rem 1rem;
+        border: 1px solid var(--line-strong);
         border-radius: 8px;
-        background: var(--proxy);
-        color: #ffffff;
-        text-decoration: none;
+        background: var(--surface);
         font-weight: 600;
         font-size: 0.88rem;
+        cursor: pointer;
       }
-      .btn-link.secondary {
-        background: var(--surface-2);
-        color: var(--ink);
-        border: 1px solid var(--line-strong);
+      .btn-complete.completed {
+        background: var(--api-soft);
+        border-color: var(--api);
+        color: var(--api-text);
+      }
+
+      .key-hint {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+      }
+
+      .nav-buttons {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .btn-nav {
+        padding: 0.55rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-nav:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+      .btn-nav.primary {
+        background: var(--proxy);
+        border-color: var(--proxy);
+        color: #ffffff;
+      }
+
+      .status-announcer {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sidebar,
+        .progress-bar-fill {
+          transition: none;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          height: 100dvh;
+          z-index: 60;
+          transform: translateX(-100%);
+          margin-left: 0 !important;
+        }
+        .shell.sidebar-open .sidebar {
+          transform: translateX(0);
+        }
+        .sidebar-backdrop {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 55;
+          background: rgba(6, 10, 18, 0.5);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.2s ease;
+        }
+        .shell.sidebar-open .sidebar-backdrop {
+          opacity: 1;
+          pointer-events: auto;
+        }
       }
     </style>
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar" id="topbar">
       <div class="topbar-inner">
         <div class="brand-group">
+          <button
+            class="sidebar-toggle-btn"
+            id="sidebar-toggle-btn"
+            type="button"
+            aria-label="Toggle Question Sidebar"
+            aria-expanded="true"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+            <span>Questions</span>
+          </button>
           <div class="brand-spec">
-            <span>SCRATCHPAD</span>
-            <span class="badge-rev">AD-HOC LANE</span>
+            <span>SCRATCHPAD Q&amp;A</span>
+            <span class="badge-rev">STAGE 01 FOLLOW-UPS</span>
           </div>
           <nav class="page-nav" aria-label="Page switcher">
             <a href="/index.html" class="nav-tab">Lesson</a>
@@ -411,6 +1052,7 @@
             <a href="/disposable.html" class="nav-tab active" aria-current="page">Scratchpad</a>
           </nav>
         </div>
+
         <div class="topbar-actions">
           <button class="btn-help" id="help-toggle" type="button">HELP</button>
           <div class="theme-picker">
@@ -428,77 +1070,1101 @@
     <dialog class="help-dialog" id="help-panel" closedby="any" aria-labelledby="help-title">
       <div class="help-body">
         <div class="help-head">
-          <h2 id="help-title">Scratchpad Quick Reference</h2>
+          <h2 id="help-title">Q&amp;A Plain-English Glossary</h2>
           <form method="dialog">
             <button class="help-close-btn" id="help-close" aria-label="Close Help">✕</button>
           </form>
         </div>
         <ul class="acronym-list">
-          <li><strong>Scratchpad (disposable.html)</strong> — Dedicated space for side questions and ad-hoc visual explainers without overwriting your active curriculum stage.</li>
-          <li><strong>Short Answer Pattern</strong> — Every ad-hoc page placed here opens with the question + a 1–2 sentence direct answer before tracing mechanisms with SVGs.</li>
+          <li><strong>URI</strong> — The path and query string after the domain name (e.g., <code>/api/todos?done=true</code>).</li>
+          <li><strong>DNS</strong> — Internet phonebook translating domain names like <code>s3nsh1-dev.online</code> into server IPs like <code>3.7.136.55</code>.</li>
+          <li><strong>Event Loop</strong> — Linux kernel notification model where Nginx sleeps until a network socket sends or receives bytes—no polling loop.</li>
+          <li><strong>Regex (<code>~</code>)</strong> — Pattern-matching syntax for URLs; <code>\.</code> matches a literal dot rather than "any character".</li>
+          <li><strong>SPA (Single-Page App)</strong> — Browser-side JavaScript app (React) that reads <code>window.location.pathname</code> and swaps views without reloading HTML.</li>
+          <li><strong>X-Forwarded-For / Proto</strong> — HTTP headers added by a reverse proxy so backends know the real visitor IP and whether they used HTTPS.</li>
+          <li><strong>File Descriptor (<code>ulimit -n</code>)</strong> — OS-level table slot for every open file or TCP socket; Linux containers often default to <code>1024</code> per process.</li>
+          <li><strong>SMT / Hyper-Threading</strong> — Hardware feature letting one physical CPU core run 2 (or 4/8) instruction threads concurrently while one thread waits on memory.</li>
+          <li><strong>TLS (Transport Layer Security)</strong> — Cryptographic protocol (replacing old SSL) providing HTTPS encryption, tamper detection, and server identity verification.</li>
+          <li><strong>Asymmetric vs. Symmetric Keys</strong> — Public/private key pairs prove identity during the TLS handshake; one fast shared symmetric key then encrypts all HTTP traffic.</li>
+          <li><strong>Certificate Authority (CA) / Let's Encrypt</strong> — Trusted third party whose digital signature on a server certificate tells browsers the domain owner is genuine.</li>
         </ul>
       </div>
     </dialog>
 
-    <main>
-      <header class="hero">
-        <div class="eyebrow">DISPOSABLE EXPLAINER CANVAS · NO ACTIVE SIDE QUESTION</div>
-        <h1>Scratchpad Ready for Ad-Hoc Deep Dives</h1>
-        <p class="lead">
-          Ask any side question about Nginx directives, Docker Compose networking, or CI/CD edge cases and request a visual explainer here without disturbing Stage 1.
-        </p>
-      </header>
+    <div class="shell" id="shell">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <div class="grid-cards">
-        <section class="card">
-          <h2>Active Curriculum Track</h2>
-          <p>
-            You are currently on <strong>Stage 1: Reverse proxy mechanics &amp; dissecting the current edge</strong> targeting <code>docker-beginner-simulation</code>. Use the top bar to switch back to <strong>Lesson</strong> or <strong>Assessment</strong> at any time.
-          </p>
-        </section>
-
-        <section class="card">
-          <h2>Stage 1 Cheat Map: Where Requests Flow</h2>
-          <figure>
-            <div class="diagram-scroll">
-              <svg viewBox="0 0 600 175" role="img" aria-label="Quick cheat map showing gateway routing to static client or Express server">
-                <rect x="14" y="48" width="125" height="76" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
-                <text x="76" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Public :80/:443</text>
-                <text x="76" y="102" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Visitor / CI</text>
-
-                <path d="M 139 86 L 195 86" stroke="var(--proxy)" stroke-width="2.5"/>
-
-                <rect x="195" y="34" width="170" height="104" rx="8" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
-                <text x="280" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">gateway (Nginx)</text>
-                <text x="280" y="88" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">= / ^~ / ~ / prefix</text>
-                <text x="280" y="110" text-anchor="middle" font-size="11" fill="var(--ink-2)">DNS via 127.0.0.11</text>
-
-                <path d="M 365 65 L 420 46" stroke="var(--static)" stroke-width="2"/>
-                <path d="M 365 106 L 420 126" stroke="var(--api)" stroke-width="2"/>
-
-                <rect x="420" y="16" width="164" height="58" rx="7" fill="var(--static-soft)" stroke="var(--static)"/>
-                <text x="502" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--static-text)">client :80 (Static)</text>
-                <text x="502" y="60" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">location /</text>
-
-                <rect x="420" y="96" width="164" height="58" rx="7" fill="var(--api-soft)" stroke="var(--api)"/>
-                <text x="502" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">server :5000 (API)</text>
-                <text x="502" y="140" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">location /api/</text>
-              </svg>
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-inner">
+          <div class="sidebar-head">
+            <div class="sidebar-header-row">
+              <span class="stage-tag">11 QUESTIONS</span>
+              <button class="sidebar-close-btn" id="sidebar-close-btn" type="button" aria-label="Close Sidebar">✕</button>
             </div>
-            <figcaption style="margin-top:0.5rem; font-size:0.84rem; color:var(--ink-muted);">
-              Target split after Stage 2: only <code>gateway</code> binds host ports.
-            </figcaption>
-          </figure>
-        </section>
-      </div>
-    </main>
+            <div class="stage-name">Stage 1 Deep-Dive Answers</div>
+            <div class="progress-box">
+              <div class="progress-labels">
+                <span>REVIEWED</span>
+                <span id="progress-text">0 / 11 complete</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="topic-nav" id="topic-nav-container" aria-label="Questions"></nav>
+
+          <div class="sidebar-footnote">
+            Covers Questions 0–10 on URI/port 443, <code>conf.d</code>, <code>worker_connections</code>, 2-container split, <code>~ /\.</code>, prefixes, <code>proxy_pass</code>, forwarding headers, MCQ #2, CPU cores/threads, and TLS.
+          </div>
+        </div>
+      </aside>
+
+      <main id="main">
+        <article class="lesson-frame">
+          <header class="lesson-header">
+            <div class="lesson-badge-row">
+              <span class="meta-tag proxy">AD-HOC VISUAL Q&amp;A</span>
+              <span class="meta-tag static">STAGE 01 CLARIFICATIONS</span>
+              <span class="meta-tag api">11 INTERACTIVE DIAGRAMS</span>
+            </div>
+            <h1>Reverse Proxy &amp; Nginx Mechanics: Your 11 Questions Answered</h1>
+            <p class="lesson-lead">
+              Direct answers to your exact mental models, misconceptions, and <code>MCQ.html</code> #2—grounded in <code>docker-beginner-simulation</code>.
+            </p>
+          </header>
+
+          <!-- Q0 -->
+          <section class="topic-section active" data-id="q0-uri-443" data-title="Q0. What is URI & Port 443 Mental Model">
+            <div class="topic-eyebrow">Question 0 / Request Lifecycle</div>
+            <h2 class="topic-heading">What is a URI, and Is Your Domain → Port 443 → Nginx → React Mental Model Right?</h2>
+
+            <div class="question-quote">
+              <strong>Your model:</strong> User visits domain → redirected to IP → lands on port 443 → wired to Nginx running a loop serving/filtering static files → shows pages based on React routes.
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              A <strong>URI</strong> is the path + query after your domain (e.g., <code>/api/todos?done=true</code>). Your overall picture is <strong>90% right</strong>—just tweak three details: DNS <em>looks up</em> the IP (no redirect), Nginx runs an <em>event loop</em> rather than looping files, and React routes run inside the <em>user's browser</em> after Nginx hands over <code>index.html</code>.
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>What you got right vs. 3 small tweaks</h3>
+                <ul>
+                  <li><strong>Right:</strong> Traffic lands on EC2 port <code>443</code>, Nginx filters requests, serves static files or forwards API calls.</li>
+                  <li><strong>Tweak 1 — DNS lookup, not redirect:</strong> Hostinger DNS tells the browser <code>s3nsh1-dev.online</code> = <code>3.7.136.55</code>; the browser connects directly to <code>3.7.136.55:443</code>.</li>
+                  <li><strong>Tweak 2 — Event-driven, not a file loop:</strong> Nginx sleeps on socket <code>443</code> until the Linux kernel wakes it with incoming bytes, matches one rule, and responds.</li>
+                  <li><strong>Tweak 3 — Nginx doesn't know React routes:</strong> Nginx only checks files on disk (<code>./dist</code>). For <code>/todos/42</code>, Nginx hands back <code>index.html</code>; then React JS inside Chrome reads <code>/todos/42</code> and draws the screen.</li>
+                </ul>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Visual Check: URL vs. URI &amp; Full Flow</span>
+                    <div class="sim-btn-group" id="q0-toggle">
+                      <button class="sim-btn" type="button" data-mode="uri" aria-pressed="true">1. URL vs. URI Parts</button>
+                      <button class="sim-btn" type="button" data-mode="flow" aria-pressed="false">2. Domain → :443 → React</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 270" role="img" aria-label="Anatomy of a URL and URI versus full request path to port 443 and React">
+                      <g id="q0-uri-view">
+                        <text x="410" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Full URL: https://s3nsh1-dev.online/api/todos?done=true</text>
+                        <rect x="28" y="65" width="115" height="68" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                        <text x="85" y="96" text-anchor="middle" font-size="14" font-family="var(--font-mono)" font-weight="700" fill="var(--edge-text)">https://</text>
+                        <text x="85" y="118" text-anchor="middle" font-size="11" fill="var(--ink-2)">Scheme (:443)</text>
+
+                        <rect x="155" y="65" width="245" height="68" rx="8" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2"/>
+                        <text x="277" y="96" text-anchor="middle" font-size="14" font-family="var(--font-mono)" font-weight="700" fill="var(--static-text)">s3nsh1-dev.online</text>
+                        <text x="277" y="118" text-anchor="middle" font-size="11" fill="var(--ink-2)">Host (DNS → 3.7.136.55)</text>
+
+                        <rect x="414" y="55" width="378" height="88" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2.5"/>
+                        <text x="603" y="95" text-anchor="middle" font-size="15" font-family="var(--font-mono)" font-weight="700" fill="var(--proxy-text)">/api/todos?done=true</text>
+                        <text x="603" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">← THIS PART IS THE URI (what Nginx matches!)</text>
+
+                        <rect x="28" y="172" width="764" height="72" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>
+                        <text x="410" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">What Nginx variables give you inside nginx.conf:</text>
+                        <text x="410" y="224" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--proxy-text)">$host = s3nsh1-dev.online   |   $uri = /api/todos   |   $request_uri = /api/todos?done=true</text>
+                      </g>
+
+                      <g id="q0-flow-view" opacity="0" style="display:none;">
+                        <rect x="20" y="45" width="160" height="84" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                        <text x="100" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--edge-text)">1. Browser</text>
+                        <text x="100" y="100" text-anchor="middle" font-size="11" fill="var(--ink-2)">DNS: → 3.7.136.55</text>
+
+                        <path d="M 180 87 L 235 87" stroke="var(--edge)" stroke-width="2"/>
+                        <text x="207" y="76" text-anchor="middle" font-size="10.5" fill="var(--edge-text)">:443</text>
+
+                        <rect x="235" y="34" width="250" height="114" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="360" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">2. Nginx Event Loop (:443)</text>
+                        <text x="360" y="88" text-anchor="middle" font-size="11" fill="var(--ink)">Sleeps until socket wakes it</text>
+                        <text x="360" y="108" text-anchor="middle" font-size="11" fill="var(--ink-2)">Matches URI /todos/42 → client</text>
+                        <text x="360" y="128" text-anchor="middle" font-size="11" fill="var(--static-text)">Returns index.html + app.js</text>
+
+                        <path d="M 485 87 L 545 87" stroke="var(--static)" stroke-width="2"/>
+
+                        <rect x="545" y="45" width="255" height="84" rx="8" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2"/>
+                        <text x="672" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--static-text)">3. React in Browser</text>
+                        <text x="672" y="98" text-anchor="middle" font-size="11" fill="var(--ink-2)">Reads /todos/42 locally &amp; renders UI</text>
+
+                        <rect x="20" y="176" width="780" height="66" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>
+                        <text x="410" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Key correction: Nginx never understands React components—React runs only after Nginx delivers index.html + JS.</text>
+                        <text x="410" y="225" text-anchor="middle" font-size="11" fill="var(--ink-muted)">API calls from React (fetch('/api/todos')) then hit Nginx :443 again and get routed to server:5000.</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q0-cap">
+                    <strong>URI = Path + Query:</strong> When a browser hits <code>https://s3nsh1-dev.online/api/todos?done=true</code>, Nginx routes on <code>/api/todos</code>.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q1 -->
+          <section class="topic-section" data-id="q1-confd-vs-nginxconf" data-title="Q1. Why Use conf.d/ Instead of nginx.conf?">
+            <div class="topic-eyebrow">Question 1 / Config Organization</div>
+            <h2 class="topic-heading">If <code>conf.d/default.conf</code> Gets Pasted Into <code>nginx.conf</code>, Why Not Just Edit <code>nginx.conf</code>?</h2>
+
+            <div class="question-quote">
+              <strong>Your question:</strong> If Nginx automatically pastes <code>conf.d/default.conf</code> into <code>nginx.conf</code>, what is the point of splitting it instead of writing everything directly in <code>nginx.conf</code>?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              For a dedicated single-app Docker <code>gateway</code>, editing <code>nginx.conf</code> directly <strong>is</strong> cleaner and clearer! <code>conf.d/*.conf</code> was designed for traditional servers hosting multiple apps so you can drop in <code>blog.conf</code> or <code>shop.conf</code> without overwriting Nginx's global plumbing.
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>When each style wins</h3>
+                <ul>
+                  <li><strong>One full <code>gateway/nginx.conf</code> (Best for our Gateway):</strong> You own the whole file from <code>events {}</code> to <code>location {}</code>—nothing is hidden inside the base Docker image.</li>
+                  <li><strong><code>conf.d/default.conf</code> drop-in (Best for tiny static <code>client</code> or multi-app VMs):</strong> Keeps Nginx's built-in <code>mime.types</code>, <code>worker_processes</code>, and logging setup untouched while replacing just the default virtual host.</li>
+                </ul>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Comparison: Multi-Site Drop-In vs. Single-File Gateway</span>
+                    <div class="sim-btn-group" id="q1-toggle">
+                      <button class="sim-btn" type="button" data-mode="dropin" aria-pressed="true">Multi-Site conf.d/</button>
+                      <button class="sim-btn" type="button" data-mode="single" aria-pressed="false">Docker Gateway nginx.conf</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 250" role="img" aria-label="Comparison between modular conf.d files and single nginx.conf file">
+                      <rect x="20" y="20" width="780" height="210" rx="9" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+                      <text id="q1-hdr" x="40" y="48" font-size="13" font-weight="700" font-family="var(--font-mono)" fill="var(--proxy-text)">/etc/nginx/nginx.conf (Base image global settings + include conf.d/*.conf)</text>
+
+                      <rect id="q1-box1" x="45" y="72" width="230" height="132" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="1.5"/>
+                      <text id="q1-b1-t" x="160" y="102" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--edge-text)">conf.d/todo.conf</text>
+                      <text id="q1-b1-s" x="160" y="130" text-anchor="middle" font-size="11" fill="var(--ink-2)">server { s3nsh1-dev.online }</text>
+                      <text id="q1-b1-s2" x="160" y="154" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Delete file = remove site</text>
+
+                      <rect id="q1-box2" x="295" y="72" width="230" height="132" rx="8" fill="var(--static-soft)" stroke="var(--static)" stroke-width="1.5"/>
+                      <text id="q1-b2-t" x="410" y="102" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--static-text)">conf.d/blog.conf</text>
+                      <text id="q1-b2-s" x="410" y="130" text-anchor="middle" font-size="11" fill="var(--ink-2)">server { blog.example.com }</text>
+                      <text id="q1-b2-s2" x="410" y="154" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Independent team file</text>
+
+                      <rect id="q1-box3" x="545" y="72" width="230" height="132" rx="8" fill="var(--api-soft)" stroke="var(--api)" stroke-width="1.5"/>
+                      <text id="q1-b3-t" x="660" y="102" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--api-text)">conf.d/admin.conf</text>
+                      <text id="q1-b3-s" x="660" y="130" text-anchor="middle" font-size="11" fill="var(--ink-2)">server { admin.internal }</text>
+                      <text id="q1-b3-s2" x="660" y="154" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Zero merge conflicts</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q1-cap">
+                    <strong>Modular hosts:</strong> On a shared VM running multiple domains, separate <code>conf.d/*.conf</code> files let you add or remove one site without touching <code>nginx.conf</code>.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q2 -->
+          <section class="topic-section" data-id="q2-workers-ratelimit" data-title="Q2. worker_connections 1024 & limit_req_zone">
+            <div class="topic-eyebrow">Question 2 / Concurrency vs. Rate Limiting</div>
+            <h2 class="topic-heading">What Does <code>worker_connections 1024</code> Mean, Why Under <code>events</code>, and What Is <code>limit_req_zone</code>?</h2>
+
+            <div class="question-quote">
+              <strong>Your question:</strong> I didn't understand <code>worker_connections</code>—why <code>1024</code>, why inside <code>events {}</code>, and what purpose does <code>limit_req_zone</code> serve?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              <code>worker_connections 1024</code> caps how many <strong>simultaneous open network sockets</strong> one Nginx worker handles inside Linux's event loop (so it sits under <code>events {}</code>, and <code>1024</code> matches classic OS per-process socket limits). <code>limit_req_zone</code> is unrelated: it allocates shared RAM to throttle <strong>requests per second from one IP</strong> so bots can't flood Express.
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>Two completely different limits</h3>
+                <ul>
+                  <li><strong><code>events { worker_connections 1024; }</code> (Total chairs in the building):</strong> Runs at the OS socket layer before HTTP parsing. Note: 1 proxied API call uses <strong>2 sockets</strong> (Browser↔Gateway + Gateway↔Server), so <code>1024</code> handles ~512 simultaneous proxied requests per worker process.</li>
+                  <li><strong><code>http { limit_req_zone ... }</code> (Speed limit per visitor IP):</strong> Creates a small RAM table (e.g., <code>10m</code> = ~160,000 IPs) keyed by <code>$binary_remote_addr</code>. If a scanner hammers <code>/api/</code> at 100 req/s, Nginx drops the excess with <code>429</code> before Node/Postgres gets crushed.</li>
+                </ul>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Mechanism: Socket Capacity vs. Per-IP Rate Bucket</span>
+                    <div class="sim-btn-group" id="q2-toggle">
+                      <button class="sim-btn" type="button" data-mode="sockets" aria-pressed="true">1. worker_connections 1024</button>
+                      <button class="sim-btn" type="button" data-mode="ratelimit" aria-pressed="false">2. limit_req_zone</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 265" role="img" aria-label="Worker connections socket cap versus limit_req_zone per-IP rate limiting">
+                      <g id="q2-v1">
+                        <rect x="24" y="34" width="230" height="190" rx="9" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                        <text x="139" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--edge-text)">All Visitors</text>
+                        <text x="139" y="96" text-anchor="middle" font-size="11.5" fill="var(--ink)">Up to ~512 concurrent</text>
+                        <text x="139" y="116" text-anchor="middle" font-size="11.5" fill="var(--ink)">proxied HTTP calls</text>
+                        <text x="139" y="148" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink-muted)">(1 socket in + 1 socket out = 2)</text>
+
+                        <path d="M 254 129 L 330 129" stroke="var(--proxy)" stroke-width="2.5"/>
+
+                        <rect x="330" y="28" width="466" height="202" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="563" y="58" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--font-mono)" fill="var(--proxy-text)">events { worker_connections 1024; }</text>
+                        <rect x="355" y="78" width="416" height="62" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+                        <text x="563" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">1 Worker Process = 1 Linux epoll Event Loop</text>
+                        <text x="563" y="126" text-anchor="middle" font-size="11" fill="var(--ink-2)">1024 = classic safe OS file-descriptor default (ulimit -n)</text>
+
+                        <rect x="355" y="156" width="416" height="52" rx="7" fill="var(--surface-2)" stroke="var(--line)"/>
+                        <text x="563" y="187" text-anchor="middle" font-size="11.5" fill="var(--ink-2)">Protects Nginx itself from running out of OS sockets/RAM</text>
+                      </g>
+
+                      <g id="q2-v2" style="display:none;">
+                        <rect x="24" y="30" width="210" height="86" rx="8" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                        <text x="129" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">Normal User (2 req/s)</text>
+                        <text x="129" y="88" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">IP 103.21.1.5</text>
+
+                        <rect x="24" y="142" width="210" height="86" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+                        <text x="129" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warn-text)">Scraper Bot (90 req/s)</text>
+                        <text x="129" y="200" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">IP 186.247.173.32</text>
+
+                        <path d="M 234 73 L 310 95" stroke="var(--api)" stroke-width="2.5"/>
+                        <path d="M 234 185 L 310 160" stroke="var(--warn)" stroke-width="2.5"/>
+
+                        <rect x="310" y="34" width="250" height="190" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="435" y="66" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--proxy-text)">limit_req_zone (10m RAM)</text>
+                        <text x="435" y="96" text-anchor="middle" font-size="11" fill="var(--ink)">Tracks each IP's rate</text>
+                        <text x="435" y="122" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--api-text)">103.21.1.5 → Allow ✓</text>
+                        <text x="435" y="152" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--warn-text)">186.247.173.32 → Over limit!</text>
+                        <text x="435" y="190" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Lives in http {}, enforced in /api/</text>
+
+                        <path d="M 560 95 L 620 75" stroke="var(--api)" stroke-width="2.5"/>
+                        <path d="M 560 160 L 620 180" stroke="var(--warn)" stroke-width="2.5"/>
+
+                        <rect x="620" y="42" width="176" height="66" rx="7" fill="var(--api-soft)" stroke="var(--api)"/>
+                        <text x="708" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">200 OK → server</text>
+
+                        <rect x="620" y="148" width="176" height="66" rx="7" fill="var(--warn-soft)" stroke="var(--warn)"/>
+                        <text x="708" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warn-text)">429 Too Many Reqs</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q2-cap">
+                    <strong><code>worker_connections 1024</code>:</strong> Configures how many open sockets the OS event loop handles per worker process—it has nothing to do with rate limiting individual users.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q3 -->
+          <section class="topic-section" data-id="q3-image-split-tradeoff" data-title="Q3. Image Defaults & 2-Container vs 1-Container Nginx">
+            <div class="topic-eyebrow">Question 3 / Image Defaults &amp; Architecture Trade-offs</div>
+            <h2 class="topic-heading">What Does <code>conf.d</code> Inherit From the Image, and Why Split <code>gateway</code> + <code>client</code> Into 2 Containers?</h2>
+
+            <div class="question-quote">
+              <strong>Your question:</strong> Does the Docker image already have <code>nginx.conf</code> or <code>conf.d</code>? And if Nginx only exposes static files cleanly, why are we teaching a 2-container (<code>gateway</code> + <code>client</code>) split—what are its pros, cons, and real use cases?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              <code>nginx:stable-alpine</code> ships <strong>both</strong> a default <code>/etc/nginx/nginx.conf</code> (which owns <code>events {}</code> and <code>http {}</code>) and a starter <code>/etc/nginx/conf.d/default.conf</code>. Splitting <code>gateway</code> and <code>client</code> isolates edge rules/TLS from React builds—though a 1-container Nginx (holding both <code>./dist</code> and <code>proxy_pass</code>) is a genuine simpler alternative for solo apps.
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>1. What comes inside <code>nginx:stable-alpine</code></h3>
+                <p>
+                  When Docker builds <code>FROM nginx:stable-alpine</code>, two files already exist inside the container: <code>/etc/nginx/nginx.conf</code> (global settings + <code>include /etc/nginx/conf.d/*.conf;</code>) and <code>/etc/nginx/conf.d/default.conf</code> (default "Welcome to nginx!" page). Copying your config over <code>conf.d/default.conf</code> replaces only that inner <code>server {}</code> while inheriting <code>events {}</code> and <code>http {}</code> from the image's <code>nginx.conf</code>.
+                </p>
+
+                <h3>2. Honest Pros &amp; Cons: 1 Nginx vs. 2 Nginx Containers</h3>
+                <div class="table-frame">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Design</th>
+                        <th>Pros</th>
+                        <th>Cons &amp; Best Use Case</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>1 Container</strong> (Nginx serves <code>./dist</code> + proxies <code>/api/</code>)</td>
+                        <td>Simpler Compose, 1 fewer hop, ~25MB less RAM.</td>
+                        <td><strong>Con:</strong> Editing proxy timeouts/TLS/security rules rebuilds or touches the React app container. Best for small static SPAs.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>2 Containers</strong> (<code>gateway</code> + internal <code>client</code>)</td>
+                        <td><strong>Zero coupling:</strong> Gateway rebuilds in 0.4s with zero Vite/Node rebuild; frontend can swap to Next.js SSR or S3/CDN without changing edge security.</td>
+                        <td><strong>Con:</strong> One extra service + internal hop. Standard in multi-service teams and our course track.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Base Image Files vs. 1- vs. 2-Container Lifecycle</span>
+                    <div class="sim-btn-group" id="q3-toggle">
+                      <button class="sim-btn" type="button" data-mode="image" aria-pressed="true">1. Inside nginx:alpine</button>
+                      <button class="sim-btn" type="button" data-mode="split" aria-pressed="false">2. 1 vs 2 Containers</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 265" role="img" aria-label="Files shipped inside nginx alpine image and comparison of 1 versus 2 containers">
+                      <g id="q3-v1">
+                        <rect x="24" y="24" width="772" height="218" rx="9" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+                        <text x="44" y="52" font-size="13" font-weight="700" fill="var(--ink)">Inside fresh FROM nginx:stable-alpine image (before your COPY):</text>
+
+                        <rect x="44" y="72" width="350" height="148" rx="8" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="219" y="100" text-anchor="middle" font-size="12.5" font-family="var(--font-mono)" font-weight="700" fill="var(--proxy-text)">/etc/nginx/nginx.conf</text>
+                        <text x="219" y="126" text-anchor="middle" font-size="11" fill="var(--ink-2)">Already exists in base image!</text>
+                        <text x="219" y="150" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">events { worker_connections 1024; }</text>
+                        <text x="219" y="172" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">http { include conf.d/*.conf; }</text>
+                        <text x="219" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="var(--proxy-text)">→ Inherited automatically</text>
+
+                        <path d="M 394 146 L 444 146" stroke="var(--proxy)" stroke-width="2"/>
+
+                        <rect x="444" y="72" width="332" height="148" rx="8" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2"/>
+                        <text x="610" y="100" text-anchor="middle" font-size="12.5" font-family="var(--font-mono)" font-weight="700" fill="var(--static-text)">/etc/nginx/conf.d/default.conf</text>
+                        <text x="610" y="126" text-anchor="middle" font-size="11" fill="var(--ink-2)">Also exists (default Welcome page)</text>
+                        <text x="610" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">COPY overwrites ONLY this file</text>
+                        <text x="610" y="182" text-anchor="middle" font-size="11" fill="var(--static-text)">with your server { ... } block</text>
+                      </g>
+
+                      <g id="q3-v2" style="display:none;">
+                        <rect x="24" y="24" width="372" height="218" rx="9" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+                        <text x="210" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--warn-text)">1-Container Trade-Off</text>
+                        <text x="210" y="84" text-anchor="middle" font-size="11.5" fill="var(--ink)">Nginx holds ./dist + /api/ proxy + TLS</text>
+                        <text x="210" y="118" text-anchor="middle" font-size="11" fill="var(--api-text)">✓ Simpler Compose (fewer moving parts)</text>
+                        <text x="210" y="148" text-anchor="middle" font-size="11" fill="var(--warn-text)">✗ Proxy edit touches React container</text>
+                        <text x="210" y="178" text-anchor="middle" font-size="11" fill="var(--warn-text)">✗ Harder if React moves to SSR or CDN</text>
+
+                        <rect x="424" y="24" width="372" height="218" rx="9" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                        <text x="610" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--api-text)">2-Container Split (Our Track)</text>
+                        <text x="610" y="84" text-anchor="middle" font-size="11.5" fill="var(--ink)">gateway (:80/:443) → client (:80) + server</text>
+                        <text x="610" y="118" text-anchor="middle" font-size="11" fill="var(--api-text)">✓ Gateway image rebuilds in 0.4s</text>
+                        <text x="610" y="148" text-anchor="middle" font-size="11" fill="var(--api-text)">✓ Swap client to Next.js/CDN transparently</text>
+                        <text x="610" y="178" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Minor cost: 1 small extra container</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q3-cap">
+                    <strong>Base image inheritance:</strong> <code>nginx:stable-alpine</code> ships both <code>nginx.conf</code> and a default <code>conf.d/default.conf</code>—you overwrite only what you need.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q4 -->
+          <section class="topic-section" data-id="q4-regex-dotfiles" data-title="Q4. How location ~ /\. Catches .env">
+            <div class="topic-eyebrow">Question 4 / Regex Security Rule</div>
+            <h2 class="topic-heading">Breaking Down <code>location ~ /\.</code> Character by Character</h2>
+
+            <div class="question-quote">
+              <strong>Your question:</strong> I did not understand <code>location ~ /\.</code> and how regex catches <code>.env</code> with this?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              <code>~</code> turns on regex mode, and <code>/\.</code> literally means <strong>"a slash <code>/</code> immediately followed by a literal dot <code>.</code>"</strong> anywhere in the URL—catching <code>/.env</code>, <code>/.git/config</code>, and <code>/sub/.htaccess</code> while ignoring normal files like <code>/assets/app.js</code>.
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>Read the 5 symbols left to right</h3>
+                <ul>
+                  <li><code>~</code> → "Match this pattern as a case-sensitive regular expression."</li>
+                  <li><code>/</code> → "Find a forward slash in the URI path."</li>
+                  <li><code>\.</code> → "Followed immediately by a <strong>literal dot</strong>." (In regex, unescaped <code>.</code> means <em>any character</em>—the backslash <code>\</code> escapes it so it only matches an actual period!)</li>
+                </ul>
+                <p>
+                  Because normal URLs like <code>/assets/app.js</code> have letters right after every slash (<code>/a...</code>), they do <strong>not</strong> match <code>/\.</code>. Hidden Unix dotfiles always start with a dot right after a slash (<code>/.env</code>, <code>/.git</code>).
+                </p>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Regex Scanner: Test Paths Against <code>/\.</code></span>
+                    <div class="sim-btn-group" id="q4-toggle">
+                      <button class="sim-btn" type="button" data-path="env" aria-pressed="true">/.env</button>
+                      <button class="sim-btn" type="button" data-path="git" aria-pressed="false">/.git/HEAD</button>
+                      <button class="sim-btn" type="button" data-path="sub" aria-pressed="false">/api/.env.bak</button>
+                      <button class="sim-btn" type="button" data-path="ok" aria-pressed="false">/assets/app.js</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 245" role="img" aria-label="Character-by-character match test of location tilde slash backslash dot">
+                      <rect x="24" y="28" width="772" height="90" rx="9" fill="var(--surface)" stroke="var(--line-strong)"/>
+                      <text x="410" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-muted)">Pattern:  location  ~  /\.</text>
+                      <text id="q4-uri" x="410" y="92" text-anchor="middle" font-size="22" font-family="var(--font-mono)" font-weight="700" fill="var(--warn-text)">/ . e n v</text>
+
+                      <rect id="q4-res" x="150" y="142" width="520" height="76" rx="9" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+                      <text id="q4-res-t" x="410" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="var(--warn-text)">MATCHES "/." at index 0 → deny all; (403 Forbidden)</text>
+                      <text id="q4-res-s" x="410" y="199" text-anchor="middle" font-size="11.5" fill="var(--ink-2)">Slash "/" followed directly by literal "." stops the probe at the gateway.</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q4-cap">
+                    <strong><code>/.env</code> matches <code>/\.</code>:</strong> Position 0 is <code>/</code> and position 1 is <code>.</code>, so Nginx triggers <code>deny all;</code> immediately.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q5 -->
+          <section class="topic-section" data-id="q5-longest-prefix-spa" data-title="Q5. Longest Prefix Wins & React Routing">
+            <div class="topic-eyebrow">Question 5 / Prefix Routing + SPA</div>
+            <h2 class="topic-heading">In "Longest Prefix Wins" (<code>/api/</code> vs <code>/</code>), How Do Frontend Routes End Up Showing the Right Page?</h2>
+
+            <div class="question-quote">
+              <strong>Your question:</strong> When a route doesn't match <code>/api/</code>, does Nginx just serve <code>index.html</code>? With <code>/api/</code> (5 chars) vs <code>/</code> (1 char), how do other routes end up showing the user the right frontend screen?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              Yes—every non-API URL like <code>/todos/42</code> or <code>/login</code> matches only the 1-character <code>/</code> prefix, so Nginx sends it to <code>client</code>, which falls back to <code>index.html</code>. Once the browser loads <code>index.html</code> and its React bundle, <strong>React reads the URL in your browser's address bar and renders the matching screen</strong>!
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>3 URLs, 2 servers, 1 browser</h3>
+                <ol>
+                  <li><strong><code>/api/todos</code>:</strong> Matches both <code>/api/</code> (5 chars) and <code>/</code> (1 char). Longest prefix wins → goes to <code>server:5000</code> (JSON).</li>
+                  <li><strong><code>/assets/index-abc.js</code>:</strong> Matches <code>/</code> → goes to <code>client:80</code> → <code>try_files $uri</code> finds the real JS file in <code>./dist</code> and serves it.</li>
+                  <li><strong><code>/todos/42</code> (no file on disk):</strong> Matches <code>/</code> → goes to <code>client:80</code> → <code>try_files</code> sees no file/folder named <code>/todos/42</code>, so it returns <code>/index.html</code> (keeping <code>/todos/42</code> in the browser URL!). React boots and renders the Todo #42 view.</li>
+                </ol>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Trace: How <code>/</code> Serves Both Static Assets &amp; React Pages</span>
+                    <div class="sim-btn-group" id="q5-toggle">
+                      <button class="sim-btn" type="button" data-mode="page" aria-pressed="true">GET /todos/42 (Page)</button>
+                      <button class="sim-btn" type="button" data-mode="js" aria-pressed="false">GET /assets/app.js (Asset)</button>
+                      <button class="sim-btn" type="button" data-mode="api" aria-pressed="false">GET /api/todos (API)</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 260" role="img" aria-label="Trace showing how prefix matching and try_files hand off React routes to the browser">
+                      <rect x="20" y="74" width="170" height="106" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                      <text x="105" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--edge-text)">Browser URL</text>
+                      <text id="q5-url" x="105" y="135" text-anchor="middle" font-size="12.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">/todos/42</text>
+
+                      <path d="M 190 127 L 245 127" stroke="var(--proxy)" stroke-width="2.5"/>
+
+                      <rect x="245" y="54" width="225" height="146" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                      <text x="357" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">gateway Prefix Check</text>
+                      <text id="q5-gw1" x="357" y="114" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink-muted)">/api/ (5 chars) → No</text>
+                      <text id="q5-gw2" x="357" y="142" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--static-text)">/ (1 char) → Wins!</text>
+                      <text id="q5-gw3" x="357" y="174" text-anchor="middle" font-size="11" fill="var(--ink-2)">Forwards to client:80</text>
+
+                      <path id="q5-w2" d="M 470 127 L 525 127" stroke="var(--static)" stroke-width="2.5"/>
+
+                      <rect id="q5-dest" x="525" y="42" width="275" height="172" rx="9" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2"/>
+                      <text id="q5-d1" x="662" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--static-text)">client:80 (try_files)</text>
+                      <text id="q5-d2" x="662" y="106" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">No file named /todos/42</text>
+                      <text id="q5-d3" x="662" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--static-text)">Returns /index.html (200)</text>
+                      <text id="q5-d4" x="662" y="168" text-anchor="middle" font-size="11" fill="var(--ink-2)">React reads URL → draws Todo #42</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q5-cap">
+                    <strong><code>/todos/42</code>:</strong> <code>gateway</code> routes via <code>/</code> to <code>client</code>; <code>try_files</code> falls back to <code>/index.html</code>, and React renders the page in Chrome.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q6 -->
+          <section class="topic-section" data-id="q6-proxypass-slash" data-title="Q6. proxy_pass Slash & /api/xyz/todos Check">
+            <div class="topic-eyebrow">Question 6 / Confirming Your Prefix Math</div>
+            <h2 class="topic-heading">Confirming Your <code>/xyz/</code> and <code>/api/xyz/todos</code> Examples</h2>
+
+            <div class="question-quote">
+              <strong>Your deduction:</strong> Adding <code>/</code> to <code>http://server:5000/</code> replaces the matched <code>location</code> prefix (so <code>location /xyz/</code> turns <code>/xyz/api/todos</code> into <code>/api/todos</code>). And <code>/api/xyz/todos</code> will never hit <code>location /xyz/</code>, right?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              <strong>You nailed all three!</strong> When <code>proxy_pass</code> ends with a URI (even <code>/</code>), Nginx replaces the matched prefix at the <em>start</em> of the request path—so <code>/xyz/api/todos</code> becomes <code>/api/todos</code>, while <code>/api/xyz/todos</code> never matches <code>location /xyz/</code> because prefix matches always anchor at index 0 (<code>^</code>).
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>Your 3 cases verified</h3>
+                <div class="table-frame">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Config + Incoming URI</th>
+                        <th>Matches <code>/xyz/</code>?</th>
+                        <th>Sent to <code>server:5000</code></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>location /api/</code> + <code>http://server:5000/;</code> + <code>/api/todos</code></td>
+                        <td>n/a (matches <code>/api/</code>)</td>
+                        <td><code>/todos</code> (strips <code>/api/</code> → 404)</td>
+                      </tr>
+                      <tr>
+                        <td><code>location /xyz/</code> + <code>http://server:5000/;</code> + <code>/xyz/api/todos</code></td>
+                        <td>Yes (starts with <code>/xyz/</code>)</td>
+                        <td><code>/api/todos</code> (strips <code>/xyz/</code> → 200!)</td>
+                      </tr>
+                      <tr>
+                        <td><code>location /xyz/</code> + <code>/api/xyz/todos</code></td>
+                        <td><strong>No!</strong> Starts with <code>/api/</code></td>
+                        <td>Falls to <code>/api/</code> or <code>/</code> instead</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Test Your 3 Examples Live</span>
+                    <div class="sim-btn-group" id="q6-toggle">
+                      <button class="sim-btn" type="button" data-mode="ex1" aria-pressed="true">1. /api/ + :5000/</button>
+                      <button class="sim-btn" type="button" data-mode="ex2" aria-pressed="false">2. /xyz/ + /xyz/api/todos</button>
+                      <button class="sim-btn" type="button" data-mode="ex3" aria-pressed="false">3. /api/xyz/todos</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 245" role="img" aria-label="Interactive verification of proxy_pass trailing slash and prefix anchoring">
+                      <rect x="24" y="54" width="220" height="132" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                      <text x="134" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--edge-text)">Incoming URI</text>
+                      <text id="q6-in" x="134" y="124" text-anchor="middle" font-size="13.5" font-family="var(--font-mono)" font-weight="700" fill="var(--ink)">/api/todos</text>
+                      <text id="q6-in-sub" x="134" y="154" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Matched: location /api/</text>
+
+                      <path d="M 244 120 L 300 120" stroke="var(--proxy)" stroke-width="2.5"/>
+
+                      <rect x="300" y="44" width="265" height="152" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                      <text id="q6-loc" x="432" y="76" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--proxy-text)">location /api/</text>
+                      <text id="q6-pp" x="432" y="108" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">proxy_pass http://server:5000/;</text>
+                      <text id="q6-op" x="432" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--warn-text)">Replaces /api/ → /</text>
+
+                      <path id="q6-w" d="M 565 120 L 620 120" stroke="var(--warn)" stroke-width="2.5"/>
+
+                      <rect id="q6-out-box" x="620" y="54" width="176" height="132" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+                      <text x="708" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Backend Sees</text>
+                      <text id="q6-out" x="708" y="124" text-anchor="middle" font-size="13.5" font-family="var(--font-mono)" font-weight="700" fill="var(--warn-text)">/todos (404)</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q6-cap">
+                    <strong>Case 1 confirmed:</strong> Trailing <code>/</code> strips <code>/api/</code>, sending <code>/todos</code> instead of <code>/api/todos</code>.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q7 -->
+          <section class="topic-section" data-id="q7-forwarded-headers" data-title="Q7. X-Forwarded-For & X-Forwarded-Proto">
+            <div class="topic-eyebrow">Question 7 / Proxy Headers</div>
+            <h2 class="topic-heading">What Do <code>X-Forwarded-For</code> and <code>X-Forwarded-Proto</code> Do?</h2>
+
+            <div class="question-quote">
+              <strong>Your question:</strong> What do <code>proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</code> and <code>proxy_set_header X-Forwarded-Proto $scheme;</code> actually do?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              When <code>gateway</code> opens a fresh internal HTTP connection to <code>server:5000</code>, Express sees <code>gateway</code>'s IP (<code>172.18.0.2</code>) and plain <code>http</code>—hiding who the visitor really is. <code>X-Forwarded-For</code> stamps the <strong>visitor's real IP</strong>, and <code>X-Forwarded-Proto</code> stamps whether the visitor arrived over <strong><code>https</code> or <code>http</code></strong>.
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>Line by line</h3>
+                <ul>
+                  <li><strong><code>X-Forwarded-For $proxy_add_x_forwarded_for</code>:</strong> Keeps any existing IP chain and appends <code>$remote_addr</code> (the visitor IP connecting to Nginx). Without it, Express sees only <code>172.18.0.2</code>—so logs and IP bans would punish your own gateway!</li>
+                  <li><strong><code>X-Forwarded-Proto $scheme</code>:</strong> Sends <code>"https"</code> or <code>"http"</code>. Since TLS ends at <code>gateway</code> and internal Docker traffic uses plain HTTP, Express needs this header to know the user actually used HTTPS (needed for <code>Secure</code> cookies and HTTPS redirect URLs).</li>
+                </ul>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Effect on Express: Without vs. With Headers</span>
+                    <div class="sim-btn-group" id="q7-toggle">
+                      <button class="sim-btn" type="button" data-mode="without" aria-pressed="true">Without Headers (Blind)</button>
+                      <button class="sim-btn" type="button" data-mode="with" aria-pressed="false">With X-Forwarded-*</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 245" role="img" aria-label="Comparison of what Express sees with and without X-Forwarded-For and X-Forwarded-Proto headers">
+                      <rect x="20" y="54" width="180" height="132" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                      <text x="110" y="88" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--edge-text)">Real Visitor</text>
+                      <text x="110" y="118" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">IP: 203.0.113.9</text>
+                      <text x="110" y="144" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--api-text)">Proto: https://</text>
+
+                      <path d="M 200 120 L 250 120" stroke="var(--edge)" stroke-width="2.5"/>
+
+                      <rect x="250" y="42" width="230" height="156" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                      <text x="365" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">gateway (172.18.0.2)</text>
+                      <text x="365" y="102" text-anchor="middle" font-size="11" fill="var(--ink-2)">Terminates TLS (:443)</text>
+                      <text id="q7-gw-s" x="365" y="138" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--warn-text)">Drops visitor IP &amp; scheme</text>
+                      <text x="365" y="168" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Talks HTTP to :5000</text>
+
+                      <path id="q7-w" d="M 480 120 L 535 120" stroke="var(--warn)" stroke-width="2.5"/>
+
+                      <rect id="q7-srv" x="535" y="42" width="265" height="156" rx="9" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+                      <text x="667" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Express Sees (req):</text>
+                      <text id="q7-ip" x="667" y="114" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--warn-text)">IP = 172.18.0.2 (Wrong!)</text>
+                      <text id="q7-pr" x="667" y="148" text-anchor="middle" font-size="12" font-family="var(--font-mono)" font-weight="700" fill="var(--warn-text)">Proto = http (Wrong!)</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q7-cap">
+                    <strong>Without forwarding headers:</strong> Express thinks every request comes from <code>172.18.0.2</code> over insecure <code>http</code>.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q8 -->
+          <section class="topic-section" data-id="q8-mcq-q2" data-title="Q8. Brief on Question 2 in MCQ.html">
+            <div class="topic-eyebrow">Question 8 / MCQ #2 Walkthrough</div>
+            <h2 class="topic-heading">Why <code>gateway</code> Must Be Added to <code>compose.yaml</code> &amp; <code>test-compose.yaml</code> (MCQ Question 2)</h2>
+
+            <div class="question-quote">
+              <strong>MCQ Question 2:</strong> <em>"Why should the new <code>gateway</code> container be added to <code>compose.yaml</code> and <code>test-compose.yaml</code> as well as <code>prod-compose.yaml</code>?"</em>
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              Your GitHub Actions CI runs Playwright E2E tests against <code>test-compose.yaml</code>. If <code>gateway</code> only exists in <code>prod-compose.yaml</code>, then Playwright tests the old <code>vite preview</code> container in CI—so any typo or trailing-slash bug in <code>gateway/nginx.conf</code> passes every check and crashes only after hitting EC2!
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>Why Option A is right (and why B/C/D are wrong)</h3>
+                <ul>
+                  <li><strong>Option A (Correct):</strong> <code>package.json</code>'s <code>test:e2e</code> boots <code>test-compose.yaml</code> and runs Playwright against <code>http://localhost:3000</code>. Putting <code>gateway</code> in <code>compose.yaml</code> (dev) and <code>test-compose.yaml</code> (CI) guarantees your local browser and CI tests go through the exact same Nginx proxy as EC2.</li>
+                  <li><strong>Option B (False):</strong> GHCR image builds don't read Compose files or require matching names across them.</li>
+                  <li><strong>Option C (False):</strong> Postgres inside <code>test-compose.yaml</code> only talks to Express, never Nginx.</li>
+                  <li><strong>Option D (False):</strong> Docker starts <code>127.0.0.11</code> automatically per Compose network—it doesn't count files.</li>
+                </ul>
+              </div>
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">CI Pipeline Parity: Prod-Only Gateway vs. Full Parity</span>
+                    <div class="sim-btn-group" id="q8-toggle">
+                      <button class="sim-btn" type="button" data-mode="prodonly" aria-pressed="true">Prod-Only Gateway (Risk!)</button>
+                      <button class="sim-btn" type="button" data-mode="parity" aria-pressed="false">All 3 Compose Files (Safe)</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 250" role="img" aria-label="Comparison of prod-only gateway versus adding gateway to dev test and prod compose files">
+                      <rect x="24" y="40" width="235" height="168" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                      <text x="141" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--edge-text)">CI Job: test-e2e</text>
+                      <text x="141" y="98" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">test-compose.yaml</text>
+                      <text id="q8-ci-target" x="141" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--warn-text)">Tests vite preview :3000</text>
+                      <text id="q8-ci-res" x="141" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--api-text)">CI: GREEN ✓ (Blind!)</text>
+
+                      <path d="M 259 124 L 325 124" stroke="var(--proxy)" stroke-width="2.5"/>
+
+                      <rect x="325" y="40" width="205" height="168" rx="8" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                      <text x="427" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">gateway/nginx.conf</text>
+                      <text id="q8-bug" x="427" y="118" text-anchor="middle" font-size="11" fill="var(--warn-text)">Has /todos trailing-slash bug</text>
+                      <text id="q8-mid" x="427" y="154" text-anchor="middle" font-size="11" fill="var(--ink-2)">Never tested before EC2!</text>
+
+                      <path id="q8-w2" d="M 530 124 L 585 124" stroke="var(--warn)" stroke-width="2.5"/>
+
+                      <rect id="q8-ec2" x="585" y="40" width="210" height="168" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+                      <text x="690" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">EC2 (prod-compose.yaml)</text>
+                      <text id="q8-ec2-s" x="690" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--warn-text)">Deploy Fails &amp; Rolls Back!</text>
+                      <text id="q8-ec2-n" x="690" y="162" text-anchor="middle" font-size="11" fill="var(--ink-2)">First time Nginx actually runs</text>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q8-cap">
+                    <strong>Without <code>gateway</code> in <code>test-compose.yaml</code>:</strong> CI passes by testing <code>vite preview</code>, leaving Nginx bugs invisible until production deploy.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q9 -->
+          <section class="topic-section" data-id="q9-cores-threads-1024" data-title="Q9. 1024, CPU Cores, Threads & Scaling">
+            <div class="topic-eyebrow">Question 9 / Hardware, OS Limits &amp; Nginx Workers</div>
+            <h2 class="topic-heading">Why <code>1024</code>? Does It Split Across Cores, and How Do Cores, Threads &amp; High-End CPUs Change Things?</h2>
+
+            <div class="question-quote">
+              <strong>Your assumptions &amp; questions:</strong> Is <code>1024</code> a benchmarked Nginx/core limit? Do high-end CPUs handle a single HTTP request better (and is that why Threadripper/EPYC have huge core counts)? Do cores have threads (or more than 2)? And does <code>1024</code> sit on 1 core instead of splitting <code>512 + 512</code> across 2 CPUs—or do you set <code>worker_processes 1024</code>?
+            </div>
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              <code>1024</code> is <strong>not</strong> a CPU power limit—it comes from Linux's classic default open-file limit (<code>ulimit -n 1024</code>), because every socket is a file descriptor. You set <code>worker_processes auto;</code> (one process per core—<strong>never</strong> <code>1024</code>!), and <code>worker_connections 1024</code> multiplies <strong>per worker</strong> (2 CPUs = <code>2 × 1024 = 2048</code> total sockets, not <code>512 + 512</code>).
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>1. Where <code>1024</code> actually came from (and whether you must keep it)</h3>
+                <p>
+                  In Unix/Linux, every TCP socket takes one slot in a process's <strong>file descriptor table</strong>. Many Linux distros and containers historically ship with a default soft limit of <code>1024</code> open files per process (<code>ulimit -n</code>). The Nginx sample config chose <code>1024</code> simply so Nginx won't crash out of the box—not because a CPU core maxes out at 1,024!
+                </p>
+                <p>
+                  <strong>You do NOT have to stay at 1024:</strong> An idle HTTP keep-alive connection uses ~2–4 KB of RAM and almost zero CPU. Once you raise the container's file limit (<code>ulimit -n</code>), even a modest CPU core can easily hold <strong>10,000–50,000+ connections</strong>.
+                </p>
+
+                <h3>2. Fixing the <code>worker_processes</code> vs. <code>worker_connections</code> trap</h3>
+                <ul>
+                  <li><strong><code>worker_processes auto;</code></strong> (top of <code>nginx.conf</code>): Spawns <strong>1 Nginx worker OS process per CPU core/vCPU</strong> (e.g., 1, 2, 8, or 64—never <code>1024</code>, which would spawn 1,024 competing processes!).</li>
+                  <li><strong><code>worker_connections 1024;</code></strong> (inside <code>events {}</code>): Applies <strong>per worker</strong>, NOT divided across cores. So 1 core = <code>1 × 1024 = 1,024</code>; 2 cores = <code>2 × 1024 = 2,048</code>; 16 cores = <code>16 × 1024 = 16,384</code>!</li>
+                </ul>
+
+                <h3>3. High-end vs. low-end CPUs, Threadripper/EPYC, and Cores vs. Threads</h3>
+                <ul>
+                  <li><strong>Single-core speed DOES matter for active work:</strong> An idle socket uses almost no CPU, but when a user hits TLS handshake, <code>gzip</code>, or heavy routing, a stronger core (higher clock, bigger cache, modern AES/SHA crypto instructions) finishes each request much faster.</li>
+                  <li><strong>Why Threadripper / EPYC pack massive cores:</strong> Web servers handle thousands of <em>independent</em> users simultaneously—not one single game loop. More cores let you run more Nginx workers, Node API workers, Postgres queries, and Docker containers in parallel at the same time.</li>
+                  <li><strong>Physical cores vs. hardware threads (SMT):</strong> A <strong>core</strong> is the real silicon execution engine; a <strong>hardware thread</strong> (Intel Hyper-Threading / AMD SMT) is a virtual slot letting one core juggle 2 instruction streams when one pauses waiting on RAM. Standard x86 Ryzen/EPYC cores have <strong>2 threads/core</strong>, specialized chips like <strong>IBM POWER9/10</strong> have <strong>4 or 8 threads/core</strong>, while cloud ARM chips (AWS <strong>Graviton</strong>) and Intel E-cores use <strong>1 thread/core</strong>. Higher-end CPUs have both stronger cores and more of them.</li>
+                </ul>
+              </div>
+
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Hardware &amp; Nginx Scaling Visualizer</span>
+                    <div class="sim-btn-group" id="q9-toggle">
+                      <button class="sim-btn" type="button" data-mode="scale" aria-pressed="true">1. 1 vs 2 CPUs (Not 512+512)</button>
+                      <button class="sim-btn" type="button" data-mode="smt" aria-pressed="false">2. Core vs Threads (SMT)</button>
+                      <button class="sim-btn" type="button" data-mode="ulimit" aria-pressed="false">3. Why 1024 (ulimit -n)</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 285" role="img" aria-label="Diagram explaining Nginx worker scaling across CPU cores, physical cores versus SMT hardware threads, and ulimit 1024">
+                      <!-- View 1: 1 CPU vs 2 CPUs -->
+                      <g id="q9-v1">
+                        <rect x="20" y="24" width="372" height="236" rx="9" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+                        <text x="206" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">1 CPU Core (worker_processes 1)</text>
+                        <rect x="44" y="74" width="324" height="106" rx="8" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="206" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">Nginx Worker #1 (Core 0)</text>
+                        <text x="206" y="132" text-anchor="middle" font-size="12" font-family="var(--font-mono)" fill="var(--ink)">worker_connections 1024;</text>
+                        <text x="206" y="158" text-anchor="middle" font-size="11.5" fill="var(--ink-2)">Owns its own 1,024 socket slots</text>
+                        <rect x="44" y="196" width="324" height="44" rx="7" fill="var(--surface-2)" stroke="var(--line)"/>
+                        <text x="206" y="223" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--proxy-text)">Total = 1 × 1,024 = 1,024 sockets</text>
+
+                        <rect x="424" y="24" width="376" height="236" rx="9" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                        <text x="612" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="var(--api-text)">2 CPU Cores (worker_processes auto)</text>
+                        <rect x="444" y="74" width="160" height="106" rx="8" fill="var(--surface)" stroke="var(--api)" stroke-width="1.5"/>
+                        <text x="524" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">Worker #1</text>
+                        <text x="524" y="128" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">1,024 slots</text>
+                        <text x="524" y="154" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)">(NOT 512!)</text>
+
+                        <rect x="620" y="74" width="160" height="106" rx="8" fill="var(--surface)" stroke="var(--api)" stroke-width="1.5"/>
+                        <text x="700" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">Worker #2</text>
+                        <text x="700" y="128" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">1,024 slots</text>
+                        <text x="700" y="154" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)">(NOT 512!)</text>
+
+                        <rect x="444" y="196" width="336" height="44" rx="7" fill="var(--surface)" stroke="var(--api)"/>
+                        <text x="612" y="223" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--api-text)">Total = 2 × 1,024 = 2,048 sockets!</text>
+                      </g>
+
+                      <!-- View 2: Physical Core vs Threads -->
+                      <g id="q9-v2" style="display:none;">
+                        <rect x="20" y="24" width="465" height="236" rx="9" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2"/>
+                        <text x="252" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--static-text)">1 Physical Core (Real Silicon Execution Engine)</text>
+                        <rect x="44" y="72" width="198" height="72" rx="7" fill="var(--surface)" stroke="var(--static)"/>
+                        <text x="143" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Thread 0 (vCPU 0)</text>
+                        <text x="143" y="124" text-anchor="middle" font-size="11" fill="var(--ink-2)">Runs while Thread 1 waits</text>
+
+                        <rect x="262" y="72" width="198" height="72" rx="7" fill="var(--surface)" stroke="var(--static)"/>
+                        <text x="361" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Thread 1 (vCPU 1)</text>
+                        <text x="361" y="124" text-anchor="middle" font-size="11" fill="var(--ink-2)">Shares core's ALUs &amp; L1 cache</text>
+
+                        <rect x="44" y="160" width="416" height="78" rx="7" fill="var(--surface-2)" stroke="var(--line)"/>
+                        <text x="252" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Shared Silicon: ALUs + L1/L2 Cache + Crypto (AES/SHA)</text>
+                        <text x="252" y="214" text-anchor="middle" font-size="11" fill="var(--ink-2)">2 threads ≠ 2× speed (~15–30% gain); 1 physical core beats 2 shared vCPUs</text>
+
+                        <rect x="505" y="24" width="295" height="236" rx="9" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+                        <text x="652" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Threads per Core by CPU</text>
+                        <text x="525" y="92" font-size="11.5" font-weight="700" fill="var(--api-text)">• AWS Graviton / E-cores:</text>
+                        <text x="537" y="112" font-size="11" fill="var(--ink-2)">1 thread/core (No SMT)</text>
+                        <text x="525" y="146" font-size="11.5" font-weight="700" fill="var(--proxy-text)">• Ryzen / Threadripper / EPYC:</text>
+                        <text x="537" y="166" font-size="11" fill="var(--ink-2)">2 threads/core (SMT-2)</text>
+                        <text x="525" y="200" font-size="11.5" font-weight="700" fill="var(--static-text)">• IBM POWER9 / POWER10:</text>
+                        <text x="537" y="220" font-size="11" fill="var(--ink-2)">4 or 8 threads/core (SMT-4/8)</text>
+                      </g>
+
+                      <!-- View 3: Where 1024 comes from (ulimit -n) -->
+                      <g id="q9-v3" style="display:none;">
+                        <rect x="20" y="24" width="780" height="236" rx="9" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+                        <text x="410" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Why Nginx Sample Uses 1024: Linux Per-Process File Descriptor Limit (ulimit -n)</text>
+
+                        <rect x="44" y="76" width="350" height="158" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+                        <text x="219" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--warn-text)">Default Linux Limit: 1024 FDs</text>
+                        <text x="64" y="136" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">fd 0..2  → stdin, stdout, stderr</text>
+                        <text x="64" y="160" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">fd 3..N  → open logs + TCP sockets</text>
+                        <text x="64" y="190" font-size="11" fill="var(--ink-2)">Nginx picked 1024 so it won't hit EMFILE errors</text>
+                        <text x="64" y="210" font-size="11" fill="var(--warn-text)">("Too many open files") on fresh Linux boxes.</text>
+
+                        <path d="M 394 155 L 444 155" stroke="var(--api)" stroke-width="2.5"/>
+
+                        <rect x="444" y="76" width="332" height="158" rx="8" fill="var(--api-soft)" stroke="var(--api)" stroke-width="2"/>
+                        <text x="610" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--api-text)">Production Tuning (Optional)</text>
+                        <text x="464" y="138" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">worker_rlimit_nofile 65535;</text>
+                        <text x="464" y="162" font-size="11.5" font-family="var(--font-mono)" fill="var(--ink)">worker_connections 8192;</text>
+                        <text x="464" y="192" font-size="11" fill="var(--ink-2)">Idle sockets cost ~2–4 KB RAM each.</text>
+                        <text x="464" y="212" font-size="11" fill="var(--api-text)">CPU speed matters for TLS + gzip + high RPS!</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q9-cap">
+                    <strong>Per-worker, not divided:</strong> <code>worker_connections 1024</code> belongs to <em>each</em> worker process—so 2 CPU cores with <code>worker_processes auto;</code> gives <code>2 × 1,024 = 2,048</code> total concurrent sockets.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Q10 -->
+          <section class="topic-section" data-id="q10-tls-detail" data-title="Q10. TLS in Detail: Handshake, Certs & Nginx">
+            <div class="topic-eyebrow">Question 10 / Cryptography &amp; Edge Termination</div>
+            <h2 class="topic-heading">TLS in Detail: Handshake, Certificates, Asymmetric vs. Symmetric Keys &amp; Gateway Termination</h2>
+
+            <div class="short-answer">
+              <span class="sa-label">Short answer</span>
+              <strong>TLS</strong> (Transport Layer Security—the "S" in <code>https://</code>) encrypts HTTP bytes, blocks tampering, and proves your server owns <code>s3nsh1-dev.online</code>. During the handshake, slow <strong>asymmetric keys + a CA-signed certificate</strong> agree on a <strong>shared symmetric session key</strong>, and Nginx then uses that fast key to encrypt all traffic—ending TLS at <code>gateway</code> so <code>client</code> and <code>server</code> stay plain internal HTTP.
+            </div>
+
+            <div class="split-stage">
+              <div class="split-prose">
+                <h3>1. What TLS actually guarantees (3 jobs)</h3>
+                <ul>
+                  <li><strong>Encryption (Privacy):</strong> Public Wi-Fi, ISPs, and hops before EC2 see random ciphertext instead of Todo data, tokens, or passwords.</li>
+                  <li><strong>Integrity (Tamper check):</strong> Every encrypted record carries an authentication tag (AEAD)—flipping 1 bit in transit breaks verification immediately.</li>
+                  <li><strong>Identity (Authentication):</strong> A certificate signed by a trusted <strong>Certificate Authority (CA)</strong> like Let's Encrypt proves <code>3.7.136.55</code> truly controls <code>s3nsh1-dev.online</code>. (Self-signed certs—like your Nana exercise—encrypt data, but browsers show a warning because no CA vouched for them.)</li>
+                </ul>
+
+                <h3>2. Why TLS uses BOTH asymmetric and symmetric crypto</h3>
+                <ul>
+                  <li><strong>Step A — Handshake (Asymmetric + ECDHE, once per connection):</strong> Server sends its public certificate chain (<code>fullchain.pem</code>) and signs the handshake using its secret <strong>private key</strong> (<code>privkey.pem</code>—never leaves EC2!). Both sides mix ephemeral ECDHE key shares to derive the exact same <strong>shared session key</strong> without ever sending that key over the wire. In <strong>TLS 1.3</strong>, this takes just <strong>1 round trip (1-RTT)</strong> (vs. 2-RTT in TLS 1.2).</li>
+                  <li><strong>Step B — HTTP Traffic (Symmetric AES-GCM / ChaCha20, super fast):</strong> Every <code>GET /api/todos</code> and response is encrypted with that shared symmetric key using hardware CPU instructions.</li>
+                </ul>
+
+                <h3>3. TLS Termination at <code>gateway</code> + Let's Encrypt ACME</h3>
+                <p>
+                  <code>gateway</code> accepts HTTPS on <code>:443</code>, decrypts the request using its mounted cert + key, adds <code>X-Forwarded-Proto: https</code>, and forwards plain HTTP over the private Docker network to <code>client:80</code> and <code>server:5000</code>. To earn the cert, <strong>Certbot</strong> proves domain ownership (ACME HTTP-01) by placing a random challenge file at <code>/.well-known/acme-challenge/&lt;token&gt;</code> that Let's Encrypt fetches over port <code>80</code>.
+                </p>
+
+                <div class="code-snippet">
+                  <div class="code-header">
+                    <span class="code-file">Stage 6 gateway TLS server block preview</span>
+                    <button class="copy-btn" type="button">Copy</button>
+                  </div>
+                  <pre><code><span class="tok-kw">server</span> {
+    <span class="tok-kw">listen</span> <span class="tok-val">443 ssl</span>;
+    <span class="tok-kw">server_name</span> <span class="tok-val">s3nsh1-dev.online</span>;
+
+    <span class="tok-kw">ssl_certificate</span>     <span class="tok-val">/etc/letsencrypt/live/s3nsh1-dev.online/fullchain.pem</span>;
+    <span class="tok-kw">ssl_certificate_key</span> <span class="tok-val">/etc/letsencrypt/live/s3nsh1-dev.online/privkey.pem</span>;
+    <span class="tok-kw">ssl_protocols</span>       <span class="tok-val">TLSv1.2 TLSv1.3</span>;
+}</code></pre>
+                </div>
+              </div>
+
+              <div class="split-visual">
+                <figure class="diagram-figure">
+                  <div class="diagram-toolbar">
+                    <span class="diagram-title">Mechanism: Inside TLS 1.3, Gateway Termination &amp; ACME</span>
+                    <div class="sim-btn-group" id="q10-toggle">
+                      <button class="sim-btn" type="button" data-mode="handshake" aria-pressed="true">1. TLS 1.3 Handshake</button>
+                      <button class="sim-btn" type="button" data-mode="term" aria-pressed="false">2. TLS Termination</button>
+                      <button class="sim-btn" type="button" data-mode="acme" aria-pressed="false">3. Let's Encrypt ACME</button>
+                    </div>
+                  </div>
+                  <div class="diagram-scroll">
+                    <svg viewBox="0 0 820 295" role="img" aria-label="Diagram showing TLS 1.3 handshake, gateway TLS termination, and Let's Encrypt ACME validation">
+                      <defs>
+                        <marker id="m10-edge" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--edge)"/></marker>
+                        <marker id="m10-proxy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--proxy)"/></marker>
+                        <marker id="m10-api" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L8 5 L0 8.5Z" fill="var(--api)"/></marker>
+                      </defs>
+
+                      <!-- View 1: TLS 1.3 Handshake -->
+                      <g id="q10-v1">
+                        <rect x="24" y="24" width="180" height="245" rx="9" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                        <text x="114" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--edge-text)">Browser</text>
+                        <text x="114" y="80" text-anchor="middle" font-size="11" fill="var(--ink-2)">Has trusted CA roots</text>
+                        <rect x="38" y="182" width="152" height="68" rx="6" fill="var(--surface)" stroke="var(--api)"/>
+                        <text x="114" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="var(--api-text)">Derives Shared</text>
+                        <text x="114" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="var(--api-text)">Symmetric Key K</text>
+
+                        <rect x="596" y="24" width="200" height="245" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="696" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--proxy-text)">gateway (:443)</text>
+                        <text x="696" y="78" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--ink-2)">fullchain.pem (public)</text>
+                        <text x="696" y="96" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--warn-text)">privkey.pem (secret!)</text>
+                        <rect x="610" y="182" width="172" height="68" rx="6" fill="var(--surface)" stroke="var(--api)"/>
+                        <text x="696" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="var(--api-text)">Derives Identical</text>
+                        <text x="696" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="var(--api-text)">Symmetric Key K</text>
+
+                        <!-- Arrow 1 -->
+                        <path d="M 204 72 L 592 72" stroke="var(--edge)" stroke-width="2.5" marker-end="url(#m10-edge)"/>
+                        <text x="398" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--edge-text)">1. ClientHello + Browser ECDHE Key Share</text>
+
+                        <!-- Arrow 2 -->
+                        <path d="M 592 128 L 204 128" stroke="var(--proxy)" stroke-width="2.5" marker-end="url(#m10-proxy)"/>
+                        <text x="398" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--proxy-text)">2. ServerHello + Key Share + Cert + Signature (privkey)</text>
+                        <text x="398" y="148" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">Browser checks Let's Encrypt signature &amp; hostname s3nsh1-dev.online</text>
+
+                        <!-- Arrow 3 -->
+                        <path d="M 204 216 L 592 216" stroke="var(--api)" stroke-width="3" marker-end="url(#m10-api)"/>
+                        <text x="398" y="204" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">3. Encrypted HTTP (AES-GCM / ChaCha20 with Key K)</text>
+                        <text x="398" y="236" text-anchor="middle" font-size="11" fill="var(--ink-2)">TLS 1.3 completes Steps 1–2 in 1 Round Trip (1-RTT)</text>
+                      </g>
+
+                      <!-- View 2: TLS Termination -->
+                      <g id="q10-v2" style="display:none;">
+                        <rect x="20" y="75" width="150" height="125" rx="8" fill="var(--edge-soft)" stroke="var(--edge)" stroke-width="2"/>
+                        <text x="95" y="114" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--edge-text)">Visitor</text>
+                        <text x="95" y="138" text-anchor="middle" font-size="11" fill="var(--ink)">Public Internet</text>
+                        <text x="95" y="162" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--api-text)">HTTPS :443</text>
+
+                        <path d="M 170 137 L 265 137" stroke="var(--api)" stroke-width="3" marker-end="url(#m10-api)"/>
+                        <text x="217" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="var(--api-text)">TLS Encrypted</text>
+
+                        <rect x="270" y="38" width="245" height="206" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="392" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--proxy-text)">gateway (Terminates TLS)</text>
+                        <text x="392" y="96" text-anchor="middle" font-size="11" fill="var(--ink)">Decrypts HTTPS using privkey.pem</text>
+                        <text x="392" y="122" text-anchor="middle" font-size="11" fill="var(--ink-2)">Enforces rate limit, CSP, gzip</text>
+                        <rect x="290" y="142" width="205" height="44" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+                        <text x="392" y="168" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--proxy-text)">X-Forwarded-Proto: https</text>
+                        <text x="392" y="218" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)">Certs mounted :ro on gateway only</text>
+
+                        <path d="M 515 102 L 605 82" stroke="var(--static)" stroke-width="2"/>
+                        <path d="M 515 178 L 605 202" stroke="var(--api)" stroke-width="2"/>
+
+                        <rect x="610" y="42" width="190" height="84" rx="8" fill="var(--static-soft)" stroke="var(--static)"/>
+                        <text x="705" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="var(--static-text)">client :80 (Internal)</text>
+                        <text x="705" y="98" text-anchor="middle" font-size="11" fill="var(--ink-2)">Plain HTTP — zero certs</text>
+
+                        <rect x="610" y="160" width="190" height="84" rx="8" fill="var(--api-soft)" stroke="var(--api)"/>
+                        <text x="705" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="var(--api-text)">server :5000 (Internal)</text>
+                        <text x="705" y="216" text-anchor="middle" font-size="11" fill="var(--ink-2)">Plain HTTP — zero certs</text>
+                      </g>
+
+                      <!-- View 3: Let's Encrypt ACME -->
+                      <g id="q10-v3" style="display:none;">
+                        <rect x="24" y="34" width="230" height="218" rx="9" fill="var(--static-soft)" stroke="var(--static)" stroke-width="2"/>
+                        <text x="139" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="var(--static-text)">Let's Encrypt CA</text>
+                        <text x="139" y="102" text-anchor="middle" font-size="11" fill="var(--ink)">1. Asks DNS for s3nsh1-dev.online</text>
+                        <text x="139" y="126" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--static-text)">→ 3.7.136.55</text>
+                        <text x="139" y="164" text-anchor="middle" font-size="11" fill="var(--ink)">2. HTTP GET challenge token</text>
+                        <text x="139" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--api-text)">3. Issues signed 90-day cert!</text>
+
+                        <path d="M 254 115 L 430 115" stroke="var(--edge)" stroke-width="2.5" marker-end="url(#m10-edge)"/>
+                        <text x="342" y="102" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--edge-text)">GET /.well-known/acme-challenge/xyz</text>
+
+                        <path d="M 430 175 L 254 175" stroke="var(--api)" stroke-width="2.5" marker-end="url(#m10-api)"/>
+                        <text x="342" y="162" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--api-text)">200 OK (Token matches!)</text>
+
+                        <rect x="434" y="34" width="362" height="218" rx="9" fill="var(--proxy-soft)" stroke="var(--proxy)" stroke-width="2"/>
+                        <text x="615" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="var(--proxy-text)">Your EC2 Host (3.7.136.55)</text>
+                        <text x="615" y="98" text-anchor="middle" font-size="11" fill="var(--ink)">Certbot generates privkey.pem on EC2 (never leaves!)</text>
+                        <text x="615" y="124" text-anchor="middle" font-size="11" fill="var(--ink-2)">Places proof token on port 80 for gateway to serve</text>
+                        <rect x="458" y="148" width="314" height="78" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+                        <text x="615" y="176" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--api-text)">/etc/letsencrypt/live/s3nsh1-dev.online/</text>
+                        <text x="615" y="202" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink)">fullchain.pem + privkey.pem → mounted :ro</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption class="diagram-caption" id="q10-cap">
+                    <strong>TLS 1.3 handshake:</strong> Asymmetric keys + certificate prove server identity and derive a shared symmetric key <code>K</code> in one round trip—then fast symmetric encryption protects all HTTP traffic.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <footer class="lesson-footer">
+            <div class="footer-left">
+              <button class="btn-complete" id="complete-btn" type="button" aria-pressed="false">
+                <span aria-hidden="true">✓</span>
+                <span id="complete-label">Mark Question Reviewed</span>
+              </button>
+              <span class="key-hint">Keys: [ Prev · ] Next</span>
+            </div>
+
+            <div class="nav-buttons">
+              <button class="btn-nav" id="prev-btn" type="button" disabled>&larr; Previous</button>
+              <button class="btn-nav primary" id="next-btn" type="button">Next Question &rarr;</button>
+            </div>
+          </footer>
+        </article>
+
+        <div class="status-announcer" id="status-announcer" aria-live="polite"></div>
+      </main>
+    </div>
 
     <script>
       (function () {
         "use strict";
+
+        const STORAGE_KEY = "learning-ai:reverse-proxy:disposable-qa-s01";
+        const SIDEBAR_KEY = "learning_disposable_sidebar_collapsed";
         const THEME_KEY = "learning_color_scheme";
+
+        const topicSections = Array.from(document.querySelectorAll(".topic-section"));
+        const topicIds = topicSections.map((s) => s.dataset.id);
+
+        let state = { current: topicIds[0], done: [] };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.done)) {
+              state.done = parsed.done.filter((id) => topicIds.includes(id));
+            }
+            if (parsed && topicIds.includes(parsed.current)) {
+              state.current = parsed.current;
+            }
+          }
+        } catch (e) {}
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+        }
+
+        const shell = document.getElementById("shell");
+        const topbar = document.getElementById("topbar");
+        const navContainer = document.getElementById("topic-nav-container");
+        const progressBar = document.getElementById("progress-bar");
+        const progressText = document.getElementById("progress-text");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const completeBtn = document.getElementById("complete-btn");
+        const completeLabel = document.getElementById("complete-label");
+        const announcer = document.getElementById("status-announcer");
+        const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
+        const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
+        const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+        const helpToggle = document.getElementById("help-toggle");
+        const helpPanel = document.getElementById("help-panel");
         const themeSelect = document.getElementById("theme-select");
         const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+
+        function syncTopbarHeight() {
+          document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
+        }
+        syncTopbarHeight();
+        if ("ResizeObserver" in window) {
+          new ResizeObserver(syncTopbarHeight).observe(topbar);
+        }
 
         function applyTheme(choice) {
           const val = choice === "light" || choice === "dark" ? choice : "system";
@@ -522,8 +2188,6 @@
           if (e.key === THEME_KEY) applyTheme(e.newValue || "system");
         });
 
-        const helpToggle = document.getElementById("help-toggle");
-        const helpPanel = document.getElementById("help-panel");
         helpToggle.addEventListener("click", () => helpPanel.showModal());
         if (!("closedBy" in HTMLDialogElement.prototype)) {
           const outside = (e) => {
@@ -536,6 +2200,341 @@
             if (pressedOutside && outside(e)) helpPanel.close();
           });
         }
+
+        try {
+          if (localStorage.getItem(SIDEBAR_KEY) === "true") {
+            shell.classList.add("sidebar-collapsed");
+            sidebarToggleBtn.setAttribute("aria-expanded", "false");
+          }
+        } catch (e) {}
+
+        sidebarToggleBtn.addEventListener("click", () => {
+          if (window.innerWidth <= 860) {
+            const open = shell.classList.toggle("sidebar-open");
+            sidebarToggleBtn.setAttribute("aria-expanded", String(open));
+          } else {
+            const collapsed = shell.classList.toggle("sidebar-collapsed");
+            sidebarToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+            try { localStorage.setItem(SIDEBAR_KEY, String(collapsed)); } catch (e) {}
+          }
+        });
+        sidebarCloseBtn.addEventListener("click", () => {
+          if (window.innerWidth <= 860) {
+            shell.classList.remove("sidebar-open");
+            sidebarToggleBtn.setAttribute("aria-expanded", "false");
+          } else {
+            shell.classList.add("sidebar-collapsed");
+            sidebarToggleBtn.setAttribute("aria-expanded", "false");
+            try { localStorage.setItem(SIDEBAR_KEY, "true"); } catch (e) {}
+          }
+        });
+        sidebarBackdrop.addEventListener("click", () => {
+          shell.classList.remove("sidebar-open");
+          sidebarToggleBtn.setAttribute("aria-expanded", "false");
+        });
+
+        topicSections.forEach((sec, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "topic-nav-btn";
+          btn.dataset.id = sec.dataset.id;
+
+          const num = document.createElement("span");
+          num.className = "topic-num";
+          num.textContent = String(idx);
+
+          const title = document.createElement("span");
+          title.className = "topic-nav-title";
+          title.textContent = sec.dataset.title || `Q${idx}`;
+
+          const icon = document.createElement("span");
+          icon.className = "topic-check-icon";
+          icon.textContent = "✓";
+
+          btn.append(num, title, icon);
+          btn.addEventListener("click", () => {
+            navigate(sec.dataset.id, true);
+            if (window.innerWidth <= 860) shell.classList.remove("sidebar-open");
+          });
+          navContainer.appendChild(btn);
+        });
+
+        function renderProgress() {
+          const total = topicIds.length;
+          const count = state.done.length;
+          progressText.textContent = `${count} / ${total} complete`;
+          progressBar.style.width = `${Math.round((count / total) * 100)}%`;
+          navContainer.querySelectorAll(".topic-nav-btn").forEach((btn) => {
+            btn.classList.toggle("completed", state.done.includes(btn.dataset.id));
+          });
+        }
+
+        function navigate(id, announce) {
+          if (!topicIds.includes(id)) return;
+          state.current = id;
+          saveState();
+          topicSections.forEach((sec) => {
+            const active = sec.dataset.id === id;
+            sec.classList.toggle("active", active);
+            if (active && announce) {
+              const h = sec.querySelector(".topic-heading");
+              if (h) announcer.textContent = h.textContent;
+            }
+          });
+          navContainer.querySelectorAll(".topic-nav-btn").forEach((btn) => {
+            const active = btn.dataset.id === id;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-current", active ? "step" : "false");
+          });
+          const isDone = state.done.includes(id);
+          completeBtn.classList.toggle("completed", isDone);
+          completeBtn.setAttribute("aria-pressed", String(isDone));
+          completeLabel.textContent = isDone ? "Reviewed ✓" : "Mark Question Reviewed";
+          const idx = topicIds.indexOf(id);
+          prevBtn.disabled = idx === 0;
+          nextBtn.disabled = idx === topicIds.length - 1;
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
+        completeBtn.addEventListener("click", () => {
+          const id = state.current;
+          if (state.done.includes(id)) state.done = state.done.filter((x) => x !== id);
+          else state.done.push(id);
+          saveState();
+          renderProgress();
+          navigate(id, false);
+        });
+
+        prevBtn.addEventListener("click", () => {
+          const idx = topicIds.indexOf(state.current);
+          if (idx > 0) navigate(topicIds[idx - 1], true);
+        });
+        nextBtn.addEventListener("click", () => {
+          const idx = topicIds.indexOf(state.current);
+          if (idx < topicIds.length - 1) navigate(topicIds[idx + 1], true);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (helpPanel.open || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+          const idx = topicIds.indexOf(state.current);
+          if (e.key === "]" && idx < topicIds.length - 1) navigate(topicIds[idx + 1], true);
+          else if (e.key === "[" && idx > 0) navigate(topicIds[idx - 1], true);
+        });
+
+        document.querySelectorAll(".copy-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const code = btn.closest(".code-snippet").querySelector("pre code");
+            if (!code) return;
+            try {
+              await navigator.clipboard.writeText(code.textContent);
+              btn.textContent = "Copied!";
+            } catch (e) {
+              btn.textContent = "Failed";
+            }
+            setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+          });
+        });
+
+        function bindToggle(groupId, fn) {
+          const btns = Array.from(document.querySelectorAll(`#${groupId} .sim-btn`));
+          btns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+              btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+              fn(btn);
+            });
+          });
+        }
+
+        // Q0
+        bindToggle("q0-toggle", (b) => {
+          const flow = b.dataset.mode === "flow";
+          document.getElementById("q0-uri-view").style.display = flow ? "none" : "block";
+          document.getElementById("q0-flow-view").style.display = flow ? "block" : "none";
+          document.getElementById("q0-flow-view").setAttribute("opacity", flow ? "1" : "0");
+          document.getElementById("q0-cap").innerHTML = flow
+            ? "<strong>Event-driven handoff:</strong> DNS resolves the IP, Nginx wakes on port <code>443</code>, serves <code>index.html</code> for unknown paths, and React handles routes in the browser."
+            : "<strong>URI = Path + Query:</strong> When a browser hits <code>https://s3nsh1-dev.online/api/todos?done=true</code>, Nginx routes on <code>/api/todos</code>.";
+        });
+
+        // Q1
+        bindToggle("q1-toggle", (b) => {
+          const single = b.dataset.mode === "single";
+          document.getElementById("q1-hdr").textContent = single
+            ? "gateway/nginx.conf (Owns the entire config in one clean file — best for Docker gateways)"
+            : "/etc/nginx/nginx.conf (Base image global settings + include conf.d/*.conf)";
+          document.getElementById("q1-b1-t").textContent = single ? "events { ... }" : "conf.d/todo.conf";
+          document.getElementById("q1-b1-s").textContent = single ? "worker_connections 1024" : "server { s3nsh1-dev.online }";
+          document.getElementById("q1-b1-s2").textContent = single ? "Visible at top of file" : "Delete file = remove site";
+          document.getElementById("q1-b2-t").textContent = single ? "http { ... }" : "conf.d/blog.conf";
+          document.getElementById("q1-b2-s").textContent = single ? "upstreams, gzip, limit_req" : "server { blog.example.com }";
+          document.getElementById("q1-b2-s2").textContent = single ? "No hidden defaults" : "Independent team file";
+          document.getElementById("q1-b3-t").textContent = single ? "server { location / }" : "conf.d/admin.conf";
+          document.getElementById("q1-b3-s").textContent = single ? "/api/ → server, / → client" : "server { admin.internal }";
+          document.getElementById("q1-b3-s2").textContent = single ? "Single file to maintain" : "Zero merge conflicts";
+          document.getElementById("q1-cap").innerHTML = single
+            ? "<strong>Single-file <code>gateway/nginx.conf</code>:</strong> Ideal for a dedicated reverse proxy container—every rule is explicit in one place."
+            : "<strong>Modular hosts:</strong> On a shared VM running multiple domains, separate <code>conf.d/*.conf</code> files let you add or remove one site without touching <code>nginx.conf</code>.";
+        });
+
+        // Q2
+        bindToggle("q2-toggle", (b) => {
+          const rl = b.dataset.mode === "ratelimit";
+          document.getElementById("q2-v1").style.display = rl ? "none" : "block";
+          document.getElementById("q2-v2").style.display = rl ? "block" : "none";
+          document.getElementById("q2-cap").innerHTML = rl
+            ? "<strong><code>limit_req_zone</code>:</strong> Tracks request speed per IP in shared RAM so scraper spikes get <code>429</code> without starving normal users or Express."
+            : "<strong><code>worker_connections 1024</code>:</strong> Configures how many open sockets the OS event loop handles per worker process—it has nothing to do with rate limiting individual users.";
+        });
+
+        // Q3
+        bindToggle("q3-toggle", (b) => {
+          const sp = b.dataset.mode === "split";
+          document.getElementById("q3-v1").style.display = sp ? "none" : "block";
+          document.getElementById("q3-v2").style.display = sp ? "block" : "none";
+          document.getElementById("q3-cap").innerHTML = sp
+            ? "<strong>1 vs. 2 containers:</strong> 1 Nginx is fine for tiny static apps; 2 containers separate TLS/proxy changes from React builds and let <code>client</code> change freely."
+            : "<strong>Base image inheritance:</strong> <code>nginx:stable-alpine</code> ships both <code>nginx.conf</code> and a default <code>conf.d/default.conf</code>—you overwrite only what you need.";
+        });
+
+        // Q4
+        const q4Data = {
+          env: { uri: "/ . e n v", ok: false, t: 'MATCHES "/." at index 0 → deny all; (403 Forbidden)', s: 'Slash "/" followed directly by literal "." stops the probe at the gateway.', c: '<strong><code>/.env</code> matches <code>/\\.</code>:</strong> Position 0 is <code>/</code> and position 1 is <code>.</code>, so Nginx triggers <code>deny all;</code> immediately.' },
+          git: { uri: "/ . g i t / H E A D", ok: false, t: 'MATCHES "/." at index 0 → deny all; (403 Forbidden)', s: 'Blocks /.git/HEAD, /.git/config, and every file inside /.git/.', c: '<strong><code>/.git/HEAD</code> matches <code>/\\.</code>:</strong> Without this, scanners can read exposed dotfiles or hit SPA fallback.' },
+          sub: { uri: "/ a p i / . e n v . b a k", ok: false, t: 'MATCHES "/." inside path → deny all; (403 Forbidden)', s: 'No ^ anchor means /\\. catches dotfiles in nested subdirectories too.', c: '<strong>Nested dotfile caught:</strong> Even under <code>/api/.env.bak</code>, Nginx spots <code>/.</code> and denies it.' },
+          ok: { uri: "/ a s s e t s / a p p . j s", ok: true, t: 'NO MATCH — passes safely (next char after "/" is "a" and "a", not ".")', s: 'The dot in app.js comes after "app", not right after "/", so assets load normally.', c: '<strong><code>/assets/app.js</code> is untouched:</strong> Neither slash is followed by a dot, so static JS/CSS load <code>200 OK</code>.' }
+        };
+        bindToggle("q4-toggle", (b) => {
+          const d = q4Data[b.dataset.path];
+          document.getElementById("q4-uri").textContent = d.uri;
+          document.getElementById("q4-uri").setAttribute("fill", d.ok ? "var(--api-text)" : "var(--warn-text)");
+          document.getElementById("q4-res").setAttribute("fill", d.ok ? "var(--api-soft)" : "var(--warn-soft)");
+          document.getElementById("q4-res").setAttribute("stroke", d.ok ? "var(--api)" : "var(--warn)");
+          document.getElementById("q4-res-t").textContent = d.t;
+          document.getElementById("q4-res-t").setAttribute("fill", d.ok ? "var(--api-text)" : "var(--warn-text)");
+          document.getElementById("q4-res-s").textContent = d.s;
+          document.getElementById("q4-cap").innerHTML = d.c;
+        });
+
+        // Q5
+        const q5Data = {
+          page: { url: "/todos/42", g1: "/api/ (5 chars) → No", g2: "/ (1 char) → Wins!", g3: "Forwards to client:80", col: "var(--static)", soft: "var(--static-soft)", txt: "var(--static-text)", d1: "client:80 (try_files)", d2: "No file named /todos/42", d3: "Returns /index.html (200)", d4: "React reads URL → draws Todo #42", c: "<strong><code>/todos/42</code>:</strong> <code>gateway</code> routes via <code>/</code> to <code>client</code>; <code>try_files</code> falls back to <code>/index.html</code>, and React renders the page in Chrome." },
+          js: { url: "/assets/app.js", g1: "/api/ (5 chars) → No", g2: "/ (1 char) → Wins!", g3: "Forwards to client:80", col: "var(--static)", soft: "var(--static-soft)", txt: "var(--static-text)", d1: "client:80 (try_files)", d2: "Found real file in ./dist!", d3: "Returns app.js (200 OK)", d4: "Browser runs React bundle", c: "<strong><code>/assets/app.js</code>:</strong> <code>try_files $uri</code> finds the exact compiled JS file on disk and sends it." },
+          api: { url: "/api/todos", g1: "/api/ (5 chars) → Wins!", g2: "/ (1 char) → Shorter", g3: "Forwards to server:5000", col: "var(--api)", soft: "var(--api-soft)", txt: "var(--api-text)", d1: "server:5000 (Express)", d2: 'app.use("/api/todos")', d3: "Queries PostgreSQL", d4: "Returns Todo JSON (200)", c: "<strong><code>/api/todos</code>:</strong> <code>/api/</code> (5 chars) beats <code>/</code> (1 char), so Nginx sends it to Express—not <code>client</code>." }
+        };
+        bindToggle("q5-toggle", (b) => {
+          const d = q5Data[b.dataset.mode];
+          document.getElementById("q5-url").textContent = d.url;
+          document.getElementById("q5-gw1").textContent = d.g1;
+          document.getElementById("q5-gw1").setAttribute("fill", d.col === "var(--api)" ? "var(--api-text)" : "var(--ink-muted)");
+          document.getElementById("q5-gw2").textContent = d.g2;
+          document.getElementById("q5-gw2").setAttribute("fill", d.col === "var(--api)" ? "var(--ink-muted)" : "var(--static-text)");
+          document.getElementById("q5-gw3").textContent = d.g3;
+          document.getElementById("q5-w2").setAttribute("stroke", d.col);
+          document.getElementById("q5-dest").setAttribute("fill", d.soft);
+          document.getElementById("q5-dest").setAttribute("stroke", d.col);
+          document.getElementById("q5-d1").textContent = d.d1;
+          document.getElementById("q5-d1").setAttribute("fill", d.txt);
+          document.getElementById("q5-d2").textContent = d.d2;
+          document.getElementById("q5-d3").textContent = d.d3;
+          document.getElementById("q5-d3").setAttribute("fill", d.txt);
+          document.getElementById("q5-d4").textContent = d.d4;
+          document.getElementById("q5-cap").innerHTML = d.c;
+        });
+
+        // Q6
+        const q6Data = {
+          ex1: { in: "/api/todos", sub: "Matched: location /api/", loc: "location /api/", pp: "proxy_pass http://server:5000/;", op: "Replaces /api/ → /", out: "/todos (404)", warn: true, c: "<strong>Case 1 confirmed:</strong> Trailing <code>/</code> strips <code>/api/</code>, sending <code>/todos</code> instead of <code>/api/todos</code>." },
+          ex2: { in: "/xyz/api/todos", sub: "Starts with /xyz/", loc: "location /xyz/", pp: "proxy_pass http://server:5000/;", op: "Replaces /xyz/ → /", out: "/api/todos (200!)", warn: false, c: "<strong>Case 2 confirmed:</strong> <code>location /xyz/</code> strips leading <code>/xyz/</code>, leaving <code>/api/todos</code> for Express!" },
+          ex3: { in: "/api/xyz/todos", sub: "Starts with /api/, NOT /xyz/", loc: "location /xyz/ SKIPPED", pp: "Matches location /api/ instead", op: "Prefix only checks index 0", out: "Never hits /xyz/", warn: false, c: "<strong>Case 3 confirmed:</strong> Prefix matching always anchors at the start of the path—<code>/api/xyz/todos</code> never hits <code>location /xyz/</code>." }
+        };
+        bindToggle("q6-toggle", (b) => {
+          const d = q6Data[b.dataset.mode];
+          const col = d.warn ? "var(--warn)" : "var(--api)";
+          const soft = d.warn ? "var(--warn-soft)" : "var(--api-soft)";
+          const txt = d.warn ? "var(--warn-text)" : "var(--api-text)";
+          document.getElementById("q6-in").textContent = d.in;
+          document.getElementById("q6-in-sub").textContent = d.sub;
+          document.getElementById("q6-loc").textContent = d.loc;
+          document.getElementById("q6-pp").textContent = d.pp;
+          document.getElementById("q6-op").textContent = d.op;
+          document.getElementById("q6-op").setAttribute("fill", txt);
+          document.getElementById("q6-w").setAttribute("stroke", col);
+          document.getElementById("q6-out-box").setAttribute("fill", soft);
+          document.getElementById("q6-out-box").setAttribute("stroke", col);
+          document.getElementById("q6-out").textContent = d.out;
+          document.getElementById("q6-out").setAttribute("fill", txt);
+          document.getElementById("q6-cap").innerHTML = d.c;
+        });
+
+        // Q7
+        bindToggle("q7-toggle", (b) => {
+          const ok = b.dataset.mode === "with";
+          const col = ok ? "var(--api)" : "var(--warn)";
+          const soft = ok ? "var(--api-soft)" : "var(--warn-soft)";
+          const txt = ok ? "var(--api-text)" : "var(--warn-text)";
+          document.getElementById("q7-gw-s").textContent = ok ? "Injects X-Forwarded-For + Proto" : "Drops visitor IP & scheme";
+          document.getElementById("q7-gw-s").setAttribute("fill", txt);
+          document.getElementById("q7-w").setAttribute("stroke", col);
+          document.getElementById("q7-srv").setAttribute("fill", soft);
+          document.getElementById("q7-srv").setAttribute("stroke", col);
+          document.getElementById("q7-ip").textContent = ok ? "IP = 203.0.113.9 (Real!)" : "IP = 172.18.0.2 (Wrong!)";
+          document.getElementById("q7-ip").setAttribute("fill", txt);
+          document.getElementById("q7-pr").textContent = ok ? "Proto = https (Real!)" : "Proto = http (Wrong!)";
+          document.getElementById("q7-pr").setAttribute("fill", txt);
+          document.getElementById("q7-cap").innerHTML = ok
+            ? "<strong>With forwarding headers:</strong> Express knows the visitor's real public IP (<code>203.0.113.9</code>) and that they used <code>https</code>."
+            : "<strong>Without forwarding headers:</strong> Express thinks every request comes from <code>172.18.0.2</code> over insecure <code>http</code>.";
+        });
+
+        // Q8
+        bindToggle("q8-toggle", (b) => {
+          const par = b.dataset.mode === "parity";
+          document.getElementById("q8-ci-target").textContent = par ? "Tests gateway :3000 → client/server" : "Tests vite preview :3000";
+          document.getElementById("q8-ci-target").setAttribute("fill", par ? "var(--api-text)" : "var(--warn-text)");
+          document.getElementById("q8-ci-res").textContent = par ? "CI Catches Nginx Bug Early!" : "CI: GREEN ✓ (Blind!)";
+          document.getElementById("q8-ci-res").setAttribute("fill", par ? "var(--warn-text)" : "var(--api-text)");
+          document.getElementById("q8-bug").textContent = par ? "Bug fixed in PR before merge" : "Has /todos trailing-slash bug";
+          document.getElementById("q8-bug").setAttribute("fill", par ? "var(--api-text)" : "var(--warn-text)");
+          document.getElementById("q8-mid").textContent = par ? "Verified by Playwright E2E" : "Never tested before EC2!";
+          document.getElementById("q8-w2").setAttribute("stroke", par ? "var(--api)" : "var(--warn)");
+          document.getElementById("q8-ec2").setAttribute("fill", par ? "var(--api-soft)" : "var(--warn-soft)");
+          document.getElementById("q8-ec2").setAttribute("stroke", par ? "var(--api)" : "var(--warn)");
+          document.getElementById("q8-ec2-s").textContent = par ? "Deploy Succeeds Cleanly ✓" : "Deploy Fails & Rolls Back!";
+          document.getElementById("q8-ec2-s").setAttribute("fill", par ? "var(--api-text)" : "var(--warn-text)");
+          document.getElementById("q8-ec2-n").textContent = par ? "Identical gateway topology" : "First time Nginx actually runs";
+          document.getElementById("q8-cap").innerHTML = par
+            ? "<strong>With <code>gateway</code> in all 3 Compose files:</strong> Local dev and Playwright E2E catch routing mistakes in CI before EC2 ever sees them."
+            : "<strong>Without <code>gateway</code> in <code>test-compose.yaml</code>:</strong> CI passes by testing <code>vite preview</code>, leaving Nginx bugs invisible until production deploy.";
+        });
+
+        // Q9
+        bindToggle("q9-toggle", (b) => {
+          const m = b.dataset.mode;
+          document.getElementById("q9-v1").style.display = m === "scale" ? "block" : "none";
+          document.getElementById("q9-v2").style.display = m === "smt" ? "block" : "none";
+          document.getElementById("q9-v3").style.display = m === "ulimit" ? "block" : "none";
+          document.getElementById("q9-cap").innerHTML = m === "scale"
+            ? "<strong>Per-worker, not divided:</strong> <code>worker_connections 1024</code> belongs to <em>each</em> worker process—so 2 CPU cores with <code>worker_processes auto;</code> gives <code>2 × 1,024 = 2,048</code> total concurrent sockets."
+            : m === "smt"
+              ? "<strong>Cores vs. hardware threads:</strong> x86 cores usually run 2 threads/core (SMT-2), IBM POWER runs 4–8, and cloud ARM (AWS Graviton) runs 1—higher-end CPUs bring both stronger single cores and more total cores."
+              : "<strong>Origin of <code>1024</code>:</strong> Chosen to stay inside Linux's classic <code>ulimit -n 1024</code> open-file limit—not a CPU limit. Raise <code>ulimit -n</code> + <code>worker_connections</code> whenever you need tens of thousands of idle sockets.";
+        });
+
+        // Q10
+        bindToggle("q10-toggle", (b) => {
+          const m = b.dataset.mode;
+          document.getElementById("q10-v1").style.display = m === "handshake" ? "block" : "none";
+          document.getElementById("q10-v2").style.display = m === "term" ? "block" : "none";
+          document.getElementById("q10-v3").style.display = m === "acme" ? "block" : "none";
+          document.getElementById("q10-cap").innerHTML = m === "handshake"
+            ? "<strong>TLS 1.3 handshake:</strong> Asymmetric keys + certificate prove server identity and derive a shared symmetric key <code>K</code> in one round trip—then fast symmetric encryption protects all HTTP traffic."
+            : m === "term"
+              ? "<strong>TLS termination:</strong> HTTPS stops at <code>gateway:443</code>; <code>gateway</code> decrypts requests once, adds <code>X-Forwarded-Proto: https</code>, and sends plain internal HTTP to <code>client</code> and <code>server</code>."
+              : "<strong>ACME domain proof:</strong> Let's Encrypt verifies you control <code>s3nsh1-dev.online</code> by fetching Certbot's challenge token over port <code>80</code> before issuing your signed 90-day certificate.";
+        });
+
+        renderProgress();
+        navigate(state.current, false);
       })();
     </script>
   </body>
