@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Stage 1 Assessment: Reverse Proxy Mechanics &amp; The Current Edge</title>
+    <title>Stages 2–4 Assessment: Gateway, Upstreams, Compression &amp; Caching</title>
     <script>
       (function () {
         try {
@@ -31,7 +31,7 @@
         --font-heading: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
-        --pad-x: clamp(1rem, 2.5vw, 2.5rem);
+        --pad-x: clamp(1rem, 2.8vw, 2.75rem);
 
         --bg: #f4f6f9;
         --surface: #ffffff;
@@ -46,6 +46,11 @@
         --proxy-soft: #e6f6fa;
         --proxy-line: #9cd9e8;
         --proxy-text: #0a5b72;
+
+        --static: #6d28d9;
+        --static-soft: #f2ecfe;
+        --static-line: #cbb5fa;
+        --static-text: #5b21b6;
 
         --api: #0f766e;
         --api-soft: #e7f6f4;
@@ -84,6 +89,11 @@
           --proxy-line: light-dark(#9cd9e8, #1b5a69);
           --proxy-text: light-dark(#0a5b72, #67e8f9);
 
+          --static: light-dark(#6d28d9, #a78bfa);
+          --static-soft: light-dark(#f2ecfe, rgba(167, 139, 250, 0.14));
+          --static-line: light-dark(#cbb5fa, #49387c);
+          --static-text: light-dark(#5b21b6, #c4b5fd);
+
           --api: light-dark(#0f766e, #34d399);
           --api-soft: light-dark(#e7f6f4, rgba(52, 211, 153, 0.13));
           --api-line: light-dark(#a4dcd5, #1f5c4a);
@@ -117,7 +127,7 @@
         line-height: 1.65;
         color: var(--ink);
         background: var(--bg);
-        min-height: 100dvh;
+        min-block-size: 100dvh;
         -webkit-font-smoothing: antialiased;
       }
 
@@ -145,11 +155,12 @@
 
       .topbar-inner {
         display: flex;
-        align-items: center;
+        align-items: safe center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.55rem 1rem;
-        padding: 0.6rem var(--pad-x);
+        padding-block: 0.6rem;
+        padding-inline: var(--pad-x);
       }
 
       .brand-group {
@@ -181,6 +192,7 @@
       .page-nav {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 0.3rem;
       }
 
@@ -246,8 +258,8 @@
 
       dialog.help-dialog {
         margin: auto;
-        width: min(680px, calc(100dvw - 2rem));
-        max-height: 85dvh;
+        inline-size: min(680px, calc(100dvw - 2rem));
+        max-block-size: 85dvh;
         border: 1px solid var(--line-strong);
         border-radius: 12px;
         background: var(--surface);
@@ -267,7 +279,8 @@
       .help-body {
         padding: 1.35rem 1.5rem;
         overflow-y: auto;
-        max-height: 85dvh;
+        max-block-size: 85dvh;
+        overscroll-behavior: contain;
       }
       .help-head {
         display: flex;
@@ -304,11 +317,12 @@
         color: var(--proxy-text);
       }
 
-      /* ------------------------------ Fluid Shell & Quiz Grid ------------------------------ */
+      /* ------------------------------ Fluid Shell & Stage Sections ------------------------------ */
 
       .shell {
-        width: 100%;
-        padding: 1.75rem var(--pad-x) 3.5rem;
+        inline-size: 100%;
+        padding-block: 1.75rem 3.5rem;
+        padding-inline: var(--pad-x);
       }
 
       .assessment-hero {
@@ -333,7 +347,7 @@
 
       h1 {
         font-family: var(--font-heading);
-        font-size: clamp(1.45rem, 2.7vw, 2rem);
+        font-size: clamp(1.38rem, 1.05rem + 1.35vw, 2rem);
         font-weight: 700;
         line-height: 1.25;
         margin-bottom: 0.4rem;
@@ -358,9 +372,9 @@
 
       .score-banner {
         display: none;
-        padding: 1.1rem 1.3rem;
+        padding: 1.15rem 1.35rem;
         border-radius: 10px;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.75rem;
         border: 2px solid var(--proxy);
         background: var(--surface);
       }
@@ -378,22 +392,71 @@
       .score-title {
         font-size: 1.15rem;
         font-weight: 700;
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.35rem;
+      }
+      .score-breakdown {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 0.45rem;
       }
       .score-desc {
         font-size: 0.93rem;
         color: var(--ink-2);
       }
 
-      .questions-container {
+      .stage-group {
+        margin-bottom: 2.25rem;
+      }
+
+      .stage-divider {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem 1rem;
+        margin-bottom: 1.1rem;
+        padding-bottom: 0.55rem;
+        border-bottom: 2px solid var(--line);
+      }
+
+      .stage-chip {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.18rem 0.55rem;
+        border-radius: 5px;
+        background: var(--proxy-soft);
+        color: var(--proxy-text);
+        border: 1px solid var(--proxy-line);
+      }
+      .stage-chip.s3 {
+        background: var(--static-soft);
+        color: var(--static-text);
+        border-color: var(--static-line);
+      }
+      .stage-chip.s4 {
+        background: var(--api-soft);
+        color: var(--api-text);
+        border-color: var(--api-line);
+      }
+
+      .stage-heading {
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .questions-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.25rem;
-        margin-bottom: 2rem;
       }
 
       @media (min-width: 1180px) {
-        .questions-container {
+        .questions-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           align-items: start;
         }
@@ -404,6 +467,7 @@
         border: 1px solid var(--line);
         border-radius: 10px;
         padding: 1.25rem 1.35rem;
+        min-inline-size: 0;
       }
       .q-card.evaluated.correct {
         border-color: var(--api);
@@ -422,8 +486,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
-        margin-bottom: 0.6rem;
+        flex-wrap: wrap;
+        gap: 0.5rem 0.75rem;
+        margin-bottom: 0.65rem;
       }
 
       .q-num {
@@ -433,9 +498,15 @@
         color: var(--proxy-text);
       }
 
+      .q-badge-group {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
       .q-badge {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: 0.69rem;
         font-weight: 600;
         padding: 0.14rem 0.45rem;
         border-radius: 4px;
@@ -444,12 +515,19 @@
         color: var(--ink-muted);
       }
 
+      .q-fieldset {
+        border: none;
+        padding: 0;
+        margin: 0;
+      }
+
       .q-title {
         font-family: var(--font-heading);
-        font-size: 1.02rem;
+        font-size: 1rem;
         font-weight: 600;
-        line-height: 1.45;
+        line-height: 1.48;
         margin-bottom: 0.9rem;
+        color: var(--ink);
       }
 
       code {
@@ -464,7 +542,7 @@
 
       .options-group {
         display: grid;
-        gap: 0.5rem;
+        gap: 0.55rem;
       }
 
       .option-label {
@@ -472,9 +550,10 @@
         align-items: flex-start;
         justify-content: space-between;
         gap: 0.65rem;
-        padding: 0.68rem 0.85rem;
+        min-block-size: 48px;
+        padding: 0.72rem 0.9rem;
         border: 1px solid var(--line);
-        border-radius: 7px;
+        border-radius: 8px;
         background: var(--surface);
         cursor: pointer;
         font-size: 0.91rem;
@@ -492,6 +571,8 @@
       }
       .option-input {
         margin-top: 0.25rem;
+        inline-size: 1.05rem;
+        block-size: 1.05rem;
         flex-shrink: 0;
       }
       .choice-tag {
@@ -563,7 +644,7 @@
       }
 
       .btn-submit {
-        padding: 0.65rem 1.35rem;
+        padding: 0.68rem 1.4rem;
         border: 1px solid var(--proxy);
         border-radius: 8px;
         background: var(--proxy);
@@ -574,7 +655,7 @@
       }
 
       .btn-reset {
-        padding: 0.65rem 1.15rem;
+        padding: 0.68rem 1.15rem;
         border: 1px solid var(--line-strong);
         border-radius: 8px;
         background: var(--surface);
@@ -599,8 +680,8 @@
       <div class="topbar-inner">
         <div class="brand-group">
           <div class="brand-spec">
-            <span>STAGE ASSESSMENT</span>
-            <span class="badge-rev">STAGE 01 / 08</span>
+            <span>STAGES ASSESSMENT</span>
+            <span class="badge-rev">STAGES 02–04 / 08</span>
           </div>
           <nav class="page-nav" aria-label="Page switcher">
             <a href="/index.html" class="nav-tab">Lesson</a>
@@ -625,16 +706,19 @@
     <dialog class="help-dialog" id="help-panel" closedby="any" aria-labelledby="help-title">
       <div class="help-body">
         <div class="help-head">
-          <h2 id="help-title">Stage 1 Plain-English Glossary</h2>
+          <h2 id="help-title">Stages 2–4 Assessment Glossary</h2>
           <form method="dialog">
             <button class="help-close-btn" id="help-close" aria-label="Close Help">✕</button>
           </form>
         </div>
         <ul class="acronym-list">
-          <li><strong>Reverse Proxy (RP)</strong> — A single public front-door server forwarding requests internally to hidden backend services.</li>
-          <li><strong>conf.d drop-in</strong> — A file inside <code>/etc/nginx/conf.d/</code> included inside Nginx's main <code>http {}</code> block.</li>
-          <li><strong>Prefix vs. Regex</strong> — Nginx checks exact (<code>=</code>) and priority prefix (<code>^~</code>) first, then regex (<code>~</code>), then longest plain prefix.</li>
-          <li><strong>127.0.0.11</strong> — Docker's built-in DNS resolver mapping Compose service names to live internal IPs.</li>
+          <li><strong>ports vs. expose</strong> — Host port binding (public/E2E) vs. Docker internal bridge visibility only.</li>
+          <li><strong>service_healthy</strong> — Compose wait condition blocking <code>gateway</code> start until dependencies pass healthchecks.</li>
+          <li><strong>resolver 127.0.0.11</strong> — Tells Nginx to re-resolve Docker container IPs dynamically when paired with variables instead of caching DNS once at startup.</li>
+          <li><strong>app.set("trust proxy", 1)</strong> — Configures Express to accept forwarded headers from 1 trusted reverse-proxy hop (<code>gateway</code>).</li>
+          <li><strong>gzip_proxied any;</strong> — Required in reverse proxies so Nginx compresses payloads proxied from <code>client</code> and <code>server</code>.</li>
+          <li><strong>no-cache vs. immutable</strong> — Unhashed <code>index.html</code> uses ETag revalidation (<code>no-cache</code>); content-hashed Vite assets cache safely for 1 year (<code>immutable</code>).</li>
+          <li><strong>add_header inheritance</strong> — Declaring any <code>add_header</code> in a child <code>location</code> drops all parent <code>server {}</code> <code>add_header</code> directives.</li>
         </ul>
       </div>
     </dialog>
@@ -642,29 +726,31 @@
     <main class="shell">
       <header class="assessment-hero">
         <div>
-          <div class="hero-eyebrow">POST-STAGE CHECKPOINT · 10 QUESTIONS</div>
-          <h1>Stage 1: Reverse Proxy Mechanics &amp; The Current Edge</h1>
+          <div class="hero-eyebrow">COMBINED CHECKPOINT · 20 QUESTIONS (STAGES 2, 3 &amp; 4)</div>
+          <h1>Stages 2–4: Gateway, Upstreams, Compression &amp; Asset Caching</h1>
           <p class="assessment-lead">
-            Confirm you understand <code>vite preview</code> coupling, Nginx config contexts, <code>location</code> priority, <code>proxy_pass</code> URI rewrites, and Docker DNS before building Stage 2.
+            Tests 3-container Compose parity, <code>upstream</code> DNS caching, Express <code>trust proxy</code>, timing logs, timeouts, <code>gzip_proxied any</code>, Vite cache splitting, and <code>add_header</code> inheritance.
           </p>
         </div>
-        <div class="answered-pill" id="answered-counter">0 / 10 answered</div>
+        <div class="answered-pill" id="answered-counter">0 / 20 answered</div>
       </header>
 
       <div class="score-banner" id="score-banner" role="status" aria-live="polite">
         <div class="score-title" id="score-title"></div>
+        <div class="score-breakdown" id="score-breakdown"></div>
         <div class="score-desc" id="score-desc"></div>
       </div>
 
-      <form id="quiz-form" novalidate>
-        <div class="questions-container" id="questions-container"></div>
+      <form id="quiz-form" aria-labelledby="quiz-form-title" novalidate>
+        <h2 id="quiz-form-title" style="position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);">Stages 2, 3 and 4 Assessment Questions</h2>
+        <div id="questions-container"></div>
 
         <footer class="action-bar">
           <div class="action-buttons">
-            <button type="submit" class="btn-submit" id="submit-btn">Grade Stage 1</button>
+            <button type="submit" class="btn-submit" id="submit-btn">Grade Stages 2–4</button>
             <button type="button" class="btn-reset" id="reset-btn">Reset Answers</button>
           </div>
-          <span class="unanswered-warning" id="warning-msg">Answer all 10 questions before grading.</span>
+          <span class="unanswered-warning" id="warning-msg" role="alert">Answer all 20 questions before grading.</span>
         </footer>
       </form>
     </main>
@@ -673,145 +759,305 @@
       (function () {
         "use strict";
 
-        const STORAGE_KEY = "learning-ai:reverse-proxy:stage-01:mcq";
+        const STORAGE_KEY = "learning-ai:reverse-proxy:stage-02-04:mcq";
         const THEME_KEY = "learning_color_scheme";
 
         const questions = [
+          // ---------------- STAGE 2 (Q1-Q7) ----------------
           {
             id: "q1",
-            topic: "Current Edge",
-            question: "In <code>prod-compose.yaml</code>, why is mapping host port <code>80:3000</code> directly into <code>client</code> (running <code>vite preview</code>) risky for production?",
+            stage: "Stage 2",
+            topic: "Port Isolation",
+            question: "After introducing <code>gateway</code> across all Compose files, which container(s) should define <code>ports:</code> vs. internal <code>expose:</code>?",
             options: [
-              "Vite preview cannot serve static HTML files over TCP port 3000.",
-              "A local Node preview server handles public edge traffic without production rate limiting, probe filtering, or decoupled TLS reloads, and couples proxy rules to frontend builds.",
-              "Docker Compose prohibits forwarding host port 80 to container port 3000.",
-              "Express on <code>server:5000</code> refuses requests unless Nginx signs every TCP packet."
+              "<code>gateway</code> and <code>client</code> both define <code>ports:</code>; only <code>server</code> uses <code>expose:</code>.",
+              "Only <code>gateway</code> binds host <code>ports:</code> (<code>3000:80</code> dev/test, <code>80:80</code> prod); <code>client</code> and <code>server</code> use <code>expose:</code> only.",
+              "All three bind <code>ports:</code> on localhost so Docker healthchecks can inspect them.",
+              "None use <code>ports:</code>; Docker Compose automatically exposes port 80 on EC2."
             ],
             correct: 1,
-            explanation: "vite preview is built for previewing local Vite builds, not guarding public port 80—edge rules and TLS belong in a separate Nginx gateway."
+            explanation: "Keeping host ports exclusively on gateway closes direct external access to client and Express on EC2."
           },
           {
             id: "q2",
-            topic: "Pipeline Parity",
-            question: "Why should the new <code>gateway</code> container be added to <code>compose.yaml</code> and <code>test-compose.yaml</code> as well as <code>prod-compose.yaml</code>?",
+            stage: "Stage 2",
+            topic: "Compose Parity",
+            question: "Why do <code>compose.yaml</code> and <code>test-compose.yaml</code> map <code>gateway</code> with <code>\"3000:80\"</code> instead of <code>\"80:80\"</code>?",
             options: [
-              "Playwright E2E runs against <code>test-compose.yaml</code>; testing without <code>gateway</code> leaves routing bugs invisible until EC2 deploy.",
-              "GitHub Actions refuses to push images unless all Compose files have identical container names.",
-              "PostgreSQL cannot bind port 5432 unless Nginx is listed in <code>compose.yaml</code>.",
-              "Docker only starts its <code>127.0.0.11</code> DNS server when at least three Compose files exist."
+              "<code>nginx:stable-alpine</code> cannot listen on port 80 inside development containers.",
+              "Mapping <code>3000:80</code> matches <code>client/playwright.config.ts</code>'s <code>http://localhost:3000</code> URL while still routing traffic through <code>gateway</code> on port 80.",
+              "Port 80 requires SSL certificates before Docker starts.",
+              "Port 3000 bypasses Nginx directly into Express."
             ],
-            correct: 0,
-            explanation: "Keeping dev, E2E test, and prod wired through gateway catches location, header, and routing errors in CI before production."
+            correct: 1,
+            explanation: "Host 3000 → gateway:80 lets existing local dev URLs and Playwright tests exercise the real Nginx proxy without altering test config."
           },
           {
             id: "q3",
-            topic: "Config Contexts",
-            question: "You create a partial file at <code>/etc/nginx/conf.d/default.conf</code> inside <code>nginx:stable-alpine</code> and put <code>http { server { ... } }</code> inside it. What happens on <code>nginx -t</code>?",
+            stage: "Stage 2",
+            topic: "Static Client",
+            question: "When replacing <code>vite preview</code> in <code>client/Dockerfile</code> with <code>nginx:stable-alpine</code>, why should you still keep <code>server.proxy</code> inside <code>client/vite.config.ts</code>?",
             options: [
-              "Nginx merges the nested <code>http</code> block seamlessly.",
-              "Nginx errors because <code>conf.d/*.conf</code> is already included inside the default <code>http {}</code> block, and <code>http</code> cannot nest inside <code>http</code>.",
-              "Nginx silently ignores the outer <code>nginx.conf</code> and uses only <code>default.conf</code>.",
-              "Nginx starts normally but disables port 80."
+              "Nginx reads <code>client/vite.config.ts</code> at runtime to proxy <code>/api/</code>.",
+              "Local non-Docker frontend dev (<code>pnpm dev</code>) still uses Vite's dev proxy, while production Docker drops Node completely.",
+              "React Router crashes in production unless <code>vite.config.ts</code> is copied into <code>/usr/share/nginx/html</code>.",
+              "Docker BuildKit deletes <code>/app/dist</code> unless Vite preview stays installed."
             ],
             correct: 1,
-            explanation: "Drop-ins in conf.d/ are included inside http {}, so they declare server {} (or upstream {}) blocks directly—never another http {}."
+            explanation: "Production client runs pure static Nginx (with try_files), while vite.config.ts stays purely for local pnpm dev DX."
           },
           {
             id: "q4",
-            topic: "Config Contexts",
-            question: "Where must global edge directives like <code>upstream server_api {}</code> and <code>limit_req_zone</code> be placed inside a full <code>gateway/nginx.conf</code>?",
+            stage: "Stage 2",
+            topic: "Dockerfile PID 1",
+            question: "What happens if <code>gateway/Dockerfile</code> runs <code>CMD [\"nginx\"]</code> without <code>-g \"daemon off;\"</code>?",
             options: [
-              "Inside <code>events {}</code> so every worker thread shares them.",
-              "Inside <code>location /api/ {}</code> right above <code>proxy_pass</code>.",
-              "Inside <code>http {}</code>, outside individual <code>server {}</code> blocks.",
-              "Inside <code>server {}</code> so they only apply to port 80."
+              "Nginx forks into the background, PID 1 exits immediately, and Docker stops the container.",
+              "Nginx serves only IPv6 requests.",
+              "Docker refuses to push the image to GHCR.",
+              "Nginx ignores <code>/etc/nginx/nginx.conf</code>."
             ],
-            correct: 2,
-            explanation: "upstream and limit_req_zone live in the http {} context; placing them inside server {} or location {} causes nginx -t to fail."
+            correct: 0,
+            explanation: "Docker expects PID 1 to remain in the foreground; daemon off keeps Nginx running inside the container."
           },
           {
             id: "q5",
-            topic: "Location Priority",
-            question: "Given <code>location / {}</code>, <code>location /api/ {}</code>, and <code>location = /api/health {}</code> (in any order), which block handles <code>GET /api/health</code>?",
+            stage: "Stage 2",
+            topic: "Startup Order",
+            question: "Why does <code>gateway</code> declare <code>depends_on: client: { condition: service_healthy }</code> and <code>server: { condition: service_healthy }</code>?",
             options: [
-              "Whichever block appears first in the file.",
-              "<code>location = /api/health</code>, because exact <code>=</code> matches stop Nginx's search immediately.",
-              "<code>location /api/</code>, because prefix blocks override exact matches.",
-              "<code>location /</code>, because it is the broadest fallback."
+              "Without <code>service_healthy</code>, <code>gateway</code> opens port 80 in ~0.1s before Express connects to Postgres, causing startup <code>502</code> failures.",
+              "Without it, Docker refuses to assign DNS names on the bridge network.",
+              "Without it, Nginx cannot read static HTML files from <code>client</code>.",
+              "Compose requires <code>service_healthy</code> before <code>nginx -t</code> can pass."
             ],
-            correct: 1,
-            explanation: "Exact (=) has the highest precedence in Nginx and immediately short-circuits further location evaluation."
+            correct: 0,
+            explanation: "Waiting on service_healthy ensures both upstreams are ready before gateway opens port 80/3000 to browsers or Playwright."
           },
           {
             id: "q6",
-            topic: "Location Priority",
-            question: "If your gateway only defines <code>location /api/</code> and <code>location /</code> (forwarding to a static SPA with <code>try_files ... /index.html</code>), what does <code>GET /.env</code> return?",
+            stage: "Stage 2",
+            topic: "Alpine Healthcheck",
+            question: "In <code>nginx:stable-alpine</code>, why should the <code>client</code> healthcheck probe <code>http://127.0.0.1/</code> instead of <code>http://localhost/</code>?",
             options: [
-              "<code>403 Forbidden</code> automatically because dotfiles are hidden.",
-              "<code>404 Not Found</code> from Express.",
-              "<code>200 OK</code> serving <code>index.html</code>, unless a regex block like <code>location ~ /\\. { deny all; }</code> intercepts it first.",
-              "<code>502 Bad Gateway</code> because Nginx cannot proxy dots."
+              "BusyBox <code>wget</code> blocks the word <code>localhost</code> for security.",
+              "<code>localhost</code> can resolve to IPv6 <code>::1</code> inside Alpine and get refused if Nginx binds IPv4 <code>listen 80;</code>, stalling <code>gateway</code> startup.",
+              "<code>127.0.0.1</code> forces HTTPS verification automatically.",
+              "<code>localhost</code> routes through GitHub Actions DNS instead of the container."
             ],
-            correct: 2,
-            explanation: "Without a regex rule (~ /\\.), /.env falls to location /, and try_files falls back to /index.html with HTTP 200."
+            correct: 1,
+            explanation: "Using 127.0.0.1 avoids IPv6 ::1 vs IPv4 listen 80 mismatches in BusyBox wget inside Alpine containers."
           },
           {
             id: "q7",
-            topic: "Location Priority",
-            question: "Why would a config use <code>location ^~ /assets/</code> instead of plain <code>location /assets/</code> when regex rules exist in the same <code>server {}</code> block?",
+            stage: "Stage 2",
+            topic: "CI / GHCR",
+            question: "Once <code>publish-images</code> in <code>.github/workflows/ci.yml</code> builds and pushes <code>-gateway</code> alongside <code>-client</code> and <code>-server</code>, how do Pull Requests verify <code>gateway</code> before merge?",
             options: [
-              "<code>^~</code> stops Nginx from running regex location checks after matching <code>/assets/</code>.",
-              "<code>^~</code> enables TLS 1.3 exclusively for static files.",
-              "Plain prefix blocks are ignored whenever any regex block exists.",
-              "<code>^~</code> automatically compresses JavaScript without <code>gzip on</code>."
-            ],
-            correct: 0,
-            explanation: "^~ marks a priority prefix match: once matched as longest prefix, Nginx skips regex checks."
-          },
-          {
-            id: "q8",
-            topic: "proxy_pass URI",
-            question: "Express mounts <code>app.use(\"/api/todos\", todoRoutes)</code>. Inside <code>location /api/ {}</code>, you write <code>proxy_pass http://server:5000/;</code> (with the trailing slash). What does Express receive for <code>GET /api/todos</code>?",
-            options: [
-              "<code>GET /api/todos</code> → <code>200 OK</code>.",
-              "<code>GET /todos</code> → <code>404</code>, because the trailing slash strips the matched <code>/api/</code> prefix.",
-              "<code>GET /api//todos</code> → <code>400 Bad Request</code>.",
-              "<code>nginx -t</code> rejects trailing slashes on internal ports."
+              "They don't; <code>gateway</code> is only verified manually via SSH on EC2.",
+              "The PR <code>test-e2e</code> job spins up <code>test-compose.yaml</code>, so Playwright runs real tests through the built <code>gateway</code> container.",
+              "<code>docker/metadata-action</code> runs Playwright inside GHCR.",
+              "EC2 pulls unmerged PR branches automatically."
             ],
             correct: 1,
-            explanation: "Adding a URI path (even just /) to proxy_pass tells Nginx to replace the matched location prefix (/api/) with that path."
+            explanation: "Keeping test-compose.yaml wired through gateway means every PR exercises the exact 3-container proxy stack in CI."
+          },
+
+          // ---------------- STAGE 3 (Q8-Q14) ----------------
+          {
+            id: "q8",
+            stage: "Stage 3",
+            topic: "Upstreams",
+            question: "You define <code>upstream server_api { server server:5000 max_fails=3 fail_timeout=10s; }</code>. Where must this block live, and what does <code>max_fails=3</code> do?",
+            options: [
+              "Inside <code>server {}</code>; it blocks clients after 3 bad passwords.",
+              "Inside <code>http {}</code>; it marks that backend instance temporarily unavailable for 10s after 3 failed health attempts.",
+              "Inside <code>events {}</code>; it limits concurrent connections per worker to 3.",
+              "Inside <code>location /api/</code>; it returns <code>429 Too Many Requests</code>."
+            ],
+            correct: 1,
+            explanation: "upstream blocks are http {} level definitions; max_fails / fail_timeout track backend failures when routing across replicas."
           },
           {
             id: "q9",
-            topic: "Docker DNS",
-            question: "How does <code>gateway</code> resolve <code>http://server:5000</code> inside a Docker Compose network, and why shouldn't you hardcode <code>172.18.0.4</code>?",
+            stage: "Stage 3",
+            topic: "DNS Caching Trap",
+            question: "You run <code>docker compose up -d --no-deps --force-recreate server</code> while <code>gateway</code> stays running with a static <code>upstream server_api</code>. Why can <code>/api/todos</code> suddenly return <code>502</code>?",
             options: [
-              "It edits EC2 <code>/etc/hosts</code> manually; hardcoded IPs are forbidden by Alpine Linux.",
-              "Docker's embedded DNS on <code>127.0.0.11</code> maps service names to live IPs; container IPs change on recreate, causing <code>502</code> if hardcoded.",
-              "Nginx queries public Hostinger DNS for the subdomain <code>server</code>.",
-              "Docker Compose guarantees every service keeps the exact same IP forever."
+              "Express disables TCP ports when recreated individually.",
+              "Nginx OSS resolved <code>server</code> once at boot; <code>gateway</code> keeps dialing the old container IP unless reloaded or using <code>resolver 127.0.0.11</code> with a variable.",
+              "Docker deleted <code>gateway/nginx.conf</code> from the volume.",
+              "<code>proxy_http_version 1.1</code> does not allow container restarts."
             ],
             correct: 1,
-            explanation: "Docker's embedded resolver (127.0.0.11) tracks ephemeral container IPs automatically when referenced by service name."
+            explanation: "Static upstream blocks cache DNS once at Nginx startup; variable proxy_pass + resolver 127.0.0.11 valid=10s refreshes dynamically."
           },
           {
             id: "q10",
-            topic: "3-Container Split",
-            question: "In the target architecture, which container(s) publish host ports via Compose <code>ports:</code>?",
+            stage: "Stage 3",
+            topic: "Express trust proxy",
+            question: "Nginx sets <code>X-Forwarded-For</code> cleanly, yet Express <code>req.ip</code> in <code>server/src/index.ts</code> still logs <code>gateway</code>'s bridge IP. Why shouldn't you fix it with <code>app.set(\"trust proxy\", true)</code>?",
             options: [
-              "<code>gateway</code> and <code>client</code> both publish port 80.",
-              "Only <code>gateway</code> publishes host ports (<code>80</code>/<code>443</code> in prod, <code>3000:80</code> in dev/test); <code>client</code> and <code>server</code> stay internal-only.",
-              "<code>server</code> publishes <code>5000</code> and <code>gateway</code> forwards to host <code>localhost:5000</code>.",
-              "All three containers publish ports so <code>depends_on</code> healthchecks can run."
+              "<code>app.set(\"trust proxy\", 1)</code> trusts only 1 hop (<code>gateway</code>), whereas <code>true</code> trusts arbitrary client-spoofed <code>X-Forwarded-For</code> headers.",
+              "<code>trust proxy: true</code> throws a TypeScript compile error in Express.",
+              "<code>trust proxy: 1</code> disables CORS on port 5000.",
+              "<code>true</code> makes Express reject IPv4 addresses."
+            ],
+            correct: 0,
+            explanation: "Pinning trust proxy to hop count 1 reads the IP observed by your single Nginx gateway and prevents callers from spoofing X-Forwarded-For."
+          },
+          {
+            id: "q11",
+            stage: "Stage 3",
+            topic: "Timing Logs",
+            question: "Your custom gateway log records <code>rt=2.340 urt=0.012</code> (<code>$request_time=2.34s</code>, <code>$upstream_response_time=0.012s</code>). What does that prove?",
+            options: [
+              "PostgreSQL took 2.34 seconds to run the SQL query.",
+              "Express responded in 12ms; the 2.3s delay happened between Nginx and a slow client network.",
+              "Nginx failed to connect to <code>server:5000</code>.",
+              "The Docker DNS lookup timed out."
             ],
             correct: 1,
-            explanation: "Isolating client and server with internal ports only means all public traffic must pass through gateway's security and routing rules."
+            explanation: "$upstream_response_time tracks Express latency cleanly (12ms here), separating slow backend queries from slow client transfers."
+          },
+          {
+            id: "q12",
+            stage: "Stage 3",
+            topic: "Proxy Timeouts",
+            question: "A buggy endpoint in Express hangs for 20 seconds without closing the connection, and <code>gateway</code> has <code>proxy_connect_timeout 3s; proxy_read_timeout 15s;</code>. What happens?",
+            options: [
+              "Nginx waits 3 seconds, closes the TCP socket, and returns <code>502</code>.",
+              "Nginx connects quickly, waits 15s for Express to send response data, and returns <code>504 Gateway Timeout</code>.",
+              "Nginx retries indefinitely because <code>proxy_read_timeout</code> only caps static files.",
+              "Docker kills the Express container after 15s."
+            ],
+            correct: 1,
+            explanation: "proxy_read_timeout caps time waiting for the backend to return response bytes; hitting 15s produces 504 Gateway Timeout."
+          },
+          {
+            id: "q13",
+            stage: "Stage 3",
+            topic: "Proxy Buffering",
+            question: "How does keeping <code>proxy_buffering on;</code> (with <code>proxy_buffers</code>) inside <code>location /api/</code> protect Express under slow mobile clients?",
+            options: [
+              "It blocks mobile browsers on 3G networks from accessing <code>/api/</code>.",
+              "Nginx reads Express's full JSON payload quickly into memory so Node frees the backend socket immediately while Nginx streams slowly to the client.",
+              "It minifies Express TypeScript code before transmission.",
+              "It is only required when serving SSE streaming events."
+            ],
+            correct: 1,
+            explanation: "Buffering decouples backend socket duration from slow downstream client links (you only switch buffering off for real-time SSE streams)."
+          },
+          {
+            id: "q14",
+            stage: "Stage 3",
+            topic: "Error Pages",
+            question: "You set <code>proxy_intercept_errors on;</code> alongside <code>error_page 502 503 /502.html;</code> (and NOT 400/404). What happens when Express returns <code>404 { \"error\": \"Todo not found\" }</code> vs. when <code>server</code> is stopped?",
+            options: [
+              "Both <code>404</code> and <code>502</code> are replaced with <code>/502.html</code>.",
+              "Express's JSON <code>404</code> passes through untouched; when <code>server</code> is down, Nginx intercepts the <code>502</code> and serves your branded static <code>/502.html</code>.",
+              "<code>location = /502.html { internal; }</code> causes a <code>404</code> redirect loop back to React.",
+              "<code>proxy_intercept_errors</code> exposes internal Docker container IPs in the HTML footer."
+            ],
+            correct: 1,
+            explanation: "Listing only 502/503/504 in error_page preserves legitimate API 4xx JSON while replacing dead-upstream crashes cleanly."
+          },
+
+          // ---------------- STAGE 4 (Q15-Q20) ----------------
+          {
+            id: "q15",
+            stage: "Stage 4",
+            topic: "gzip_proxied",
+            question: "You set <code>gzip on;</code> and <code>gzip_types application/json application/javascript;</code> inside <code>gateway/nginx.conf</code>, yet <code>curl -H \"Accept-Encoding: gzip\" -I /api/todos</code> (20 KB JSON) returns NO <code>Content-Encoding: gzip</code> header. What directive is missing?",
+            options: [
+              "<code>gzip_static on;</code> because JSON files are compiled by Vite.",
+              "<code>gzip_proxied any;</code> — without it, Nginx skips compressing responses received via <code>proxy_pass</code>.",
+              "<code>gzip_disable \"curl\";</code>",
+              "<code>sendfile off;</code> inside <code>http {}</code>."
+            ],
+            correct: 1,
+            explanation: "Because gateway proxies responses from client:80 and server:5000 rather than reading disk files directly, gzip_proxied any; is required to compress them."
+          },
+          {
+            id: "q16",
+            stage: "Stage 4",
+            topic: "gzip Thresholds",
+            question: "Why should <code>gateway</code> set <code>gzip_min_length 1024;</code> and <code>gzip_vary on;</code> alongside <code>gzip on;</code>?",
+            options: [
+              "To compress tiny <code>/api/health</code> pings twice and hide the <code>Vary</code> header.",
+              "Tiny responses (&lt; 1 KB) expand or waste CPU if compressed, while <code>Vary: Accept-Encoding</code> warns downstream caches not to mix gzipped and plain bodies.",
+              "<code>gzip_min_length 1024;</code> rejects POST payloads larger than 1 KB.",
+              "<code>gzip_vary on;</code> forces all browsers to disable caching."
+            ],
+            correct: 1,
+            explanation: "Skipping sub-1KB payloads avoids counterproductive gzip header overhead, and Vary: Accept-Encoding prevents shared proxy cache poisoning."
+          },
+          {
+            id: "q17",
+            stage: "Stage 4",
+            topic: "Vite Cache Split",
+            question: "You deploy a new React build to EC2 where Vite renamed <code>/assets/index-A1B2.js</code> to <code>/assets/index-Z9Y8.js</code>. What breaks if you accidentally gave <code>index.html</code> <code>Cache-Control: public, max-age=31536000, immutable</code>?",
+            options: [
+              "Express fails PostgreSQL migrations on boot.",
+              "Returning browsers load stale cached <code>index.html</code> pointing at deleted <code>index-A1B2.js</code> and hit 404/broken screens.",
+              "Vite strips content hashes out of JS chunks automatically.",
+              "Nginx refuses to start because HTML cannot use <code>max-age</code>."
+            ],
+            correct: 1,
+            explanation: "index.html has an unhashed fixed URL, so it must use Cache-Control: no-cache (ETag check) so browsers immediately discover new /assets/ hashes."
+          },
+          {
+            id: "q18",
+            stage: "Stage 4",
+            topic: "no-cache Semantics",
+            question: "What is the real difference between setting <code>Cache-Control: no-cache</code> on <code>index.html</code> vs. <code>Cache-Control: no-store</code> on <code>/api/todos</code>?",
+            options: [
+              "<code>no-cache</code> forbids storing anything anywhere; <code>no-store</code> caches for 1 hour.",
+              "<code>no-cache</code> stores HTML and does a quick ETag/<code>304</code> revalidation on revisit, whereas <code>no-store</code> prevents writing sensitive JSON to disk at all.",
+              "Both behave identically in every browser.",
+              "<code>no-store</code> enables <code>immutable</code> caching for API POST requests."
+            ],
+            correct: 1,
+            explanation: "no-cache means 'revalidate before trusting cached HTML (fast 304 when unchanged)'; no-store keeps private API data off disk caches entirely."
+          },
+          {
+            id: "q19",
+            stage: "Stage 4",
+            topic: "add_header Trap",
+            question: "Inside <code>server {}</code> you configure <code>add_header X-Content-Type-Options \"nosniff\" always;</code>, and inside <code>location ^~ /assets/</code> you add <code>add_header Cache-Control \"public, max-age=31536000, immutable\";</code>. What headers appear on <code>GET /assets/app.js</code>?",
+            options: [
+              "Both <code>Cache-Control</code> and <code>X-Content-Type-Options: nosniff</code>.",
+              "Only <code>Cache-Control</code> — declaring any <code>add_header</code> in a child <code>location</code> drops all parent <code>server {}</code> <code>add_header</code> rules!",
+              "Neither header appears because Nginx errors on duplicates.",
+              "Only <code>X-Content-Type-Options</code> appears because <code>server {}</code> wins."
+            ],
+            correct: 1,
+            explanation: "Nginx add_header directives replace parent blocks rather than merging; shared security headers must be re-included inside any location defining Cache-Control."
+          },
+          {
+            id: "q20",
+            stage: "Stage 4",
+            topic: "Asset Match & curl",
+            question: "Why define <code>location ^~ /assets/</code> instead of plain <code>location /assets/</code>, and how do you confirm Stage 4 compression works on wire responses?",
+            options: [
+              "<code>^~</code> stops later regex blocks from overriding <code>/assets/</code> caching; verify with <code>curl -H \"Accept-Encoding: gzip\" -I</code> checking <code>Content-Encoding: gzip</code> and <code>Cache-Control</code>.",
+              "<code>^~</code> enables HTTP/3 QUIC compression on port 3000.",
+              "<code>curl -I</code> automatically decompresses and hides <code>Content-Encoding</code> unless passed <code>--raw</code>.",
+              "Plain <code>location /assets/</code> forces <code>Cache-Control: no-store</code>."
+            ],
+            correct: 0,
+            explanation: "^~ protects static cache behavior from regex interference (such as Stage 5 rules), and curl -H 'Accept-Encoding: gzip' -I verifies exact wire headers."
           }
+        ];
+
+        const stages = [
+          { key: "Stage 2", chipClass: "stage-chip", title: "Stage 2 · Dedicated Gateway Across Dev, Test & Prod (Q1–Q7)" },
+          { key: "Stage 3", chipClass: "stage-chip s3", title: "Stage 3 · Upstreams, Identity, Logs, Timeouts & Error Pages (Q8–Q14)" },
+          { key: "Stage 4", chipClass: "stage-chip s4", title: "Stage 4 · Compression (gzip_proxied) & Cache Split (Q15–Q20)" }
         ];
 
         const themeSelect = document.getElementById("theme-select");
         const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-        const THEME_STORAGE = THEME_KEY;
 
         function applyTheme(choice) {
           const val = choice === "light" || choice === "dark" ? choice : "system";
@@ -819,20 +1065,20 @@
           schemeMeta.content = val === "system" ? "light dark" : val;
         }
         try {
-          applyTheme(localStorage.getItem(THEME_STORAGE) || "system");
+          applyTheme(localStorage.getItem(THEME_KEY) || "system");
         } catch (e) {
           applyTheme("system");
         }
         themeSelect.addEventListener("change", (e) => {
           const val = e.target.value;
           try {
-            if (val === "system") localStorage.removeItem(THEME_STORAGE);
-            else localStorage.setItem(THEME_STORAGE, val);
+            if (val === "system") localStorage.removeItem(THEME_KEY);
+            else localStorage.setItem(THEME_KEY, val);
           } catch (err) {}
           applyTheme(val);
         });
         window.addEventListener("storage", (e) => {
-          if (e.key === THEME_STORAGE) applyTheme(e.newValue || "system");
+          if (e.key === THEME_KEY) applyTheme(e.newValue || "system");
         });
 
         const helpToggle = document.getElementById("help-toggle");
@@ -856,59 +1102,88 @@
         const warningMsg = document.getElementById("warning-msg");
         const scoreBanner = document.getElementById("score-banner");
         const scoreTitle = document.getElementById("score-title");
+        const scoreBreakdown = document.getElementById("score-breakdown");
         const scoreDesc = document.getElementById("score-desc");
         const resetBtn = document.getElementById("reset-btn");
 
-        questions.forEach((q, idx) => {
-          const card = document.createElement("section");
-          card.className = "q-card";
-          card.id = `card-${q.id}`;
+        let globalIndex = 0;
+        stages.forEach((stageMeta) => {
+          const stageQs = questions.filter((q) => q.stage === stageMeta.key);
+          const groupSection = document.createElement("section");
+          groupSection.className = "stage-group";
 
-          const header = document.createElement("div");
-          header.className = "q-header";
-          header.innerHTML = `<span class="q-num">QUESTION ${idx + 1} / ${questions.length}</span><span class="q-badge">${q.topic}</span>`;
+          const divider = document.createElement("div");
+          divider.className = "stage-divider";
+          divider.innerHTML = `<span class="${stageMeta.chipClass}">${stageMeta.key.toUpperCase()}</span><h3 class="stage-heading">${stageMeta.title}</h3>`;
 
-          const title = document.createElement("h2");
-          title.className = "q-title";
-          title.innerHTML = q.question;
+          const grid = document.createElement("div");
+          grid.className = "questions-grid";
 
-          const group = document.createElement("div");
-          group.className = "options-group";
-          group.setAttribute("role", "radiogroup");
-          group.setAttribute("aria-label", `Question ${idx + 1}`);
+          stageQs.forEach((q) => {
+            const qNum = ++globalIndex;
+            const card = document.createElement("article");
+            card.className = "q-card";
+            card.id = `card-${q.id}`;
 
-          q.options.forEach((opt, optIdx) => {
-            const label = document.createElement("label");
-            label.className = "option-label";
-            label.id = `label-${q.id}-${optIdx}`;
+            const header = document.createElement("div");
+            header.className = "q-header";
+            header.innerHTML = `
+              <span class="q-num">QUESTION ${qNum} / ${questions.length}</span>
+              <span class="q-badge-group">
+                <span class="q-badge">${q.stage}</span>
+                <span class="q-badge">${q.topic}</span>
+              </span>`;
 
-            const main = document.createElement("span");
-            main.className = "option-main";
+            const fieldset = document.createElement("fieldset");
+            fieldset.className = "q-fieldset";
 
-            const radio = document.createElement("input");
-            radio.type = "radio";
-            radio.name = q.id;
-            radio.value = String(optIdx);
-            radio.className = "option-input";
+            const legend = document.createElement("legend");
+            legend.className = "q-title";
+            legend.innerHTML = q.question;
 
-            const txt = document.createElement("span");
-            txt.innerHTML = opt;
+            const group = document.createElement("div");
+            group.className = "options-group";
+            group.setAttribute("role", "radiogroup");
+            group.setAttribute("aria-label", `Question ${qNum}`);
 
-            const tag = document.createElement("span");
-            tag.className = "choice-tag";
-            tag.id = `tag-${q.id}-${optIdx}`;
+            q.options.forEach((opt, optIdx) => {
+              const label = document.createElement("label");
+              label.className = "option-label";
+              label.id = `label-${q.id}-${optIdx}`;
 
-            main.append(radio, txt);
-            label.append(main, tag);
-            group.appendChild(label);
+              const main = document.createElement("span");
+              main.className = "option-main";
+
+              const radio = document.createElement("input");
+              radio.type = "radio";
+              radio.name = q.id;
+              radio.value = String(optIdx);
+              radio.className = "option-input";
+
+              const txt = document.createElement("span");
+              txt.innerHTML = opt;
+
+              const tag = document.createElement("span");
+              tag.className = "choice-tag";
+              tag.id = `tag-${q.id}-${optIdx}`;
+
+              main.append(radio, txt);
+              label.append(main, tag);
+              group.appendChild(label);
+            });
+
+            fieldset.append(legend, group);
+
+            const fb = document.createElement("div");
+            fb.className = "feedback-box";
+            fb.id = `feedback-${q.id}`;
+
+            card.append(header, fieldset, fb);
+            grid.appendChild(card);
           });
 
-          const fb = document.createElement("div");
-          fb.className = "feedback-box";
-          fb.id = `feedback-${q.id}`;
-
-          card.append(header, title, group, fb);
-          container.appendChild(card);
+          groupSection.append(divider, grid);
+          container.appendChild(groupSection);
         });
 
         function readSelections() {
@@ -925,7 +1200,6 @@
           answeredCounter.textContent = `${count} / ${questions.length} answered`;
         }
 
-        // Restore saved answers
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
           Object.entries(saved).forEach(([qId, val]) => {
@@ -935,7 +1209,6 @@
         } catch (e) {}
         updateAnsweredCount();
 
-        // Auto-save on every radio change
         form.addEventListener("change", (e) => {
           if (e.target.matches("input[type='radio']")) {
             const card = e.target.closest(".q-card");
@@ -961,13 +1234,20 @@
               }
             });
             warningMsg.classList.add("visible");
+            const firstMissingInput = form.querySelector(`input[name="${missing.id}"]`);
             document.getElementById(`card-${missing.id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+            if (firstMissingInput) firstMissingInput.focus();
             return;
           }
           warningMsg.classList.remove("visible");
 
-          let score = 0;
+          let totalScore = 0;
+          const stageScores = { "Stage 2": 0, "Stage 3": 0, "Stage 4": 0 };
+          const stageTotals = { "Stage 2": 0, "Stage 3": 0, "Stage 4": 0 };
+          const weakTopics = [];
+
           questions.forEach((q) => {
+            stageTotals[q.stage]++;
             const card = document.getElementById(`card-${q.id}`);
             const fb = document.getElementById(`feedback-${q.id}`);
             const chosen = answers[q.id];
@@ -983,7 +1263,7 @@
               tag.textContent = "";
               if (optIdx === q.correct) {
                 label.classList.add("is-correct");
-                tag.textContent = "Correct";
+                tag.textContent = "Correct ✓";
               } else if (optIdx === chosen && !ok) {
                 label.classList.add("is-incorrect");
                 tag.textContent = "Your choice";
@@ -991,22 +1271,29 @@
             });
 
             if (ok) {
-              score++;
+              totalScore++;
+              stageScores[q.stage]++;
               fb.className = "feedback-box visible correct";
               fb.textContent = "Correct.";
             } else {
+              weakTopics.push(`${q.stage}: ${q.topic}`);
               fb.className = "feedback-box visible incorrect";
               fb.innerHTML = `<strong>Review:</strong> ${q.explanation}`;
             }
           });
 
-          const pct = Math.round((score / questions.length) * 100);
+          const pct = Math.round((totalScore / questions.length) * 100);
           scoreBanner.classList.remove("pass", "needs-work");
           scoreBanner.classList.add("visible", pct >= 80 ? "pass" : "needs-work");
-          scoreTitle.textContent = `Stage 1 Score: ${score} / ${questions.length} (${pct}%)`;
-          scoreDesc.textContent = pct >= 80
-            ? "Solid grasp of Stage 1 mechanics—you are ready to build the dedicated gateway in Stage 2."
-            : "Review the flagged explanations below (or revisit the Lesson tab) before moving on to Stage 2.";
+          scoreTitle.textContent = `Stages 2–4 Score: ${totalScore} / ${questions.length} (${pct}%)`;
+          scoreBreakdown.innerHTML = `
+            <span>Stage 2: ${stageScores["Stage 2"]} / ${stageTotals["Stage 2"]}</span>
+            <span>Stage 3: ${stageScores["Stage 3"]} / ${stageTotals["Stage 3"]}</span>
+            <span>Stage 4: ${stageScores["Stage 4"]} / ${stageTotals["Stage 4"]}</span>
+          `;
+          scoreDesc.textContent = weakTopics.length === 0
+            ? "Zero weak spots across Stages 2, 3 & 4—you're ready for Stage 5 (Security Hardening, Rate Limiting & Probe Filtering)!"
+            : `Review flagged areas (${weakTopics.join(", ")}) in the Lesson tab before moving to Stage 5.`;
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
 

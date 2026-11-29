@@ -44,7 +44,7 @@ Understand why `docker-beginner-simulation` currently exposing `vite preview` on
 
 ## Stage 2: Dedicated `gateway` container across dev, test, and prod
 
-**Status:** Current
+**Status:** Completed
 
 Introduce the `gateway` container and wire it through local dev, Playwright E2E, GHCR publishing, and production Compose so every environment tests the same reverse-proxy topology before code reaches EC2.
 
@@ -60,7 +60,7 @@ Introduce the `gateway` container and wire it through local dev, Playwright E2E,
 
 ## Stage 3: Upstreams, forwarded identity, logging, timeouts, and error pages
 
-**Status:** Pending
+**Status:** Completed
 
 Configure `gateway` as an observable, defensive reverse proxy: `upstream` blocks, real client IP forwarding into Express, structured access logs, backend-protecting timeouts, and safe error pages.
 
@@ -77,7 +77,7 @@ Configure `gateway` as an observable, defensive reverse proxy: `upstream` blocks
 
 ## Stage 4: Compression and asset caching
 
-**Status:** Pending
+**Status:** Current
 
 Accelerate page loads and cut EC2 bandwidth by compressing proxied responses at `gateway` and splitting browser cache rules between hashed Vite assets and `index.html`.
 
