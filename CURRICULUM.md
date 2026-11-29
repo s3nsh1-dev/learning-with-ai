@@ -25,7 +25,7 @@ This project-first track builds on your completed Docker and CI/CD (Stages 1–8
 
 ## Stage 1: Reverse proxy mechanics & dissecting the current edge
 
-**Status:** Current
+**Status:** Completed
 
 Understand why `docker-beginner-simulation` currently exposing `vite preview` on port `3000` (`prod-compose.yaml` maps `80:3000`) is unsafe and tightly coupled for production, and learn the core Nginx execution rules needed to write `gateway/nginx.conf` from scratch.
 
@@ -44,7 +44,7 @@ Understand why `docker-beginner-simulation` currently exposing `vite preview` on
 
 ## Stage 2: Dedicated `gateway` container across dev, test, and prod
 
-**Status:** Pending
+**Status:** Current
 
 Introduce the `gateway` container and wire it through local dev, Playwright E2E, GHCR publishing, and production Compose so every environment tests the same reverse-proxy topology before code reaches EC2.
 

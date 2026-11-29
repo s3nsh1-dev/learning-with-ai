@@ -1,1 +1,1 @@
-Stage 1: Reverse proxy mechanics & dissecting the current edge
+Stage 2: Dedicated gateway container across dev, test, and prod
