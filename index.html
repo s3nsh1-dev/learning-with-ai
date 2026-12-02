@@ -33,7 +33,7 @@
 
         --pad-x: clamp(1rem, 2.8vw, 2.75rem);
         --topbar-h: 56px;
-        --sidebar-w: 264px;
+        --sidebar-w: clamp(288px, 22vw, 336px);
 
         --bg: #f4f6f9;
         --surface: #ffffff;
@@ -386,6 +386,7 @@
         background: var(--surface);
         border-right: 1px solid var(--line);
         overflow-y: auto;
+        scrollbar-gutter: stable;
         overscroll-behavior: contain;
         transition: margin-inline-start 0.22s ease, transform 0.22s ease;
         z-index: 30;
