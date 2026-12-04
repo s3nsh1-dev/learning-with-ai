@@ -3,19 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <title>Stages 2–4: Gateway, Upstreams, Compression &amp; Asset Caching</title>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem("learning_color_scheme");
-          var meta = document.querySelector('meta[name="color-scheme"]');
-          if (meta && (saved === "light" || saved === "dark")) {
-            meta.content = saved;
-          }
-        } catch (e) {}
-      })();
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,7 +13,7 @@
     />
     <style>
       :root {
-        color-scheme: light dark;
+        color-scheme: dark;
 
         --font-body: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         --font-ui: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -35,98 +24,46 @@
         --topbar-h: 56px;
         --sidebar-w: clamp(288px, 22vw, 336px);
 
-        --bg: #f4f6f9;
-        --surface: #ffffff;
-        --surface-2: #eaeff5;
-        --ink: #111827;
-        --ink-2: #334155;
-        --ink-muted: #526277;
-        --line: #d4dde8;
-        --line-strong: #9fb0c4;
+        --bg: #0c1118;
+        --surface: #131a24;
+        --surface-2: #1b2432;
+        --ink: #e7edf5;
+        --ink-2: #c3cedd;
+        --ink-muted: #8b9bb2;
+        --line: #253244;
+        --line-strong: #3d506b;
 
-        --edge: #2563eb;
-        --edge-soft: #eaf1ff;
-        --edge-line: #b9cffc;
-        --edge-text: #1d4ed8;
+        --edge: #60a5fa;
+        --edge-soft: rgba(96, 165, 250, 0.14);
+        --edge-line: #274a7a;
+        --edge-text: #93c5fd;
 
-        --proxy: #0d7490;
-        --proxy-soft: #e6f6fa;
-        --proxy-line: #9cd9e8;
-        --proxy-text: #0a5b72;
+        --proxy: #22d3ee;
+        --proxy-soft: rgba(34, 211, 238, 0.12);
+        --proxy-line: #1b5a69;
+        --proxy-text: #67e8f9;
 
-        --static: #6d28d9;
-        --static-soft: #f2ecfe;
-        --static-line: #cbb5fa;
-        --static-text: #5b21b6;
+        --static: #a78bfa;
+        --static-soft: rgba(167, 139, 250, 0.14);
+        --static-line: #49387c;
+        --static-text: #c4b5fd;
 
-        --api: #0f766e;
-        --api-soft: #e7f6f4;
-        --api-line: #a4dcd5;
-        --api-text: #0c5f58;
+        --api: #34d399;
+        --api-soft: rgba(52, 211, 153, 0.13);
+        --api-line: #1f5c4a;
+        --api-text: #6ee7b7;
 
-        --warn: #c2410c;
-        --warn-soft: #fff0e8;
-        --warn-line: #f6c0a5;
-        --warn-text: #9a3412;
+        --warn: #fb923c;
+        --warn-soft: rgba(251, 146, 60, 0.13);
+        --warn-line: #733d1f;
+        --warn-text: #fdba74;
 
-        --code-bg: #eef2f7;
-        --code-ink: #172030;
-        --code-kw: #0a5b72;
-        --code-val: #6d28d9;
-        --code-var: #b45309;
-        --code-cmt: #64748b;
-      }
-
-      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-        color-scheme: dark;
-      }
-      :root:has(> head > meta[name="color-scheme"][content="light"]) {
-        color-scheme: light;
-      }
-
-      @supports (color: light-dark(white, black)) {
-        :root {
-          --bg: light-dark(#f4f6f9, #0c1118);
-          --surface: light-dark(#ffffff, #131a24);
-          --surface-2: light-dark(#eaeff5, #1b2432);
-          --ink: light-dark(#111827, #e7edf5);
-          --ink-2: light-dark(#334155, #c3cedd);
-          --ink-muted: light-dark(#526277, #8b9bb2);
-          --line: light-dark(#d4dde8, #253244);
-          --line-strong: light-dark(#9fb0c4, #3d506b);
-
-          --edge: light-dark(#2563eb, #60a5fa);
-          --edge-soft: light-dark(#eaf1ff, rgba(96, 165, 250, 0.14));
-          --edge-line: light-dark(#b9cffc, #274a7a);
-          --edge-text: light-dark(#1d4ed8, #93c5fd);
-
-          --proxy: light-dark(#0d7490, #22d3ee);
-          --proxy-soft: light-dark(#e6f6fa, rgba(34, 211, 238, 0.12));
-          --proxy-line: light-dark(#9cd9e8, #1b5a69);
-          --proxy-text: light-dark(#0a5b72, #67e8f9);
-
-          --static: light-dark(#6d28d9, #a78bfa);
-          --static-soft: light-dark(#f2ecfe, rgba(167, 139, 250, 0.14));
-          --static-line: light-dark(#cbb5fa, #49387c);
-          --static-text: light-dark(#5b21b6, #c4b5fd);
-
-          --api: light-dark(#0f766e, #34d399);
-          --api-soft: light-dark(#e7f6f4, rgba(52, 211, 153, 0.13));
-          --api-line: light-dark(#a4dcd5, #1f5c4a);
-          --api-text: light-dark(#0c5f58, #6ee7b7);
-
-          --warn: light-dark(#c2410c, #fb923c);
-          --warn-soft: light-dark(#fff0e8, rgba(251, 146, 60, 0.13));
-          --warn-line: light-dark(#f6c0a5, #733d1f);
-          --warn-text: light-dark(#9a3412, #fdba74);
-
-          --code-bg: light-dark(#eef2f7, #090d13);
-          --code-ink: light-dark(#172030, #dce5f2);
-          --code-kw: light-dark(#0a5b72, #67e8f9);
-          --code-val: light-dark(#6d28d9, #c4b5fd);
-          --code-var: light-dark(#b45309, #fbbf24);
-          --code-cmt: light-dark(#64748b, #74859d);
-        }
+        --code-bg: #090d13;
+        --code-ink: #dce5f2;
+        --code-kw: #67e8f9;
+        --code-val: #c4b5fd;
+        --code-var: #fbbf24;
+        --code-cmt: #74859d;
       }
 
       html {
@@ -293,7 +230,8 @@
         background: var(--surface);
         font-size: 0.76rem;
         color: var(--ink);
-        cursor: pointer;
+        cursor: default;
+        opacity: 0.9;
       }
 
       /* ------------------------------ Native Dialog Help ------------------------------ */
@@ -1359,10 +1297,8 @@
           <button class="btn-help" id="help-toggle" type="button">HELP</button>
           <div class="theme-picker">
             <label for="theme-select">Theme:</label>
-            <select id="theme-select" class="theme-select" aria-label="Appearance Mode">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
+            <select id="theme-select" class="theme-select" aria-label="Appearance Mode" disabled title="Temporarily pinned to Dark mode">
+              <option value="dark" selected>Dark (Pinned)</option>
             </select>
           </div>
         </div>
@@ -3541,7 +3477,6 @@ curl -H "Accept-Encoding: gzip" -i http://localhost:3000/api/todos | head -n 20<
 
         const STORAGE_KEY = "learning-ai:reverse-proxy:stage-02-04";
         const SIDEBAR_KEY = "learning_sidebar_collapsed";
-        const THEME_KEY = "learning_color_scheme";
 
         const topicSections = Array.from(document.querySelectorAll(".topic-section"));
         const topicIds = topicSections.map((s) => s.dataset.id);
@@ -3581,8 +3516,8 @@ curl -H "Accept-Encoding: gzip" -i http://localhost:3000/api/todos | head -n 20<
         const sidebarBackdrop = document.getElementById("sidebar-backdrop");
         const helpToggle = document.getElementById("help-toggle");
         const helpPanel = document.getElementById("help-panel");
-        const themeSelect = document.getElementById("theme-select");
         const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (schemeMeta) schemeMeta.content = "dark";
 
         function syncTopbarHeight() {
           document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
@@ -3591,28 +3526,6 @@ curl -H "Accept-Encoding: gzip" -i http://localhost:3000/api/todos | head -n 20<
         if ("ResizeObserver" in window) {
           new ResizeObserver(syncTopbarHeight).observe(topbar);
         }
-
-        function applyTheme(choice) {
-          const val = choice === "light" || choice === "dark" ? choice : "system";
-          themeSelect.value = val;
-          schemeMeta.content = val === "system" ? "light dark" : val;
-        }
-        try {
-          applyTheme(localStorage.getItem(THEME_KEY) || "system");
-        } catch (e) {
-          applyTheme("system");
-        }
-        themeSelect.addEventListener("change", (e) => {
-          const val = e.target.value;
-          try {
-            if (val === "system") localStorage.removeItem(THEME_KEY);
-            else localStorage.setItem(THEME_KEY, val);
-          } catch (err) {}
-          applyTheme(val);
-        });
-        window.addEventListener("storage", (e) => {
-          if (e.key === THEME_KEY) applyTheme(e.newValue || "system");
-        });
 
         helpToggle.addEventListener("click", () => helpPanel.showModal());
         if (!("closedBy" in HTMLDialogElement.prototype)) {
