@@ -1,5 +1,8 @@
+import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import {
   Alert,
+  Avatar,
   Card,
   CardContent,
   CardHeader,
@@ -8,6 +11,7 @@ import {
   Grid,
   List,
   ListItem,
+  ListItemIcon,
   ListItemText,
   Stack,
   Typography,
@@ -51,7 +55,14 @@ function BlockRenderer({ block }: { block: StepContentBlock }) {
           {block.items && block.items.length > 0 && (
             <List dense disablePadding component={block.listType === 'ol' ? 'ol' : 'ul'}>
               {block.items.map((item, idx) => (
-                <ListItem key={idx} disableGutters>
+                <ListItem key={idx} disableGutters alignItems="flex-start">
+                  <ListItemIcon>
+                    {block.listType === 'ol' ? (
+                      <Chip size="small" color="primary" variant="outlined" label={idx + 1} />
+                    ) : (
+                      <ChevronRightOutlinedIcon fontSize="small" color="primary" aria-hidden="true" />
+                    )}
+                  </ListItemIcon>
                   <ListItemText primary={<RichText text={item} />} />
                 </ListItem>
               ))}
@@ -74,11 +85,20 @@ function BlockRenderer({ block }: { block: StepContentBlock }) {
 
 export function StepCard({ step }: { step: LessonStep }) {
   return (
-    <Card component="li" variant="outlined" sx={{ listStyle: 'none' }}>
+    <Card component="li" elevation={1} sx={{ listStyle: 'none' }}>
       <CardHeader
-        avatar={<Chip size="small" color="primary" label={`Step ${step.stepNumber}`} />}
+        avatar={<Avatar aria-hidden="true">{step.stepNumber}</Avatar>}
         title={<RichText text={step.title} />}
-        subheader={step.target || undefined}
+        action={
+          step.target ? (
+            <Chip
+              size="small"
+              variant="outlined"
+              icon={<DescriptionOutlinedIcon />}
+              label={step.target}
+            />
+          ) : undefined
+        }
         slotProps={{
           title: { variant: 'h6', component: 'h3' },
         }}

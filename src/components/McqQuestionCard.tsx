@@ -1,5 +1,8 @@
+import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import {
   Alert,
+  Avatar,
   Card,
   CardContent,
   CardHeader,
@@ -36,10 +39,23 @@ export function McqQuestionCard({
   const isCorrect = isGraded && selectedOption === question.correct;
 
   return (
-    <Card id={`card-${question.id}`} variant="outlined" sx={{ height: '100%' }}>
+    <Card id={`card-${question.id}`} elevation={1} sx={{ height: '100%' }}>
       <CardHeader
+        avatar={<Avatar aria-hidden="true">{indexNumber}</Avatar>}
         title={`Question ${indexNumber}`}
-        action={<Chip size="small" label={question.topic} variant="outlined" />}
+        subheader={question.topic}
+        action={
+          isGraded ? (
+            <Chip
+              size="small"
+              icon={isCorrect ? <CheckCircleOutlinedIcon /> : <CancelOutlinedIcon />}
+              color={isCorrect ? 'success' : 'error'}
+              label={isCorrect ? 'Correct' : 'Incorrect'}
+            />
+          ) : (
+            <Chip size="small" label={question.stage} variant="outlined" />
+          )
+        }
         slotProps={{ title: { variant: 'subtitle2' } }}
       />
       <Divider />

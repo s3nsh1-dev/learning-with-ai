@@ -1,6 +1,8 @@
-import { Link } from '@mui/material';
+import { Box, Link } from '@mui/material';
 import { Fragment, type ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+
+const MONO_STACK = '"JetBrains Mono", ui-monospace, monospace';
 
 const INLINE_RE =
   /(`[^`]+`|\[[^\]]+\]\(\/[^\s)]+\)|\*\*[^*]+\*\*|(?:^|(?<=[\s(—–:]))\*[^\s*][^*]*?[^\s*]\*(?=[\s.,;:!?)]|$))/g;
@@ -20,7 +22,11 @@ function renderText(input: string, keyPrefix: string): ReactNode[] {
     const key = `${keyPrefix}-m-${partIdx++}`;
 
     if (token.startsWith('`') && token.endsWith('`')) {
-      nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
+      nodes.push(
+        <Box key={key} component="code" sx={{ fontFamily: MONO_STACK }}>
+          {token.slice(1, -1)}
+        </Box>,
+      );
     } else if (token.startsWith('[') && token.includes('](/')) {
       const splitIdx = token.indexOf('](');
       const label = token.slice(1, splitIdx);

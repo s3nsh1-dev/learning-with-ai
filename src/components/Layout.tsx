@@ -3,10 +3,16 @@ import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
+import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
+import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined';
+import QuizOutlinedIcon from '@mui/icons-material/QuizOutlined';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
+  Alert,
   AppBar,
+  Badge,
   Box,
   Button,
   Container,
@@ -17,27 +23,32 @@ import {
   Divider,
   Drawer,
   IconButton,
+  InputAdornment,
   Link,
   List,
   ListItem,
   ListItemText,
   Paper,
   Stack,
+  Tab,
+  Tabs,
+  TextField,
   Toolbar,
+  Tooltip,
   Typography,
   useMediaQuery,
 } from '@mui/material';
 import { useColorScheme, useTheme } from '@mui/material/styles';
 import { visuallyHidden } from '@mui/utils';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import type { GlossaryItem } from '../types';
 import { RichText } from './RichText';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Lesson' },
-  { to: '/mcq', label: 'MCQ' },
-  { to: '/disposable', label: 'Scratchpad' },
+  { to: '/', label: 'Lesson', Icon: MenuBookOutlinedIcon },
+  { to: '/mcq', label: 'MCQ', Icon: QuizOutlinedIcon },
+  { to: '/disposable', label: 'Scratchpad', Icon: QuestionAnswerOutlinedIcon },
 ];
 
 export interface LayoutProps {
@@ -68,10 +79,14 @@ function ThemeModeButton() {
         ? DarkModeOutlinedIcon
         : LightModeOutlinedIcon;
 
+  const label = `Theme: ${currentMode} — click to switch`;
+
   return (
-    <IconButton color="inherit" onClick={cycleMode} aria-label={`Theme: ${currentMode} — click to switch`}>
-      <Icon />
-    </IconButton>
+    <Tooltip title={label} disableFocusListener>
+      <IconButton color="inherit" onClick={cycleMode} aria-label={label}>
+        <Icon />
+      </IconButton>
+    </Tooltip>
   );
 }
 
@@ -92,10 +107,12 @@ export function Layout({
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [glossarySearch, setGlossarySearch] = useState('');
 
   const setGlossary = useCallback(
     (next: boolean) => {
       setGlossaryOpen(next);
+      if (!next) setGlossarySearch('');
       onGlossaryOpenChange?.(next);
     },
     [onGlossaryOpenChange],
@@ -126,6 +143,16 @@ export function Layout({
     }
   };
 
+  const activeNav = NAV_LINKS.some((l) => l.to === pathname) ? pathname : '/';
+
+  const filteredGlossary = useMemo(() => {
+    const q = glossarySearch.trim().toLowerCase();
+    if (!q) return glossary;
+    return glossary.filter(
+      (item) => item.term.toLowerCase().includes(q) || item.definition.toLowerCase().includes(q),
+    );
+  }, [glossary, glossarySearch]);
+
   return (
     <Box
       id="shell"
@@ -137,62 +164,65 @@ export function Layout({
       </Link>
 
       <AppBar position="sticky">
-        <Toolbar>
-          {hasSidebar && (
-            <IconButton
-              id="sidebar-toggle-btn"
-              color="inherit"
-              edge="start"
-              onClick={handleSidebarButtonClick}
-              aria-expanded={isDesktop ? !sidebarCollapsed : mobileOpen}
-              aria-label={isDesktop ? `Toggle ${sidebarToggleText}` : `Open ${sidebarToggleText}`}
-            >
-              {isDesktop && !sidebarCollapsed ? <MenuOpenOutlinedIcon /> : <MenuOutlinedIcon />}
-            </IconButton>
-          )}
-
-          <Typography
-            variant="h6"
-            component="div"
-            sx={{ flexGrow: 1, display: { xs: hasSidebar ? 'none' : 'block', sm: 'block' } }}
-          >
-            Learning with AI
-          </Typography>
-
-          <Stack
-            component="nav"
-            aria-label="Primary navigation"
-            direction="row"
-            spacing={0.5}
-            sx={{ flexGrow: { xs: hasSidebar ? 1 : 0, sm: 0 }, alignItems: 'center' }}
-          >
-            {NAV_LINKS.map((link) => {
-              const active = pathname === link.to;
-              return (
-                <Button
-                  key={link.to}
-                  component={RouterLink}
-                  to={link.to}
+        <Toolbar sx={{ flexWrap: 'wrap', gap: 1 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexGrow: 1 }}>
+            {hasSidebar && (
+              <Tooltip title={isDesktop ? `Toggle ${sidebarToggleText}` : `Open ${sidebarToggleText}`} disableFocusListener>
+                <IconButton
+                  id="sidebar-toggle-btn"
                   color="inherit"
-                  size="small"
-                  variant={active ? 'outlined' : 'text'}
-                  aria-current={active ? 'page' : undefined}
+                  edge="start"
+                  onClick={handleSidebarButtonClick}
+                  aria-expanded={isDesktop ? !sidebarCollapsed : mobileOpen}
+                  aria-label={isDesktop ? `Toggle ${sidebarToggleText}` : `Open ${sidebarToggleText}`}
                 >
-                  {link.label}
-                </Button>
-              );
-            })}
+                  {isDesktop && !sidebarCollapsed ? <MenuOpenOutlinedIcon /> : <MenuOutlinedIcon />}
+                </IconButton>
+              </Tooltip>
+            )}
+
+            <Typography variant="h6" component="div" noWrap>
+              Learning with AI
+            </Typography>
           </Stack>
 
-          <IconButton
-            id="help-toggle"
-            color="inherit"
-            onClick={() => setGlossary(true)}
-            aria-label="Open glossary"
+          <Tabs
+            value={activeNav}
+            aria-label="Primary navigation"
+            textColor="inherit"
+            indicatorColor="secondary"
+            variant={isDesktop ? 'standard' : 'fullWidth'}
+            sx={{ order: { xs: 3, md: 2 }, width: { xs: '100%', md: 'auto' } }}
           >
-            <HelpOutlineOutlinedIcon />
-          </IconButton>
-          <ThemeModeButton />
+            {NAV_LINKS.map(({ to, label, Icon }) => (
+              <Tab
+                key={to}
+                value={to}
+                component={RouterLink}
+                to={to}
+                label={label}
+                icon={<Icon fontSize="small" />}
+                iconPosition="start"
+                aria-current={activeNav === to ? 'page' : undefined}
+              />
+            ))}
+          </Tabs>
+
+          <Stack direction="row" spacing={0.5} sx={{ order: { xs: 2, md: 3 }, alignItems: 'center' }}>
+            <Tooltip title="Open glossary (?)" disableFocusListener>
+              <IconButton
+                id="help-toggle"
+                color="inherit"
+                onClick={() => setGlossary(true)}
+                aria-label="Open glossary"
+              >
+                <Badge badgeContent={glossary.length} color="secondary">
+                  <HelpOutlineOutlinedIcon />
+                </Badge>
+              </IconButton>
+            </Tooltip>
+            <ThemeModeButton />
+          </Stack>
         </Toolbar>
       </AppBar>
 
@@ -206,7 +236,7 @@ export function Layout({
               square
               sx={{
                 display: { xs: 'none', md: sidebarCollapsed ? 'none' : 'block' },
-                width: 280,
+                width: 300,
                 flexShrink: 0,
               }}
             >
@@ -218,7 +248,7 @@ export function Layout({
               open={!isDesktop && mobileOpen}
               onClose={() => setMobileOpen(false)}
             >
-              <Box sx={{ width: 280 }} role="presentation">
+              <Box sx={{ width: 300 }} role="presentation">
                 <Toolbar>
                   <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
                     {sidebarToggleText}
@@ -252,16 +282,43 @@ export function Layout({
       >
         <DialogTitle id="help-title">{glossaryTitle}</DialogTitle>
         <DialogContent dividers>
-          <List dense disablePadding>
-            {glossary.map((item) => (
-              <ListItem key={item.term} alignItems="flex-start" disableGutters>
-                <ListItemText
-                  primary={item.term}
-                  secondary={<RichText text={item.definition} />}
-                />
-              </ListItem>
-            ))}
-          </List>
+          <Stack spacing={2}>
+            <TextField
+              size="small"
+              fullWidth
+              value={glossarySearch}
+              onChange={(e) => setGlossarySearch(e.target.value)}
+              placeholder="Filter glossary terms..."
+              aria-label="Filter glossary terms"
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchOutlinedIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+
+            {filteredGlossary.length === 0 ? (
+              <Alert severity="info">No glossary terms match "{glossarySearch}".</Alert>
+            ) : (
+              <List dense disablePadding>
+                {filteredGlossary.map((item, idx) => (
+                  <Fragment key={item.term}>
+                    {idx > 0 && <Divider component="li" />}
+                    <ListItem alignItems="flex-start" disableGutters>
+                      <ListItemText
+                        primary={item.term}
+                        secondary={<RichText text={item.definition} />}
+                      />
+                    </ListItem>
+                  </Fragment>
+                ))}
+              </List>
+            )}
+          </Stack>
         </DialogContent>
         <DialogActions>
           <Button id="help-close" onClick={() => setGlossary(false)}>

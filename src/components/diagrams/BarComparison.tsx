@@ -1,4 +1,4 @@
-import { Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
+import { Card, CardContent, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { BAR_CHARTS } from '../../data/diagrams';
 import type { SemanticTone } from '../../types';
@@ -38,39 +38,43 @@ export function BarComparison({ chartId }: { chartId: string }) {
       onModeChange={setActiveKey}
       caption={activeMode.caption}
     >
-      <Stack spacing={2.5}>
+      <Stack spacing={2}>
         {activeMode.bars.map((bar, idx) => {
           const color = toneColor(bar.tone);
           return (
-            <Box key={idx} sx={{ opacity: bar.dimmed ? 0.55 : 1 }}>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={1}
-                sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 1 }}
-              >
-                <Typography variant="body2">
-                  <RichText text={bar.label} />
-                </Typography>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                  <Chip
-                    size="small"
-                    label={bar.barText}
-                    color={color === 'inherit' ? 'default' : color}
-                    variant={bar.dimmed ? 'outlined' : 'filled'}
-                  />
-                  <Typography variant="caption" color="text.secondary">
-                    {bar.metaValue}
-                  </Typography>
-                </Stack>
-              </Stack>
+            <Card key={idx} variant="outlined" sx={{ opacity: bar.dimmed ? 0.55 : 1 }}>
+              <CardContent>
+                <Stack spacing={1.5}>
+                  <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    spacing={1}
+                    sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' } }}
+                  >
+                    <Typography variant="body2">
+                      <RichText text={bar.label} />
+                    </Typography>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                      <Chip
+                        size="small"
+                        label={bar.barText}
+                        color={color === 'inherit' ? 'default' : color}
+                        variant={bar.dimmed ? 'outlined' : 'filled'}
+                      />
+                      <Typography variant="caption" color="text.secondary">
+                        {bar.metaValue}
+                      </Typography>
+                    </Stack>
+                  </Stack>
 
-              <LinearProgress
-                variant="determinate"
-                value={bar.percent}
-                color={color}
-                aria-label={bar.ariaLabel ?? `${bar.label}: ${bar.barText}`}
-              />
-            </Box>
+                  <LinearProgress
+                    variant="determinate"
+                    value={bar.percent}
+                    color={color}
+                    aria-label={bar.ariaLabel ?? `${bar.label}: ${bar.barText}`}
+                  />
+                </Stack>
+              </CardContent>
+            </Card>
           );
         })}
       </Stack>

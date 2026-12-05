@@ -43,7 +43,7 @@ export function useSvgPalette() {
     textSecondary: pal.text.secondary,
     divider: pal.divider,
     fontUi: theme.typography.fontFamily ?? 'sans-serif',
-    fontMono: 'monospace',
+    fontMono: '"JetBrains Mono", ui-monospace, monospace',
   };
 }
 

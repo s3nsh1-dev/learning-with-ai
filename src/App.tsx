@@ -10,6 +10,9 @@ const defaultTheme = createTheme({
     light: true,
     dark: true,
   },
+  typography: {
+    fontFamily: '"Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  },
 });
 
 export function App() {
