@@ -40,7 +40,7 @@ const defaultTheme = createTheme({
 
 export function App() {
   return (
-    <ThemeProvider theme={defaultTheme}>
+    <ThemeProvider theme={defaultTheme} defaultMode="light">
       <CssBaseline enableColorScheme />
       <BrowserRouter>
         <Routes>

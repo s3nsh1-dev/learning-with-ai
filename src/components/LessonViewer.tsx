@@ -165,7 +165,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
       )}
     >
       <Stack spacing={3}>
-        <Paper variant="outlined" sx={{ p: 3 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
           <Typography variant="h4" component="h1" gutterBottom>
             <RichText text={config.heroTitle} />
           </Typography>

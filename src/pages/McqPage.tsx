@@ -65,7 +65,7 @@ export function McqPage() {
   return (
     <Layout glossaryTitle="Assessment Quick Glossary" glossary={MCQ_GLOSSARY}>
       <Stack spacing={3}>
-        <Paper variant="outlined" sx={{ p: 3 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
           <Typography variant="h4" component="h1" gutterBottom>
             Stages 2–4 MCQ Assessment
           </Typography>

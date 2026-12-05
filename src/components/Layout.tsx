@@ -1,4 +1,3 @@
-import BrightnessAutoOutlinedIcon from '@mui/icons-material/BrightnessAutoOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
@@ -64,26 +63,21 @@ export interface LayoutProps {
 }
 
 function ThemeModeButton() {
-  const { mode, setMode } = useColorScheme();
-  const currentMode = mode ?? 'light';
+  const { mode, systemMode, setMode } = useColorScheme();
+  const resolvedMode =
+    mode === 'system' ? (systemMode === 'dark' ? 'dark' : 'light') : (mode ?? 'light');
+  const isDark = resolvedMode === 'dark';
 
-  const cycleMode = () => {
-    const next = currentMode === 'light' ? 'dark' : currentMode === 'dark' ? 'system' : 'light';
-    setMode(next);
+  const toggleMode = () => {
+    setMode(isDark ? 'light' : 'dark');
   };
 
-  const Icon =
-    currentMode === 'system'
-      ? BrightnessAutoOutlinedIcon
-      : currentMode === 'dark'
-        ? DarkModeOutlinedIcon
-        : LightModeOutlinedIcon;
-
-  const label = `Theme: ${currentMode} — click to switch`;
+  const Icon = isDark ? LightModeOutlinedIcon : DarkModeOutlinedIcon;
+  const label = `Theme: ${resolvedMode} — click to switch to ${isDark ? 'light' : 'dark'}`;
 
   return (
     <Tooltip title={label} disableFocusListener>
-      <IconButton color="inherit" onClick={cycleMode} aria-label={label}>
+      <IconButton color="inherit" onClick={toggleMode} aria-label={label}>
         <Icon />
       </IconButton>
     </Tooltip>
@@ -236,7 +230,7 @@ export function Layout({
               square
               sx={{
                 display: { xs: 'none', md: sidebarCollapsed ? 'none' : 'block' },
-                width: 300,
+                width: 268,
                 flexShrink: 0,
               }}
             >
@@ -248,7 +242,7 @@ export function Layout({
               open={!isDesktop && mobileOpen}
               onClose={() => setMobileOpen(false)}
             >
-              <Box sx={{ width: 300 }} role="presentation">
+              <Box sx={{ width: 280 }} role="presentation">
                 <Toolbar>
                   <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
                     {sidebarToggleText}
@@ -268,8 +262,10 @@ export function Layout({
           </>
         )}
 
-        <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, py: 4 }}>
-          <Container maxWidth="lg">{children}</Container>
+        <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, py: { xs: 2.5, sm: 3.5 } }}>
+          <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 3, md: 5 } }}>
+            {children}
+          </Container>
         </Box>
       </Box>
 
