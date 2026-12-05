@@ -2,13 +2,12 @@ import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
-import FormatQuoteOutlinedIcon from '@mui/icons-material/FormatQuoteOutlined';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import {
+  Alert,
+  AlertTitle,
   Box,
   Button,
-  Card,
-  CardContent,
   Divider,
   LinearProgress,
   List,
@@ -19,9 +18,9 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+import { visuallyHidden } from '@mui/utils';
 import { useEffect, useState } from 'react';
 import { useLessonState } from '../hooks/useLessonState';
-import { MONO_FONT_FAMILY } from '../theme';
 import type { LessonConfig } from '../types';
 import { Layout } from './Layout';
 import { RichText } from './RichText';
@@ -64,16 +63,16 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
       onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
       sidebarToggleText={config.sidebarToggleText}
       renderSidebar={(closeMobile) => (
-        <Box sx={{ p: 2 }}>
-          <Stack spacing={1.25} sx={{ mb: 2 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+        <Box>
+          <Box sx={{ p: 2 }}>
+            <Typography variant="subtitle2" gutterBottom>
               {config.sidebarTitle}
             </Typography>
-            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', letterSpacing: '0.04em' }}>
+            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+              <Typography variant="caption" color="text.secondary">
                 {config.sidebarProgressLabel}
               </Typography>
-              <Typography variant="caption" sx={{ fontFamily: MONO_FONT_FAMILY, fontWeight: 700, color: 'primary.main' }}>
+              <Typography variant="caption" color="primary">
                 {completedCount}/{totalTopics}
               </Typography>
             </Stack>
@@ -81,13 +80,12 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
               variant="determinate"
               value={progressPct}
               aria-label={`${completedCount} of ${totalTopics} completed`}
-              sx={{ height: 6, borderRadius: 3 }}
             />
-          </Stack>
+          </Box>
 
-          <Divider sx={{ mb: 1.5 }} />
+          <Divider />
 
-          <List component="nav" aria-label={config.navAriaLabel} dense disablePadding>
+          <List component="nav" aria-label={config.navAriaLabel} dense>
             {config.topics.map((topic) => {
               const isActive = topic.id === currentId;
               const isDone = doneIds.includes(topic.id);
@@ -101,39 +99,17 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
                     selectTopic(topic.id);
                     closeMobile();
                   }}
-                  sx={{
-                    borderRadius: 1.5,
-                    mb: 0.5,
-                    alignItems: 'flex-start',
-                    py: 1,
-                    px: 1.25,
-                    '&.Mui-selected': {
-                      bgcolor: 'semantic.edge.soft',
-                      color: 'semantic.edge.text',
-                      '&:hover': { bgcolor: 'semantic.edge.soft' },
-                    },
-                  }}
                 >
-                  <ListItemIcon sx={{ minWidth: 28, mt: 0.25 }}>
+                  <ListItemIcon>
                     {isDone ? (
                       <CheckCircleOutlinedIcon fontSize="small" color="success" />
                     ) : (
-                      <RadioButtonUncheckedOutlinedIcon fontSize="small" sx={{ color: 'text.secondary', opacity: 0.6 }} />
+                      <RadioButtonUncheckedOutlinedIcon fontSize="small" />
                     )}
                   </ListItemIcon>
                   <ListItemText
                     primary={<RichText text={topic.navTitle} />}
                     secondary={topic.stage}
-                    slotProps={{
-                      primary: {
-                        variant: 'body2',
-                        sx: { fontWeight: isActive ? 700 : 500, lineHeight: 1.35 },
-                      },
-                      secondary: {
-                        variant: 'caption',
-                        sx: { display: topic.stage ? 'block' : 'none', mt: 0.25 },
-                      },
-                    }}
                   />
                 </ListItemButton>
               );
@@ -144,10 +120,10 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
     >
       <Stack spacing={3}>
         <Box component="header">
-          <Typography variant="h1" component="h1" sx={{ mb: 1 }}>
+          <Typography variant="h4" component="h1" gutterBottom>
             <RichText text={config.heroTitle} />
           </Typography>
-          <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 820 }}>
+          <Typography variant="body1" color="text.secondary">
             <RichText text={config.heroLead} />
           </Typography>
         </Box>
@@ -161,94 +137,39 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
             data-id={activeTopic.id}
             aria-labelledby={`topic-heading-${activeTopic.id}`}
           >
-            <Stack spacing={2.5}>
-              <Stack spacing={1}>
-                <Typography
-                  variant="overline"
-                  sx={{ fontWeight: 700, color: 'primary.main', letterSpacing: '0.06em', lineHeight: 1.4 }}
-                >
+            <Stack spacing={3}>
+              <Box>
+                <Typography variant="overline" component="div" color="primary">
                   {activeTopic.stage ? `${activeTopic.stage} · ${activeTopic.eyebrow}` : activeTopic.eyebrow}
                 </Typography>
 
-                <Typography id={`topic-heading-${activeTopic.id}`} variant="h2" component="h2">
+                <Typography id={`topic-heading-${activeTopic.id}`} variant="h5" component="h2" gutterBottom>
                   <RichText text={activeTopic.heading} />
                 </Typography>
 
                 {activeTopic.goal && (
-                  <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-                    <Box component="strong" sx={{ color: 'text.primary', mr: 0.75 }}>
-                      Goal:
-                    </Box>
+                  <Typography variant="body1" color="text.secondary">
+                    <strong>Goal: </strong>
                     <RichText text={activeTopic.goal} />
                   </Typography>
                 )}
-              </Stack>
+              </Box>
 
               {activeTopic.questionQuote && (
-                <Card
-                  sx={(theme) => ({
-                    borderRadius: 2,
-                    borderColor: (theme.vars ?? theme).palette.semantic.proxy.border,
-                    bgcolor: (theme.vars ?? theme).palette.semantic.proxy.soft,
-                  })}
-                >
-                  <CardContent sx={{ p: 2.25, '&:last-child': { pb: 2.25 } }}>
-                    <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
-                      <FormatQuoteOutlinedIcon
-                        aria-hidden="true"
-                        sx={(theme) => ({ color: (theme.vars ?? theme).palette.semantic.proxy.text, mt: 0.25 })}
-                      />
-                      <Stack spacing={0.5}>
-                        <Typography
-                          variant="caption"
-                          sx={(theme) => ({
-                            fontWeight: 700,
-                            letterSpacing: '0.04em',
-                            textTransform: 'uppercase',
-                            color: (theme.vars ?? theme).palette.semantic.proxy.text,
-                          })}
-                        >
-                          {activeTopic.questionQuote.label}
-                        </Typography>
-                        <Typography variant="body1" sx={{ color: 'text.primary', fontStyle: 'italic' }}>
-                          <RichText text={activeTopic.questionQuote.text} />
-                        </Typography>
-                      </Stack>
-                    </Stack>
-                  </CardContent>
-                </Card>
+                <Alert severity="info">
+                  <AlertTitle>{activeTopic.questionQuote.label}</AlertTitle>
+                  <RichText text={activeTopic.questionQuote.text} />
+                </Alert>
               )}
 
               {activeTopic.shortAnswer && (
-                <Card
-                  sx={(theme) => ({
-                    borderRadius: 2,
-                    borderColor: (theme.vars ?? theme).palette.semantic.api.border,
-                    bgcolor: (theme.vars ?? theme).palette.semantic.api.soft,
-                  })}
-                >
-                  <CardContent sx={{ p: 2.25, '&:last-child': { pb: 2.25 } }}>
-                    <Typography
-                      variant="caption"
-                      sx={(theme) => ({
-                        display: 'block',
-                        fontWeight: 700,
-                        letterSpacing: '0.04em',
-                        textTransform: 'uppercase',
-                        color: (theme.vars ?? theme).palette.semantic.api.text,
-                        mb: 0.5,
-                      })}
-                    >
-                      Short Answer
-                    </Typography>
-                    <Typography variant="body1" sx={{ color: 'text.primary' }}>
-                      <RichText text={activeTopic.shortAnswer} />
-                    </Typography>
-                  </CardContent>
-                </Card>
+                <Alert severity="success">
+                  <AlertTitle>Short Answer</AlertTitle>
+                  <RichText text={activeTopic.shortAnswer} />
+                </Alert>
               )}
 
-              <Stack component="ol" spacing={2.5} sx={{ listStyle: 'none', p: 0, m: 0 }}>
+              <Stack component="ol" spacing={2} sx={{ listStyle: 'none', p: 0, m: 0 }}>
                 {activeTopic.steps.map((step) => (
                   <StepCard key={step.stepNumber} step={step} />
                 ))}
@@ -257,30 +178,18 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
           </Box>
         )}
 
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 2,
-            borderRadius: 2,
-            bgcolor: 'background.paper',
-          }}
-        >
+        <Paper variant="outlined" sx={{ p: 2 }}>
           <Stack
             direction="row"
-            spacing={1.5}
-            sx={{
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              rowGap: 1.5,
-            }}
+            spacing={1}
+            sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}
           >
             <Button
               id="prev-btn"
               variant="outlined"
               disabled={isFirst}
               onClick={goPrevious}
-              startIcon={<ArrowBackOutlinedIcon fontSize="small" />}
+              startIcon={<ArrowBackOutlinedIcon />}
             >
               Previous
             </Button>
@@ -291,7 +200,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
               color={isCurrentCompleted ? 'success' : 'primary'}
               aria-pressed={isCurrentCompleted}
               onClick={toggleComplete}
-              startIcon={isCurrentCompleted ? <CheckOutlinedIcon fontSize="small" /> : undefined}
+              startIcon={isCurrentCompleted ? <CheckOutlinedIcon /> : undefined}
             >
               {isCurrentCompleted ? config.completeLabelDone : config.completeLabelPending}
             </Button>
@@ -301,7 +210,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
               variant="contained"
               disabled={isLast}
               onClick={goNext}
-              endIcon={<ArrowForwardOutlinedIcon fontSize="small" />}
+              endIcon={<ArrowForwardOutlinedIcon />}
             >
               {config.nextButtonLabel}
             </Button>
@@ -314,17 +223,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        sx={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clipPath: 'inset(50%)',
-          whiteSpace: 'nowrap',
-          pointerEvents: 'none',
-        }}
+        sx={{ ...visuallyHidden, position: 'fixed', top: 0, left: 0 }}
       >
         {announcement}
       </Box>

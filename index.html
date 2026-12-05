@@ -3,28 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
-    <script>
-      (function () {
-        try {
-          var mode = localStorage.getItem('mui-mode') || 'system';
-          var resolved = mode;
-          if (mode === 'system') {
-            resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          }
-          document.documentElement.setAttribute('data-mui-color-scheme', resolved);
-          var meta = document.querySelector('meta[name="color-scheme"]');
-          if (meta) meta.setAttribute('content', mode === 'system' ? 'light dark' : mode);
-        } catch (e) {}
-      })();
-    </script>
-    <title>Reverse Proxy Learning Guide</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <title>Learning with AI</title>
   </head>
   <body>
     <div id="root"></div>

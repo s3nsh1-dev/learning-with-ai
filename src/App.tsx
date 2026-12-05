@@ -1,14 +1,20 @@
 import { CssBaseline } from '@mui/material';
-import { ThemeProvider } from '@mui/material/styles';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { DisposablePage } from './pages/DisposablePage';
 import { LessonPage } from './pages/LessonPage';
 import { McqPage } from './pages/McqPage';
-import { theme } from './theme';
+
+const defaultTheme = createTheme({
+  colorSchemes: {
+    light: true,
+    dark: true,
+  },
+});
 
 export function App() {
   return (
-    <ThemeProvider theme={theme} defaultMode="system">
+    <ThemeProvider theme={defaultTheme}>
       <CssBaseline enableColorScheme />
       <BrowserRouter>
         <Routes>

@@ -1,8 +1,26 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { BAR_CHARTS } from '../../data/diagrams';
+import type { SemanticTone } from '../../types';
 import { RichText } from '../RichText';
 import { DiagramCard } from './DiagramCard';
+
+function toneColor(tone: SemanticTone) {
+  switch (tone) {
+    case 'edge':
+      return 'primary';
+    case 'proxy':
+      return 'info';
+    case 'static':
+      return 'secondary';
+    case 'api':
+      return 'success';
+    case 'warn':
+      return 'error';
+    default:
+      return 'inherit';
+  }
+}
 
 export function BarComparison({ chartId }: { chartId: string }) {
   const config = BAR_CHARTS[chartId];
@@ -20,63 +38,41 @@ export function BarComparison({ chartId }: { chartId: string }) {
       onModeChange={setActiveKey}
       caption={activeMode.caption}
     >
-      <Stack spacing={2.25} sx={{ py: 0.5 }}>
-        {activeMode.bars.map((bar, idx) => (
-          <Box key={idx} sx={{ opacity: bar.dimmed ? 0.5 : 1, transition: 'opacity 0.2s ease' }}>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={0.5}
-              sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'baseline' }, mb: 0.75 }}
-            >
-              <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                <RichText text={bar.label} />
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                {bar.metaValue}
-              </Typography>
-            </Stack>
-
-            <Box
-              role="img"
-              aria-label={bar.ariaLabel ?? `${bar.label}: ${bar.barText}`}
-              sx={(theme) => {
-                const t = theme.vars ?? theme;
-                return {
-                  width: '100%',
-                  minHeight: 34,
-                  borderRadius: 1.5,
-                  bgcolor: t.palette.semantic.surfaceSubtle,
-                  border: `1px solid ${t.palette.divider}`,
-                  p: 0.5,
-                  display: 'flex',
-                  alignItems: 'center',
-                };
-              }}
-            >
-              <Box
-                sx={(theme) => {
-                  const sem = (theme.vars ?? theme).palette.semantic[bar.tone];
-                  return {
-                    width: `${bar.percent}%`,
-                    minWidth: 'fit-content',
-                    px: 1.5,
-                    py: 0.45,
-                    borderRadius: 1,
-                    bgcolor: sem.soft,
-                    border: `1px solid ${sem.border}`,
-                    color: sem.text,
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                    transition: 'width 0.25s ease',
-                  };
-                }}
+      <Stack spacing={2.5}>
+        {activeMode.bars.map((bar, idx) => {
+          const color = toneColor(bar.tone);
+          return (
+            <Box key={idx} sx={{ opacity: bar.dimmed ? 0.55 : 1 }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={1}
+                sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 1 }}
               >
-                {bar.barText}
-              </Box>
+                <Typography variant="body2">
+                  <RichText text={bar.label} />
+                </Typography>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Chip
+                    size="small"
+                    label={bar.barText}
+                    color={color === 'inherit' ? 'default' : color}
+                    variant={bar.dimmed ? 'outlined' : 'filled'}
+                  />
+                  <Typography variant="caption" color="text.secondary">
+                    {bar.metaValue}
+                  </Typography>
+                </Stack>
+              </Stack>
+
+              <LinearProgress
+                variant="determinate"
+                value={bar.percent}
+                color={color}
+                aria-label={bar.ariaLabel ?? `${bar.label}: ${bar.barText}`}
+              />
             </Box>
-          </Box>
-        ))}
+          );
+        })}
       </Stack>
     </DiagramCard>
   );

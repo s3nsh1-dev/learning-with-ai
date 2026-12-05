@@ -1,20 +1,49 @@
 import { useTheme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
-import { MONO_FONT_FAMILY, UI_FONT_FAMILY } from '../../theme';
 import type { SemanticTone } from '../../types';
+
+interface SvgTone {
+  main: string;
+  soft: string;
+  border: string;
+  text: string;
+}
+
+function makeTone(main: string, paper: string): SvgTone {
+  return {
+    main,
+    soft: `color-mix(in srgb, ${main} 12%, ${paper})`,
+    border: main,
+    text: main,
+  };
+}
 
 export function useSvgPalette() {
   const theme = useTheme();
   const pal = (theme.vars ?? theme).palette;
+  const paper = pal.background.paper;
+
   return {
-    semantic: pal.semantic,
-    paper: pal.background.paper,
-    subtle: pal.semantic.surfaceSubtle,
+    semantic: {
+      edge: makeTone(pal.primary.main, paper),
+      proxy: makeTone(pal.info.main, paper),
+      static: makeTone(pal.secondary.main, paper),
+      api: makeTone(pal.success.main, paper),
+      warn: makeTone(pal.error.main, paper),
+      neutral: {
+        main: pal.text.secondary,
+        soft: pal.action.hover,
+        border: pal.divider,
+        text: pal.text.primary,
+      },
+    },
+    paper,
+    subtle: pal.action.hover,
     textPrimary: pal.text.primary,
     textSecondary: pal.text.secondary,
     divider: pal.divider,
-    fontUi: UI_FONT_FAMILY,
-    fontMono: MONO_FONT_FAMILY,
+    fontUi: theme.typography.fontFamily ?? 'sans-serif',
+    fontMono: 'monospace',
   };
 }
 
@@ -72,8 +101,8 @@ export function SvgNodeBox({
   height,
   tone = 'neutral',
   plain = false,
-  rx = 10,
-  strokeWidth = 2,
+  rx = 8,
+  strokeWidth = 1.5,
 }: {
   x: number;
   y: number;

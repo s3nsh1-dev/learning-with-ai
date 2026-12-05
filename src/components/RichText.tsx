@@ -1,7 +1,6 @@
-import { Box, Link } from '@mui/material';
+import { Link } from '@mui/material';
 import { Fragment, type ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { MONO_FONT_FAMILY } from '../theme';
 
 const INLINE_RE =
   /(`[^`]+`|\[[^\]]+\]\(\/[^\s)]+\)|\*\*[^*]+\*\*|(?:^|(?<=[\s(—–:]))\*[^\s*][^*]*?[^\s*]\*(?=[\s.,;:!?)]|$))/g;
@@ -21,49 +20,20 @@ function renderText(input: string, keyPrefix: string): ReactNode[] {
     const key = `${keyPrefix}-m-${partIdx++}`;
 
     if (token.startsWith('`') && token.endsWith('`')) {
-      nodes.push(
-        <Box
-          key={key}
-          component="code"
-          sx={(theme) => {
-            const tv = theme.vars ?? theme;
-            return {
-              fontFamily: MONO_FONT_FAMILY,
-              fontSize: '0.86em',
-              px: 0.75,
-              py: 0.15,
-              borderRadius: 1,
-              bgcolor: tv.palette.semantic.surfaceSubtle,
-              color: tv.palette.text.primary,
-              border: `1px solid ${tv.palette.divider}`,
-              overflowWrap: 'anywhere',
-            };
-          }}
-        >
-          {token.slice(1, -1)}
-        </Box>,
-      );
+      nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
     } else if (token.startsWith('[') && token.includes('](/')) {
       const splitIdx = token.indexOf('](');
       const label = token.slice(1, splitIdx);
       const to = token.slice(splitIdx + 2, -1);
       nodes.push(
-        <Link key={key} component={RouterLink} to={to} underline="hover" sx={{ fontWeight: 600 }}>
+        <Link key={key} component={RouterLink} to={to}>
           {label}
         </Link>,
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
-      nodes.push(
-        <Box key={key} component="strong" sx={{ fontWeight: 700, color: 'text.primary' }}>
-          {renderText(token.slice(2, -2), key)}
-        </Box>,
-      );
+      nodes.push(<strong key={key}>{renderText(token.slice(2, -2), key)}</strong>);
     } else if (token.startsWith('*') && token.endsWith('*')) {
-      nodes.push(
-        <Box key={key} component="em" sx={{ fontStyle: 'italic' }}>
-          {renderText(token.slice(1, -1), key)}
-        </Box>,
-      );
+      nodes.push(<em key={key}>{renderText(token.slice(1, -1), key)}</em>);
     } else {
       nodes.push(<Fragment key={key}>{token}</Fragment>);
     }
