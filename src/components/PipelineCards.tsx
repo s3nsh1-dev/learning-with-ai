@@ -1,46 +1,46 @@
-import { Card, CardContent, Chip, Grid, Stack, Typography } from '@mui/material';
-import type { PipelineBlock, SemanticTone } from '../types';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import type { PipelineBlock, SemanticTone } from '@/types';
 import { RichText } from './RichText';
 
-function toneColor(tone?: SemanticTone) {
+function toneVariant(tone?: SemanticTone) {
   switch (tone) {
+    case 'warn':
+      return 'destructive';
     case 'edge':
-      return 'primary';
+    case 'api':
+      return 'default';
     case 'proxy':
-      return 'info';
     case 'static':
       return 'secondary';
-    case 'api':
-      return 'success';
-    case 'warn':
-      return 'warning';
     default:
-      return 'default';
+      return 'outline';
   }
 }
 
 export function PipelineCards({ block }: { block: PipelineBlock }) {
-  const mdCols = block.nodes.length >= 4 ? 3 : block.nodes.length === 3 ? 4 : 6;
+  const colsClass =
+    block.nodes.length >= 4
+      ? 'sm:grid-cols-2 lg:grid-cols-4'
+      : block.nodes.length === 3
+        ? 'md:grid-cols-3'
+        : 'md:grid-cols-2';
 
   return (
-    <Grid container spacing={2}>
+    <div className={`grid gap-3 ${colsClass}`}>
       {block.nodes.map((node, idx) => (
-        <Grid key={idx} size={{ xs: 12, sm: 6, md: mdCols }}>
-          <Card variant="outlined" sx={{ height: '100%' }}>
-            <CardContent>
-              <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
-                <Chip size="small" color={toneColor(node.tone)} label={node.eyebrow} />
-                <Typography variant="subtitle1" component="div">
-                  <RichText text={node.title} />
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  <RichText text={node.description} />
-                </Typography>
-              </Stack>
-            </CardContent>
-          </Card>
-        </Grid>
+        <Card key={idx} size="sm" className="h-full">
+          <CardContent className="flex flex-col gap-2">
+            <Badge variant={toneVariant(node.tone)}>{node.eyebrow}</Badge>
+            <div className="text-sm font-semibold text-foreground">
+              <RichText text={node.title} />
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              <RichText text={node.description} />
+            </p>
+          </CardContent>
+        </Card>
       ))}
-    </Grid>
+    </div>
   );
 }

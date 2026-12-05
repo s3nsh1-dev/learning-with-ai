@@ -1,29 +1,16 @@
-import ChevronRightOutlinedIcon from '@mui/icons-material/ChevronRightOutlined';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import {
-  Alert,
-  Avatar,
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  Divider,
-  Grid,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Stack,
-  Typography,
-} from '@mui/material';
-import type { LessonStep, StepContentBlock } from '../types';
+import { FileCode2, Info } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import type { LessonStep, StepContentBlock } from '@/types';
 import { Callout } from './Callout';
 import { CodeBlock } from './CodeBlock';
 import { DataTable } from './DataTable';
 import { DiffCards } from './DiffCards';
+import { DiagramView } from './diagrams/DiagramView';
 import { PipelineCards } from './PipelineCards';
 import { RichText } from './RichText';
-import { DiagramView } from './diagrams/DiagramView';
 
 function BlockRenderer({ block }: { block: StepContentBlock }) {
   switch (block.kind) {
@@ -41,82 +28,88 @@ function BlockRenderer({ block }: { block: StepContentBlock }) {
       return <Callout block={block} />;
     case 'prose':
       return (
-        <Stack spacing={1}>
+        <div className="space-y-2.5">
           {block.heading && (
-            <Typography variant="subtitle1" component="h4">
+            <h4 className="text-sm font-semibold text-foreground">
               <RichText text={block.heading} />
-            </Typography>
+            </h4>
           )}
           {block.paragraphs?.map((p, idx) => (
-            <Typography key={idx} variant="body1">
+            <p key={idx} className="text-sm leading-7 text-foreground sm:text-[15px]">
               <RichText text={p} />
-            </Typography>
+            </p>
           ))}
           {block.items && block.items.length > 0 && (
-            <List dense disablePadding component={block.listType === 'ol' ? 'ol' : 'ul'}>
+            <ul
+              className={`space-y-1.5 pl-5 text-sm leading-relaxed text-foreground sm:text-[15px] ${
+                block.listType === 'ol' ? 'list-decimal' : 'list-disc'
+              }`}
+            >
               {block.items.map((item, idx) => (
-                <ListItem key={idx} disableGutters alignItems="flex-start">
-                  <ListItemIcon>
-                    {block.listType === 'ol' ? (
-                      <Chip size="small" color="primary" variant="outlined" label={idx + 1} />
-                    ) : (
-                      <ChevronRightOutlinedIcon fontSize="small" color="primary" aria-hidden="true" />
-                    )}
-                  </ListItemIcon>
-                  <ListItemText primary={<RichText text={item} />} />
-                </ListItem>
+                <li key={idx}>
+                  <RichText text={item} />
+                </li>
               ))}
-            </List>
+            </ul>
           )}
-        </Stack>
+        </div>
       );
     case 'grid':
       return (
-        <Grid container spacing={2}>
+        <div className="grid gap-4 md:grid-cols-2">
           {block.items.map((item, idx) => (
-            <Grid key={idx} size={{ xs: 12, md: 6 }}>
-              <BlockRenderer block={item} />
-            </Grid>
+            <BlockRenderer key={idx} block={item} />
           ))}
-        </Grid>
+        </div>
       );
   }
 }
 
 export function StepCard({ step }: { step: LessonStep }) {
   return (
-    <Card component="li" elevation={1} sx={{ listStyle: 'none' }}>
-      <CardHeader
-        avatar={<Avatar aria-hidden="true">{step.stepNumber}</Avatar>}
-        title={<RichText text={step.title} />}
-        action={
-          step.target ? (
-            <Chip
-              size="small"
-              variant="outlined"
-              icon={<DescriptionOutlinedIcon />}
-              label={step.target}
-            />
-          ) : undefined
-        }
-        slotProps={{
-          title: { variant: 'h6', component: 'h3' },
-        }}
-      />
-      <Divider />
-      <CardContent>
-        <Stack spacing={2}>
+    <li className="list-none">
+      <Card className="gap-0 py-0">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2 py-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+            >
+              {step.stepNumber}
+            </span>
+            <CardTitle className="text-base font-semibold sm:text-lg">
+              <h3>
+                <RichText text={step.title} />
+              </h3>
+            </CardTitle>
+          </div>
+
+          {step.target && (
+            <Badge variant="outline" className="gap-1 font-mono text-xs">
+              <FileCode2 className="size-3" aria-hidden="true" />
+              <span>{step.target}</span>
+            </Badge>
+          )}
+        </CardHeader>
+
+        <Separator />
+
+        <CardContent className="space-y-4 p-4 sm:p-5">
           {step.why && (
-            <Alert severity="info">
-              <strong>Why: </strong>
-              <RichText text={step.why} />
+            <Alert className="bg-muted/40">
+              <Info aria-hidden="true" />
+              <AlertDescription className="text-foreground">
+                <strong className="font-semibold">Why: </strong>
+                <RichText text={step.why} />
+              </AlertDescription>
             </Alert>
           )}
+
           {step.blocks.map((block, idx) => (
             <BlockRenderer key={idx} block={block} />
           ))}
-        </Stack>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </li>
   );
 }

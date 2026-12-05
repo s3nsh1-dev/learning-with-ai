@@ -1,53 +1,48 @@
-import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
-import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
-import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
-import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
-import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
-import MenuOpenOutlinedIcon from '@mui/icons-material/MenuOpenOutlined';
-import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
-import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined';
-import QuizOutlinedIcon from '@mui/icons-material/QuizOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import {
-  Alert,
-  AppBar,
-  Badge,
-  Box,
-  Button,
-  Container,
+  BookOpen,
+  BookText,
+  CheckSquare,
+  GraduationCap,
+  MessageSquareMore,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { type CSSProperties, Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
   Dialog,
-  DialogActions,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
-  Divider,
-  Drawer,
-  IconButton,
-  InputAdornment,
-  Link,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  Toolbar,
-  Tooltip,
-  Typography,
-  useMediaQuery,
-} from '@mui/material';
-import { useColorScheme, useTheme } from '@mui/material/styles';
-import { visuallyHidden } from '@mui/utils';
-import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
-import type { GlossaryItem } from '../types';
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+  useSidebar,
+} from '@/components/ui/sidebar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import type { GlossaryItem } from '@/types';
 import { RichText } from './RichText';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Lesson', Icon: MenuBookOutlinedIcon },
-  { to: '/mcq', label: 'MCQ', Icon: QuizOutlinedIcon },
-  { to: '/disposable', label: 'Scratchpad', Icon: QuestionAnswerOutlinedIcon },
+  { to: '/', label: 'Lesson', Icon: BookOpen },
+  { to: '/mcq', label: 'MCQ', Icon: CheckSquare },
+  { to: '/disposable', label: 'Scratchpad', Icon: MessageSquareMore },
 ];
 
 export interface LayoutProps {
@@ -56,31 +51,68 @@ export interface LayoutProps {
   onGlossaryOpenChange?: (open: boolean) => void;
   hasSidebar?: boolean;
   sidebarCollapsed?: boolean;
-  onToggleSidebar?: () => void;
+  onSetSidebarCollapsed?: (collapsed: boolean) => void;
   sidebarToggleText?: string;
   renderSidebar?: (closeMobile: () => void) => ReactNode;
   children: ReactNode;
 }
 
 function ThemeModeButton() {
-  const { mode, systemMode, setMode } = useColorScheme();
-  const resolvedMode =
-    mode === 'system' ? (systemMode === 'dark' ? 'dark' : 'light') : (mode ?? 'light');
-  const isDark = resolvedMode === 'dark';
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
-  const toggleMode = () => {
-    setMode(isDark ? 'light' : 'dark');
+  const toggle = () => {
+    setTheme(isDark ? 'light' : 'dark');
   };
 
-  const Icon = isDark ? LightModeOutlinedIcon : DarkModeOutlinedIcon;
-  const label = `Theme: ${resolvedMode} — click to switch to ${isDark ? 'light' : 'dark'}`;
+  const label = `Switch to ${isDark ? 'light' : 'dark'} mode`;
 
   return (
-    <Tooltip title={label} disableFocusListener>
-      <IconButton color="inherit" onClick={toggleMode} aria-label={label}>
-        <Icon />
-      </IconButton>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button type="button" variant="outline" size="icon-sm" onClick={toggle} aria-label={label}>
+          {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
     </Tooltip>
+  );
+}
+
+function AppSidebar({
+  sidebarToggleText,
+  renderSidebar,
+}: {
+  sidebarToggleText: string;
+  renderSidebar: (closeMobile: () => void) => ReactNode;
+}) {
+  const { setOpenMobile } = useSidebar();
+  const closeMobile = useCallback(() => setOpenMobile(false), [setOpenMobile]);
+
+  return (
+    <Sidebar variant="inset" collapsible="offcanvas">
+      <SidebarHeader className="border-b px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-semibold text-sm">
+            <GraduationCap className="size-4 text-primary" aria-hidden="true" />
+            <span className="truncate">{sidebarToggleText}</span>
+          </div>
+          <Button
+            id="sidebar-close-btn"
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={closeMobile}
+            aria-label={`Close ${sidebarToggleText}`}
+            className="md:hidden"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>{renderSidebar(closeMobile)}</SidebarContent>
+      <SidebarRail />
+    </Sidebar>
   );
 }
 
@@ -90,16 +122,12 @@ export function Layout({
   onGlossaryOpenChange,
   hasSidebar = false,
   sidebarCollapsed = false,
-  onToggleSidebar,
+  onSetSidebarCollapsed,
   sidebarToggleText = 'Topics',
   renderSidebar,
   children,
 }: LayoutProps) {
   const { pathname } = useLocation();
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
-
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [glossarySearch, setGlossarySearch] = useState('');
 
@@ -111,10 +139,6 @@ export function Layout({
     },
     [onGlossaryOpenChange],
   );
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -129,16 +153,6 @@ export function Layout({
     return () => document.removeEventListener('keydown', handleKey);
   }, [glossaryOpen, setGlossary]);
 
-  const handleSidebarButtonClick = () => {
-    if (isDesktop) {
-      onToggleSidebar?.();
-    } else {
-      setMobileOpen((prev) => !prev);
-    }
-  };
-
-  const activeNav = NAV_LINKS.some((l) => l.to === pathname) ? pathname : '/';
-
   const filteredGlossary = useMemo(() => {
     const q = glossarySearch.trim().toLowerCase();
     if (!q) return glossary;
@@ -147,181 +161,170 @@ export function Layout({
     );
   }, [glossary, glossarySearch]);
 
-  return (
-    <Box
-      id="shell"
-      className={hasSidebar && sidebarCollapsed ? 'sidebar-collapsed' : undefined}
-      sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
-    >
-      <Link href="#main-content" sx={{ ...visuallyHidden, '&:focus': { position: 'static' } }}>
-        Skip to content
-      </Link>
-
-      <AppBar position="sticky">
-        <Toolbar sx={{ flexWrap: 'wrap', gap: 1 }}>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexGrow: 1 }}>
-            {hasSidebar && (
-              <Tooltip title={isDesktop ? `Toggle ${sidebarToggleText}` : `Open ${sidebarToggleText}`} disableFocusListener>
-                <IconButton
-                  id="sidebar-toggle-btn"
-                  color="inherit"
-                  edge="start"
-                  onClick={handleSidebarButtonClick}
-                  aria-expanded={isDesktop ? !sidebarCollapsed : mobileOpen}
-                  aria-label={isDesktop ? `Toggle ${sidebarToggleText}` : `Open ${sidebarToggleText}`}
-                >
-                  {isDesktop && !sidebarCollapsed ? <MenuOpenOutlinedIcon /> : <MenuOutlinedIcon />}
-                </IconButton>
-              </Tooltip>
-            )}
-
-            <Typography variant="h6" component="div" noWrap>
-              Learning with AI
-            </Typography>
-          </Stack>
-
-          <Tabs
-            value={activeNav}
-            aria-label="Primary navigation"
-            textColor="inherit"
-            indicatorColor="secondary"
-            variant={isDesktop ? 'standard' : 'fullWidth'}
-            sx={{ order: { xs: 3, md: 2 }, width: { xs: '100%', md: 'auto' } }}
-          >
-            {NAV_LINKS.map(({ to, label, Icon }) => (
-              <Tab
-                key={to}
-                value={to}
-                component={RouterLink}
-                to={to}
-                label={label}
-                icon={<Icon fontSize="small" />}
-                iconPosition="start"
-                aria-current={activeNav === to ? 'page' : undefined}
-              />
-            ))}
-          </Tabs>
-
-          <Stack direction="row" spacing={0.5} sx={{ order: { xs: 2, md: 3 }, alignItems: 'center' }}>
-            <Tooltip title="Open glossary (?)" disableFocusListener>
-              <IconButton
-                id="help-toggle"
-                color="inherit"
-                onClick={() => setGlossary(true)}
-                aria-label="Open glossary"
-              >
-                <Badge badgeContent={glossary.length} color="secondary">
-                  <HelpOutlineOutlinedIcon />
-                </Badge>
-              </IconButton>
-            </Tooltip>
-            <ThemeModeButton />
-          </Stack>
-        </Toolbar>
-      </AppBar>
-
-      <Box sx={{ display: 'flex', flex: 1 }}>
-        {hasSidebar && renderSidebar && (
-          <>
-            <Paper
-              component="aside"
-              aria-label={sidebarToggleText}
-              variant="outlined"
-              square
-              sx={{
-                display: { xs: 'none', md: sidebarCollapsed ? 'none' : 'block' },
-                width: 268,
-                flexShrink: 0,
-              }}
-            >
-              {renderSidebar(() => setMobileOpen(false))}
-            </Paper>
-
-            <Drawer
-              anchor="left"
-              open={!isDesktop && mobileOpen}
-              onClose={() => setMobileOpen(false)}
-            >
-              <Box sx={{ width: 280 }} role="presentation">
-                <Toolbar>
-                  <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>
-                    {sidebarToggleText}
-                  </Typography>
-                  <IconButton
-                    id="sidebar-close-btn"
-                    aria-label={`Close ${sidebarToggleText}`}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <CloseOutlinedIcon />
-                  </IconButton>
-                </Toolbar>
-                <Divider />
-                {renderSidebar(() => setMobileOpen(false))}
-              </Box>
-            </Drawer>
-          </>
+  const topHeader = (
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-background/60 sm:px-6">
+      <div className="flex items-center gap-2">
+        {hasSidebar && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <SidebarTrigger id="sidebar-toggle-btn" />
+            </TooltipTrigger>
+            <TooltipContent>Toggle {sidebarToggleText} (⌘B)</TooltipContent>
+          </Tooltip>
         )}
+        <div className="flex items-center gap-2 font-semibold tracking-tight text-foreground">
+          {!hasSidebar && <GraduationCap className="size-5 text-primary" aria-hidden="true" />}
+          <span className="text-sm sm:text-base">Learning with AI</span>
+        </div>
+      </div>
 
-        <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, py: { xs: 2.5, sm: 3.5 } }}>
-          <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 3, md: 5 } }}>
-            {children}
-          </Container>
-        </Box>
-      </Box>
-
-      <Dialog
-        open={glossaryOpen}
-        onClose={() => setGlossary(false)}
-        aria-labelledby="help-title"
-        maxWidth="sm"
-        fullWidth
+      <nav
+        aria-label="Primary navigation"
+        className="order-3 flex w-full items-center gap-1 overflow-x-auto pt-1 md:order-2 md:w-auto md:pt-0"
       >
-        <DialogTitle id="help-title">{glossaryTitle}</DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={2}>
-            <TextField
-              size="small"
-              fullWidth
-              value={glossarySearch}
-              onChange={(e) => setGlossarySearch(e.target.value)}
-              placeholder="Filter glossary terms..."
-              aria-label="Filter glossary terms"
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchOutlinedIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
+        {NAV_LINKS.map(({ to, label, Icon }) => {
+          const active = pathname === to;
+          return (
+            <Button
+              key={to}
+              asChild
+              size="sm"
+              variant={active ? 'secondary' : 'ghost'}
+              className="flex-1 md:flex-initial"
+            >
+              <Link to={to} aria-current={active ? 'page' : undefined}>
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            </Button>
+          );
+        })}
+      </nav>
 
-            {filteredGlossary.length === 0 ? (
-              <Alert severity="info">No glossary terms match "{glossarySearch}".</Alert>
-            ) : (
-              <List dense disablePadding>
-                {filteredGlossary.map((item, idx) => (
-                  <Fragment key={item.term}>
-                    {idx > 0 && <Divider component="li" />}
-                    <ListItem alignItems="flex-start" disableGutters>
-                      <ListItemText
-                        primary={item.term}
-                        secondary={<RichText text={item.definition} />}
-                      />
-                    </ListItem>
-                  </Fragment>
-                ))}
-              </List>
-            )}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button id="help-close" onClick={() => setGlossary(false)}>
+      <div className="order-2 flex items-center gap-1.5 md:order-3">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              id="help-toggle"
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setGlossary(true)}
+              aria-label="Open glossary"
+            >
+              <BookText aria-hidden="true" />
+              <span className="hidden sm:inline">Glossary</span>
+              <Badge variant="secondary" className="px-1.5 font-mono text-[11px] text-foreground">
+                {glossary.length}
+              </Badge>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Open glossary (?)</TooltipContent>
+        </Tooltip>
+        <ThemeModeButton />
+      </div>
+    </header>
+  );
+
+  const mainBody = (
+    <div id="main-content" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      {children}
+    </div>
+  );
+
+  const glossaryModal = (
+    <Dialog open={glossaryOpen} onOpenChange={setGlossary}>
+      <DialogContent className="sm:max-w-lg" showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle id="help-title">{glossaryTitle}</DialogTitle>
+          <DialogDescription>Quick reference definitions for key concepts on this page.</DialogDescription>
+        </DialogHeader>
+
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            value={glossarySearch}
+            onChange={(e) => setGlossarySearch(e.target.value)}
+            placeholder="Filter glossary terms..."
+            aria-label="Filter glossary terms"
+            className="pl-8"
+          />
+        </div>
+
+        <ScrollArea className="max-h-[55vh] pr-3">
+          {filteredGlossary.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              No glossary terms match "{glossarySearch}".
+            </p>
+          ) : (
+            <dl className="space-y-3">
+              {filteredGlossary.map((item, idx) => (
+                <Fragment key={item.term}>
+                  {idx > 0 && <Separator />}
+                  <div className="space-y-1">
+                    <dt className="font-mono text-xs font-semibold text-foreground">{item.term}</dt>
+                    <dd className="text-sm leading-relaxed text-muted-foreground">
+                      <RichText text={item.definition} />
+                    </dd>
+                  </div>
+                </Fragment>
+              ))}
+            </dl>
+          )}
+        </ScrollArea>
+
+        <DialogFooter>
+          <Button id="help-close" type="button" variant="outline" onClick={() => setGlossary(false)}>
             Close
           </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
+  if (hasSidebar && renderSidebar) {
+    return (
+      <>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        >
+          Skip to content
+        </a>
+
+        <SidebarProvider
+          id="shell"
+          open={!sidebarCollapsed}
+          onOpenChange={(nextOpen) => onSetSidebarCollapsed?.(!nextOpen)}
+          style={{ '--sidebar-width': '18rem' } as CSSProperties}
+          className={sidebarCollapsed ? 'sidebar-collapsed' : undefined}
+        >
+          <AppSidebar sidebarToggleText={sidebarToggleText} renderSidebar={renderSidebar} />
+          <SidebarInset className="min-w-0">
+            {topHeader}
+            {mainBody}
+          </SidebarInset>
+        </SidebarProvider>
+
+        {glossaryModal}
+      </>
+    );
+  }
+
+  return (
+    <div id="shell" className="flex min-h-svh flex-col bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+      {topHeader}
+      <main className="flex-1">{mainBody}</main>
+      {glossaryModal}
+    </div>
   );
 }
