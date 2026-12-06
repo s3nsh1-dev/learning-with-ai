@@ -1,4 +1,4 @@
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/ThemeProvider';
 import type { ReactNode } from 'react';
 import type { SemanticTone } from '@/types';
 

@@ -1,5 +1,5 @@
-import { ThemeProvider } from 'next-themes';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ThemeProvider } from '@/components/ThemeProvider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DisposablePage } from '@/pages/DisposablePage';
@@ -8,7 +8,7 @@ import { McqPage } from '@/pages/McqPage';
 
 export function App() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
+    <ThemeProvider>
       <TooltipProvider delayDuration={300}>
         <BrowserRouter>
           <Routes>
