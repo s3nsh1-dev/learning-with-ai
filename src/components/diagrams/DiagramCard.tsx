@@ -1,14 +1,7 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Divider,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
 import type { ReactNode } from 'react';
-import { RichText } from '../RichText';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { RichText } from '@/components/RichText';
 
 export interface DiagramModeOption {
   key: string;
@@ -33,37 +26,38 @@ export function DiagramCard({
   children,
 }: DiagramCardProps) {
   return (
-    <Card component="figure" variant="outlined" sx={{ m: 0 }}>
-      <CardHeader
-        title={<RichText text={title} />}
-        slotProps={{ title: { variant: 'subtitle1' } }}
-        action={
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            color="primary"
-            value={activeMode}
-            onChange={(_, val: string | null) => {
-              if (val !== null) onModeChange(val);
-            }}
-          >
-            {modes.map((mode) => (
-              <ToggleButton key={mode.key} value={mode.key} aria-pressed={activeMode === mode.key}>
-                {mode.label}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        }
-        sx={{ flexWrap: 'wrap', gap: 1 }}
-      />
-      <Divider />
-      <CardContent sx={{ overflowX: 'auto' }}>{children}</CardContent>
-      <Divider />
-      <CardContent component="figcaption">
-        <Typography variant="body2" color="text.secondary">
+    <Card className="gap-0 py-0" role="figure">
+      <CardHeader className="flex flex-col gap-3 border-b bg-muted/40 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <CardTitle className="text-sm font-semibold">
+          <RichText text={title} />
+        </CardTitle>
+
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          spacing={1}
+          value={activeMode}
+          onValueChange={(val) => {
+            if (val) onModeChange(val);
+          }}
+          className="flex-wrap justify-start sm:justify-end"
+        >
+          {modes.map((mode) => (
+            <ToggleGroupItem key={mode.key} value={mode.key} aria-pressed={activeMode === mode.key}>
+              {mode.label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </CardHeader>
+
+      <CardContent className="overflow-x-auto p-4 sm:p-5">{children}</CardContent>
+
+      <CardFooter className="border-t bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+        <p className="leading-relaxed">
           <RichText text={caption} />
-        </Typography>
-      </CardContent>
+        </p>
+      </CardFooter>
     </Card>
   );
 }

@@ -1,37 +1,28 @@
-import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
-import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
-import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined';
-import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined';
-import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, HelpCircle } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import {
-  Alert,
-  AlertTitle,
-  Avatar,
-  Box,
-  Breadcrumbs,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  Divider,
-  LinearProgress,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  ListSubheader,
-  Paper,
-  Snackbar,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { visuallyHidden } from '@mui/utils';
-import { useEffect, useMemo, useState } from 'react';
-import { useLessonState } from '../hooks/useLessonState';
-import type { LessonConfig, TopicItem } from '../types';
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { useLessonState } from '@/hooks/useLessonState';
+import type { LessonConfig, TopicItem } from '@/types';
 import { Layout } from './Layout';
 import { RichText } from './RichText';
 import { StepCard } from './StepCard';
@@ -43,7 +34,6 @@ interface TopicGroup {
 
 export function LessonViewer({ config }: { config: LessonConfig }) {
   const [glossaryOpen, setGlossaryOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const {
     currentId,
@@ -85,11 +75,13 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
   const progressPct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
 
   const handleToggleComplete = () => {
-    const nextStateLabel = isCurrentCompleted
-      ? `Unmarked topic "${activeTopic?.navTitle ?? ''}"`
-      : `Completed topic "${activeTopic?.navTitle ?? ''}"`;
+    const nextDone = !isCurrentCompleted;
     toggleComplete();
-    setToastMsg(nextStateLabel);
+    if (nextDone) {
+      toast.success(`Marked "${activeTopic?.navTitle ?? 'topic'}" complete`);
+    } else {
+      toast(`Unmarked "${activeTopic?.navTitle ?? 'topic'}"`);
+    }
   };
 
   return (
@@ -99,224 +91,218 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
       onGlossaryOpenChange={setGlossaryOpen}
       hasSidebar
       sidebarCollapsed={sidebarCollapsed}
-      onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
+      onSetSidebarCollapsed={setSidebarCollapsed}
       sidebarToggleText={config.sidebarToggleText}
       renderSidebar={(closeMobile) => (
-        <Box>
-          <Box sx={{ p: 2 }}>
-            <Typography variant="subtitle2" gutterBottom>
+        <div className="flex flex-col">
+          <div className="space-y-2.5 p-3">
+            <p className="text-xs font-medium leading-snug text-sidebar-foreground">
               {config.sidebarTitle}
-            </Typography>
-            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="caption" color="text.secondary">
+            </p>
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium tracking-wide text-muted-foreground">
                 {config.sidebarProgressLabel}
-              </Typography>
-              <Chip size="small" label={`${completedCount}/${totalTopics}`} color="primary" variant="outlined" />
-            </Stack>
-            <LinearProgress
-              variant="determinate"
+              </span>
+              <Badge variant="outline" className="font-mono text-[11px]">
+                {completedCount}/{totalTopics}
+              </Badge>
+            </div>
+            <Progress
               value={progressPct}
               aria-label={`${completedCount} of ${totalTopics} completed`}
             />
-          </Box>
+          </div>
 
-          <Divider />
+          <Separator />
 
-          <Box component="nav" aria-label={config.navAriaLabel}>
+          <nav aria-label={config.navAriaLabel} className="pb-4">
             {topicGroups.map((group, gIdx) => (
-              <List
-                key={group.stage || gIdx}
-                dense
-                subheader={
-                  group.stage ? (
-                    <ListSubheader component="div">{group.stage}</ListSubheader>
-                  ) : undefined
-                }
-              >
-                {group.topics.map((topic) => {
-                  const isActive = topic.id === currentId;
-                  const isDone = doneIds.includes(topic.id);
+              <SidebarGroup key={group.stage || gIdx}>
+                {group.stage && <SidebarGroupLabel>{group.stage}</SidebarGroupLabel>}
+                <SidebarMenu>
+                  {group.topics.map((topic) => {
+                    const isActive = topic.id === currentId;
+                    const isDone = doneIds.includes(topic.id);
 
-                  return (
-                    <ListItemButton
-                      key={topic.id}
-                      selected={isActive}
-                      aria-current={isActive ? 'true' : undefined}
-                      onClick={() => {
-                        selectTopic(topic.id);
-                        closeMobile();
-                      }}
-                    >
-                      <ListItemIcon>
-                        {isDone ? (
-                          <CheckCircleOutlinedIcon fontSize="small" color="success" />
-                        ) : (
-                          <RadioButtonUncheckedOutlinedIcon fontSize="small" color="action" />
-                        )}
-                      </ListItemIcon>
-                      <ListItemText primary={<RichText text={topic.navTitle} />} />
-                    </ListItemButton>
-                  );
-                })}
-              </List>
+                    return (
+                      <SidebarMenuItem key={topic.id}>
+                        <SidebarMenuButton
+                          isActive={isActive}
+                          aria-current={isActive ? 'true' : undefined}
+                          onClick={() => {
+                            selectTopic(topic.id);
+                            closeMobile();
+                          }}
+                          className="h-auto py-2 [&>span:last-child]:whitespace-normal"
+                        >
+                          {isDone ? (
+                            <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          ) : (
+                            <Circle className="size-4 shrink-0 text-muted-foreground" />
+                          )}
+                          <span className="leading-snug">
+                            <RichText text={topic.navTitle} />
+                          </span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroup>
             ))}
-          </Box>
-        </Box>
+          </nav>
+        </div>
       )}
     >
-      <Stack spacing={3}>
-        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            <RichText text={config.heroTitle} />
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            <RichText text={config.heroLead} />
-          </Typography>
-        </Paper>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl font-bold tracking-tight sm:text-2xl">
+              <h1>
+                <RichText text={config.heroTitle} />
+              </h1>
+            </CardTitle>
+            <CardDescription className="text-sm leading-relaxed sm:text-base">
+              <RichText text={config.heroLead} />
+            </CardDescription>
+          </CardHeader>
+        </Card>
 
         {activeTopic && (
-          <Box
-            component="section"
-            className="topic-section"
+          <section
+            className="topic-section space-y-5"
             data-id={activeTopic.id}
             aria-labelledby={`topic-heading-${activeTopic.id}`}
           >
-            <Stack spacing={3}>
-              <Stack spacing={1}>
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}
-                >
-                  <Breadcrumbs
-                    aria-label="Topic breadcrumb"
-                    separator={<NavigateNextOutlinedIcon fontSize="small" />}
-                  >
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Breadcrumb>
+                  <BreadcrumbList>
                     {activeTopic.stage && (
-                      <Typography variant="body2" color="text.secondary">
-                        {activeTopic.stage}
-                      </Typography>
+                      <Fragment>
+                        <BreadcrumbItem>
+                          <span>{activeTopic.stage}</span>
+                        </BreadcrumbItem>
+                        <BreadcrumbSeparator />
+                      </Fragment>
                     )}
-                    <Typography variant="body2" color="text.secondary">
-                      {activeTopic.eyebrow}
-                    </Typography>
-                    <Typography variant="body2" color="text.primary">
-                      {activeIndex + 1} / {totalTopics}
-                    </Typography>
-                  </Breadcrumbs>
+                    <BreadcrumbItem>
+                      <span>{activeTopic.eyebrow}</span>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage className="font-mono text-xs">
+                        {activeIndex + 1} / {totalTopics}
+                      </BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </BreadcrumbList>
+                </Breadcrumb>
 
-                  <Chip
-                    size="small"
-                    color={isCurrentCompleted ? 'success' : 'default'}
-                    variant={isCurrentCompleted ? 'filled' : 'outlined'}
-                    icon={isCurrentCompleted ? <CheckCircleOutlinedIcon /> : <RadioButtonUncheckedOutlinedIcon />}
-                    label={isCurrentCompleted ? 'Completed' : 'In Progress'}
-                  />
-                </Stack>
+                <Badge variant={isCurrentCompleted ? 'default' : 'outline'} className="gap-1">
+                  {isCurrentCompleted ? (
+                    <CheckCircle2 className="size-3" />
+                  ) : (
+                    <Circle className="size-3" />
+                  )}
+                  <span>{isCurrentCompleted ? 'Completed' : 'In Progress'}</span>
+                </Badge>
+              </div>
 
-                <Typography id={`topic-heading-${activeTopic.id}`} variant="h5" component="h2">
-                  <RichText text={activeTopic.heading} />
-                </Typography>
+              <h2
+                id={`topic-heading-${activeTopic.id}`}
+                className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+              >
+                <RichText text={activeTopic.heading} />
+              </h2>
 
-                {activeTopic.goal && (
-                  <Typography variant="body1" color="text.secondary">
-                    <strong>Goal: </strong>
-                    <RichText text={activeTopic.goal} />
-                  </Typography>
-                )}
-              </Stack>
-
-              {activeTopic.questionQuote && (
-                <Card variant="outlined">
-                  <CardHeader
-                    avatar={
-                      <Avatar aria-hidden="true">
-                        <QuestionAnswerOutlinedIcon fontSize="small" />
-                      </Avatar>
-                    }
-                    title={activeTopic.questionQuote.label}
-                  />
-                  <Divider />
-                  <CardContent>
-                    <Typography variant="body1" component="blockquote" sx={{ m: 0, fontStyle: 'italic' }}>
-                      <RichText text={activeTopic.questionQuote.text} />
-                    </Typography>
-                  </CardContent>
-                </Card>
+              {activeTopic.goal && (
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  <strong className="font-semibold text-foreground">Goal: </strong>
+                  <RichText text={activeTopic.goal} />
+                </p>
               )}
+            </div>
 
-              {activeTopic.shortAnswer && (
-                <Alert severity="success" variant="outlined">
-                  <AlertTitle>Short Answer</AlertTitle>
+            {activeTopic.questionQuote && (
+              <Card>
+                <CardHeader className="py-3.5">
+                  <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                    <HelpCircle className="size-4 text-primary" aria-hidden="true" />
+                    <span>{activeTopic.questionQuote.label}</span>
+                  </CardTitle>
+                </CardHeader>
+                <Separator />
+                <CardContent className="pt-4">
+                  <blockquote className="border-l-2 border-primary/40 pl-3 text-sm italic leading-relaxed text-foreground sm:text-base">
+                    <RichText text={activeTopic.questionQuote.text} />
+                  </blockquote>
+                </CardContent>
+              </Card>
+            )}
+
+            {activeTopic.shortAnswer && (
+              <Alert className="border-emerald-500/40 bg-emerald-500/5">
+                <CheckCircle2 className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <AlertTitle>Short Answer</AlertTitle>
+                <AlertDescription className="text-foreground">
                   <RichText text={activeTopic.shortAnswer} />
-                </Alert>
-              )}
+                </AlertDescription>
+              </Alert>
+            )}
 
-              <Stack component="ol" spacing={2.5} sx={{ listStyle: 'none', p: 0, m: 0 }}>
-                {activeTopic.steps.map((step) => (
-                  <StepCard key={step.stepNumber} step={step} />
-                ))}
-              </Stack>
-            </Stack>
-          </Box>
+            <ol className="space-y-4">
+              {activeTopic.steps.map((step) => (
+                <StepCard key={step.stepNumber} step={step} />
+              ))}
+            </ol>
+          </section>
         )}
 
-        <Paper elevation={1} sx={{ p: 2 }}>
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}
-          >
+        <Card size="sm">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <Button
               id="prev-btn"
-              variant="outlined"
+              type="button"
+              variant="outline"
               disabled={isFirst}
               onClick={goPrevious}
-              startIcon={<ArrowBackOutlinedIcon />}
             >
-              Previous
+              <ArrowLeft />
+              <span>Previous</span>
             </Button>
 
-            <Button
-              id="complete-btn"
-              variant={isCurrentCompleted ? 'contained' : 'outlined'}
-              color={isCurrentCompleted ? 'success' : 'primary'}
-              aria-pressed={isCurrentCompleted}
-              onClick={handleToggleComplete}
-              startIcon={isCurrentCompleted ? <CheckOutlinedIcon /> : undefined}
-            >
-              {isCurrentCompleted ? config.completeLabelDone : config.completeLabelPending}
+            <div className="flex items-center gap-2">
+              <Button
+                id="complete-btn"
+                type="button"
+                variant={isCurrentCompleted ? 'default' : 'outline'}
+                aria-pressed={isCurrentCompleted}
+                onClick={handleToggleComplete}
+              >
+                {isCurrentCompleted && <Check />}
+                <span>
+                  {isCurrentCompleted ? config.completeLabelDone : config.completeLabelPending}
+                </span>
+              </Button>
+            </div>
+
+            <Button id="next-btn" type="button" disabled={isLast} onClick={goNext}>
+              <span>{config.nextButtonLabel}</span>
+              <ArrowRight />
             </Button>
+          </CardContent>
+        </Card>
+      </div>
 
-            <Button
-              id="next-btn"
-              variant="contained"
-              disabled={isLast}
-              onClick={goNext}
-              endIcon={<ArrowForwardOutlinedIcon />}
-            >
-              {config.nextButtonLabel}
-            </Button>
-          </Stack>
-        </Paper>
-      </Stack>
-
-      <Snackbar
-        open={toastMsg !== null}
-        autoHideDuration={2200}
-        onClose={() => setToastMsg(null)}
-        message={toastMsg ?? ''}
-      />
-
-      <Box
+      <div
         id="status-announcer"
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        sx={{ ...visuallyHidden, position: 'fixed', top: 0, left: 0 }}
+        className="sr-only fixed top-0 left-0"
       >
         {announcement}
-      </Box>
+      </div>
     </Layout>
   );
 }

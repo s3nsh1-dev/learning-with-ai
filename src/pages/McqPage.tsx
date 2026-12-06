@@ -1,29 +1,18 @@
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
-import KeyboardArrowUpOutlinedIcon from '@mui/icons-material/KeyboardArrowUpOutlined';
-import RestartAltOutlinedIcon from '@mui/icons-material/RestartAltOutlined';
-import {
-  Alert,
-  Box,
-  Button,
-  Divider,
-  Fab,
-  Grid,
-  LinearProgress,
-  Paper,
-  Stack,
-  Tab,
-  Tabs,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { visuallyHidden } from '@mui/utils';
+import { ArrowUp, CheckCircle2, RotateCcw } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
-import { Layout } from '../components/Layout';
-import { McqQuestionCard } from '../components/McqQuestionCard';
-import { ScoreBanner } from '../components/ScoreBanner';
-import { MCQ_GLOSSARY, MCQ_QUESTIONS, MCQ_STAGES, MCQ_STORAGE_KEY } from '../data/questions';
-import { useQuizState } from '../hooks/useQuizState';
-import type { StageKey } from '../types';
+import { Layout } from '@/components/Layout';
+import { McqQuestionCard } from '@/components/McqQuestionCard';
+import { ScoreBanner } from '@/components/ScoreBanner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { MCQ_GLOSSARY, MCQ_QUESTIONS, MCQ_STAGES, MCQ_STORAGE_KEY } from '@/data/questions';
+import { useQuizState } from '@/hooks/useQuizState';
+import type { StageKey } from '@/types';
 
 export function McqPage() {
   const {
@@ -64,138 +53,129 @@ export function McqPage() {
 
   return (
     <Layout glossaryTitle="Assessment Quick Glossary" glossary={MCQ_GLOSSARY}>
-      <Stack spacing={3}>
-        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            Stages 2–4 MCQ Assessment
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Check your understanding of gateway isolation, upstream healthchecks, timing logs, gzip compression, and Vite cache splitting.
-          </Typography>
-        </Paper>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl font-bold tracking-tight sm:text-2xl">
+              <h1>Stages 2–4 MCQ Assessment</h1>
+            </CardTitle>
+            <CardDescription className="text-sm leading-relaxed sm:text-base">
+              Check your understanding of gateway isolation, upstream healthchecks, timing logs, gzip compression, and Vite cache splitting.
+            </CardDescription>
+          </CardHeader>
+        </Card>
 
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Stack spacing={1.5}>
-            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="subtitle2">Questions answered</Typography>
-              <Typography variant="subtitle2" color="primary">
+        <Card size="sm">
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium">Questions answered</span>
+              <span className="font-mono font-semibold text-foreground">
                 {answeredCount} / {totalQuestions}
-              </Typography>
-            </Stack>
-            <LinearProgress
-              variant="determinate"
+              </span>
+            </div>
+            <Progress
               value={progressPct}
               aria-label={`${answeredCount} of ${totalQuestions} questions answered`}
             />
 
-            <Divider />
+            <Separator />
 
             <Tabs
               value={stageFilter}
-              onChange={(_, val: 'all' | StageKey) => setStageFilter(val)}
-              variant="scrollable"
-              scrollButtons="auto"
-              aria-label="Filter questions by stage"
+              onValueChange={(val) => setStageFilter(val as 'all' | StageKey)}
             >
-              <Tab value="all" label={`All Stages (${totalQuestions})`} />
-              {MCQ_STAGES.map((stage) => {
-                const count = MCQ_QUESTIONS.filter((q) => q.stage === stage.key).length;
-                return <Tab key={stage.key} value={stage.key} label={`${stage.key} (${count})`} />;
-              })}
+              <TabsList className="w-full justify-start overflow-x-auto sm:w-fit">
+                <TabsTrigger value="all">All Stages ({totalQuestions})</TabsTrigger>
+                {MCQ_STAGES.map((stage) => {
+                  const count = MCQ_QUESTIONS.filter((q) => q.stage === stage.key).length;
+                  return (
+                    <TabsTrigger key={stage.key} value={stage.key}>
+                      {stage.key} ({count})
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
             </Tabs>
-          </Stack>
-        </Paper>
+          </CardContent>
+        </Card>
 
         {showWarning && (
-          <Alert id="warning-msg" severity="error">
-            Please answer all {totalQuestions} questions before grading ({missingIds.size} remaining).
+          <Alert id="warning-msg" variant="destructive">
+            <AlertDescription>
+              Please answer all {totalQuestions} questions before grading ({missingIds.size} remaining).
+            </AlertDescription>
           </Alert>
         )}
 
         {evaluation && <ScoreBanner evaluation={evaluation} />}
 
-        <Box component="form" aria-labelledby="quiz-form-title" onSubmit={handleSubmit}>
-          <Box
-            id="quiz-form-title"
-            component="h2"
-            sx={{ ...visuallyHidden, position: 'fixed', top: 0, left: 0 }}
-          >
+        <form aria-labelledby="quiz-form-title" onSubmit={handleSubmit} className="space-y-8">
+          <h2 id="quiz-form-title" className="sr-only fixed top-0 left-0">
             Assessment Questions
-          </Box>
+          </h2>
 
-          <Stack spacing={4}>
-            {visibleStages.map((stage) => {
-              const stageQuestions = MCQ_QUESTIONS.filter((q) => q.stage === stage.key);
-              return (
-                <Box key={stage.key} component="section" aria-labelledby={`stage-heading-${stage.key}`}>
-                  <Stack spacing={2}>
-                    <Box>
-                      <Typography variant="overline" component="div" color="primary">
-                        {stage.chipLabel}
-                      </Typography>
-                      <Typography id={`stage-heading-${stage.key}`} variant="h5" component="h2">
-                        {stage.title}
-                      </Typography>
-                    </Box>
+          {visibleStages.map((stage) => {
+            const stageQuestions = MCQ_QUESTIONS.filter((q) => q.stage === stage.key);
+            return (
+              <section key={stage.key} aria-labelledby={`stage-heading-${stage.key}`} className="space-y-4">
+                <div>
+                  <p className="font-mono text-xs font-semibold tracking-wider text-muted-foreground">
+                    {stage.chipLabel}
+                  </p>
+                  <h2 id={`stage-heading-${stage.key}`} className="text-lg font-bold tracking-tight sm:text-xl">
+                    {stage.title}
+                  </h2>
+                </div>
 
-                    <Grid container spacing={2}>
-                      {stageQuestions.map((q) => {
-                        const globalIndex = MCQ_QUESTIONS.findIndex((item) => item.id === q.id) + 1;
-                        return (
-                          <Grid key={q.id} size={{ xs: 12, lg: 6 }}>
-                            <McqQuestionCard
-                              question={q}
-                              indexNumber={globalIndex}
-                              selectedOption={answers[q.id]}
-                              isMissing={missingIds.has(q.id)}
-                              isGraded={evaluation !== null}
-                              onSelect={(optIdx) => selectOption(q.id, optIdx)}
-                            />
-                          </Grid>
-                        );
-                      })}
-                    </Grid>
-                  </Stack>
-                </Box>
-              );
-            })}
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {stageQuestions.map((q) => {
+                    const globalIndex = MCQ_QUESTIONS.findIndex((item) => item.id === q.id) + 1;
+                    return (
+                      <McqQuestionCard
+                        key={q.id}
+                        question={q}
+                        indexNumber={globalIndex}
+                        selectedOption={answers[q.id]}
+                        isMissing={missingIds.has(q.id)}
+                        isGraded={evaluation !== null}
+                        onSelect={(optIdx) => selectOption(q.id, optIdx)}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
 
-            <Paper elevation={1} sx={{ p: 2 }}>
-              <Stack direction="row" spacing={2} sx={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                <Button
-                  id="reset-btn"
-                  type="button"
-                  variant="outlined"
-                  color="inherit"
-                  onClick={resetQuiz}
-                  startIcon={<RestartAltOutlinedIcon />}
-                >
-                  Clear Answers
-                </Button>
-                <Button
-                  id="submit-btn"
-                  type="submit"
-                  variant="contained"
-                  startIcon={<CheckCircleOutlinedIcon />}
-                >
-                  Grade Answers
-                </Button>
-              </Stack>
-            </Paper>
-          </Stack>
-        </Box>
-      </Stack>
+          <Card size="sm">
+            <CardContent className="flex flex-wrap items-center justify-end gap-3">
+              <Button id="reset-btn" type="button" variant="outline" onClick={resetQuiz}>
+                <RotateCcw />
+                <span>Clear Answers</span>
+              </Button>
+              <Button id="submit-btn" type="submit">
+                <CheckCircle2 />
+                <span>Grade Answers</span>
+              </Button>
+            </CardContent>
+          </Card>
+        </form>
+      </div>
 
-      <Tooltip title="Scroll to top" disableFocusListener>
-        <Fab
-          size="small"
-          color="primary"
-          aria-label="Scroll to top"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          sx={{ position: 'fixed', bottom: 24, right: 24 }}
-        >
-          <KeyboardArrowUpOutlinedIcon />
-        </Fab>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            aria-label="Scroll to top"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="fixed right-6 bottom-6 z-30 rounded-full shadow-md"
+          >
+            <ArrowUp />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Scroll to top</TooltipContent>
       </Tooltip>
     </Layout>
   );

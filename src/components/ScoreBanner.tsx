@@ -1,80 +1,69 @@
-import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
-import {
-  Alert,
-  AlertTitle,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Grid,
-  LinearProgress,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
-import type { QuizEvaluation } from '../types';
+import { AlertTriangle, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import type { QuizEvaluation } from '@/types';
 
 export function ScoreBanner({ evaluation }: { evaluation: QuizEvaluation }) {
   return (
-    <Card id="score-banner" variant="outlined">
-      <CardContent>
-        <Stack spacing={2}>
-          <Alert
-            severity={evaluation.passed ? 'success' : 'warning'}
-            action={
-              <Button
-                component={RouterLink}
-                to="/"
-                size="small"
-                color="inherit"
-                startIcon={<ArrowBackOutlinedIcon />}
-              >
-                Review Lesson
-              </Button>
-            }
-          >
-            <AlertTitle>
-              Score: {evaluation.totalCorrect}/{evaluation.totalQuestions} ({evaluation.percentage}%)
-            </AlertTitle>
+    <Card id="score-banner">
+      <CardContent className="space-y-4">
+        <Alert variant={evaluation.passed ? 'default' : 'destructive'}>
+          {evaluation.passed ? <CheckCircle2 aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
+          <AlertTitle className="text-base font-bold">
+            Score: {evaluation.totalCorrect}/{evaluation.totalQuestions} ({evaluation.percentage}%)
+          </AlertTitle>
+          <AlertDescription>
             {evaluation.passed
               ? 'Strong mastery of gateway isolation, upstream logging, gzip compression, and asset caching.'
               : 'Review the missed questions below and revisit matching topics before advancing.'}
-          </Alert>
+          </AlertDescription>
+          <AlertAction>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/">
+                <ArrowLeft />
+                <span>Review Lesson</span>
+              </Link>
+            </Button>
+          </AlertAction>
+        </Alert>
 
-          <Grid container spacing={2}>
-            {evaluation.stageScores.map((s) => {
-              const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
-              return (
-                <Grid key={s.key} size={{ xs: 12, sm: 4 }}>
-                  <Card variant="outlined">
-                    <CardContent>
-                      <Stack spacing={1}>
-                        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                          <Typography variant="subtitle2">{s.key}</Typography>
-                          <Typography variant="body2">
-                            {s.correct}/{s.total}
-                          </Typography>
-                        </Stack>
-                        <LinearProgress variant="determinate" value={pct} color={pct >= 80 ? 'success' : 'warning'} />
-                      </Stack>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              );
-            })}
-          </Grid>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {evaluation.stageScores.map((s) => {
+            const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+            return (
+              <Card key={s.key} size="sm">
+                <CardContent className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-semibold">{s.key}</span>
+                    <span className="font-mono text-muted-foreground">
+                      {s.correct}/{s.total}
+                    </span>
+                  </div>
+                  <Progress value={pct} />
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
 
-          {evaluation.weakTopics.length > 0 && (
-            <Stack spacing={1}>
-              <Typography variant="subtitle2">Topics to review:</Typography>
-              <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-                {evaluation.weakTopics.map((topic) => (
-                  <Chip key={topic} size="small" label={topic} color="warning" variant="outlined" />
-                ))}
-              </Stack>
-            </Stack>
-          )}
-        </Stack>
+        {evaluation.weakTopics.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Topics to review
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {evaluation.weakTopics.map((topic) => (
+                <Badge key={topic} variant="outline">
+                  {topic}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
