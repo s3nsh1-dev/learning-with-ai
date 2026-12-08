@@ -1,26 +1,30 @@
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, HelpCircle } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
-import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Progress,
+  Separator,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@/components/ui/sidebar';
+  toast,
+} from '@/UI/UX';
 import { useLessonState } from '@/hooks/useLessonState';
 import type { LessonConfig, TopicItem } from '@/types';
 import { Layout } from './Layout';
@@ -94,16 +98,12 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
       onSetSidebarCollapsed={setSidebarCollapsed}
       sidebarToggleText={config.sidebarToggleText}
       renderSidebar={(closeMobile) => (
-        <div className="flex flex-col">
-          <div className="space-y-2.5 p-3">
-            <p className="text-xs font-medium leading-snug text-sidebar-foreground">
-              {config.sidebarTitle}
-            </p>
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium tracking-wide text-muted-foreground">
-                {config.sidebarProgressLabel}
-              </span>
-              <Badge variant="outline" className="font-mono text-[11px]">
+        <div className="lesson-sidebar-inner">
+          <div className="lesson-sidebar-progress">
+            <p className="lesson-sidebar-subtitle">{config.sidebarTitle}</p>
+            <div className="lesson-sidebar-meta">
+              <span className="lesson-sidebar-label">{config.sidebarProgressLabel}</span>
+              <Badge variant="outline" className="lesson-sidebar-count">
                 {completedCount}/{totalTopics}
               </Badge>
             </div>
@@ -115,7 +115,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
 
           <Separator />
 
-          <nav aria-label={config.navAriaLabel} className="pb-4">
+          <nav aria-label={config.navAriaLabel} className="lesson-sidebar-nav">
             {topicGroups.map((group, gIdx) => (
               <SidebarGroup key={group.stage || gIdx}>
                 {group.stage && <SidebarGroupLabel>{group.stage}</SidebarGroupLabel>}
@@ -133,14 +133,14 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
                             selectTopic(topic.id);
                             closeMobile();
                           }}
-                          className="h-auto py-2 [&>span:last-child]:whitespace-normal"
+                          className="lesson-sidebar-btn"
                         >
                           {isDone ? (
-                            <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <CheckCircle2 className="lesson-sidebar-check-done" />
                           ) : (
-                            <Circle className="size-4 shrink-0 text-muted-foreground" />
+                            <Circle className="lesson-sidebar-check-pending" />
                           )}
-                          <span className="leading-snug">
+                          <span className="lesson-sidebar-item-label">
                             <RichText text={topic.navTitle} />
                           </span>
                         </SidebarMenuButton>
@@ -154,15 +154,15 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
         </div>
       )}
     >
-      <div className="space-y-6">
+      <div className="lesson-stack">
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl font-bold tracking-tight sm:text-2xl">
+            <CardTitle className="lesson-hero-title">
               <h1>
                 <RichText text={config.heroTitle} />
               </h1>
             </CardTitle>
-            <CardDescription className="text-sm leading-relaxed sm:text-base">
+            <CardDescription className="lesson-hero-lead">
               <RichText text={config.heroLead} />
             </CardDescription>
           </CardHeader>
@@ -170,12 +170,12 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
 
         {activeTopic && (
           <section
-            className="topic-section space-y-5"
+            className="topic-section"
             data-id={activeTopic.id}
             aria-labelledby={`topic-heading-${activeTopic.id}`}
           >
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="topic-header">
+              <div className="topic-header-top">
                 <Breadcrumb>
                   <BreadcrumbList>
                     {activeTopic.stage && (
@@ -191,33 +191,30 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
-                      <BreadcrumbPage className="font-mono text-xs">
+                      <BreadcrumbPage className="topic-breadcrumb-page">
                         {activeIndex + 1} / {totalTopics}
                       </BreadcrumbPage>
                     </BreadcrumbItem>
                   </BreadcrumbList>
                 </Breadcrumb>
 
-                <Badge variant={isCurrentCompleted ? 'default' : 'outline'} className="gap-1">
+                <Badge variant={isCurrentCompleted ? 'default' : 'outline'} className="topic-status-badge">
                   {isCurrentCompleted ? (
-                    <CheckCircle2 className="size-3" />
+                    <CheckCircle2 className="app-icon-xs" />
                   ) : (
-                    <Circle className="size-3" />
+                    <Circle className="app-icon-xs" />
                   )}
                   <span>{isCurrentCompleted ? 'Completed' : 'In Progress'}</span>
                 </Badge>
               </div>
 
-              <h2
-                id={`topic-heading-${activeTopic.id}`}
-                className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
-              >
+              <h2 id={`topic-heading-${activeTopic.id}`} className="topic-heading">
                 <RichText text={activeTopic.heading} />
               </h2>
 
               {activeTopic.goal && (
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  <strong className="font-semibold text-foreground">Goal: </strong>
+                <p className="topic-goal">
+                  <strong>Goal: </strong>
                   <RichText text={activeTopic.goal} />
                 </p>
               )}
@@ -225,15 +222,15 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
 
             {activeTopic.questionQuote && (
               <Card>
-                <CardHeader className="py-3.5">
-                  <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                    <HelpCircle className="size-4 text-primary" aria-hidden="true" />
+                <CardHeader className="question-quote-header">
+                  <CardTitle className="question-quote-title">
+                    <HelpCircle className="question-quote-icon" aria-hidden="true" />
                     <span>{activeTopic.questionQuote.label}</span>
                   </CardTitle>
                 </CardHeader>
                 <Separator />
-                <CardContent className="pt-4">
-                  <blockquote className="border-l-2 border-primary/40 pl-3 text-sm italic leading-relaxed text-foreground sm:text-base">
+                <CardContent className="question-quote-body">
+                  <blockquote className="question-quote-blockquote">
                     <RichText text={activeTopic.questionQuote.text} />
                   </blockquote>
                 </CardContent>
@@ -241,16 +238,16 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
             )}
 
             {activeTopic.shortAnswer && (
-              <Alert className="border-emerald-500/40 bg-emerald-500/5">
-                <CheckCircle2 className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <Alert className="lesson-short-answer">
+                <CheckCircle2 className="lesson-short-answer-icon" aria-hidden="true" />
                 <AlertTitle>Short Answer</AlertTitle>
-                <AlertDescription className="text-foreground">
+                <AlertDescription className="lesson-short-answer-desc">
                   <RichText text={activeTopic.shortAnswer} />
                 </AlertDescription>
               </Alert>
             )}
 
-            <ol className="space-y-4">
+            <ol className="lesson-steps-list">
               {activeTopic.steps.map((step) => (
                 <StepCard key={step.stepNumber} step={step} />
               ))}
@@ -259,7 +256,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
         )}
 
         <Card size="sm">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          <CardContent className="lesson-pager">
             <Button
               id="prev-btn"
               type="button"
@@ -271,7 +268,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
               <span>Previous</span>
             </Button>
 
-            <div className="flex items-center gap-2">
+            <div className="lesson-pager-center">
               <Button
                 id="complete-btn"
                 type="button"
@@ -299,7 +296,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className="sr-only fixed top-0 left-0"
+        className="sr-only lesson-announcer"
       >
         {announcement}
       </div>

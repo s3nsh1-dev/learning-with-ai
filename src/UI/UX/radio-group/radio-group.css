@@ -1,0 +1,73 @@
+.ui-radio-group {
+  display: grid;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.ui-radio-item {
+  position: relative;
+  display: flex;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--input);
+  background-color: transparent;
+  outline: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dark .ui-radio-item {
+  background-color: var(--input-bg);
+}
+
+/* Larger touch target matching shadcn's after:-inset-x-3 after:-inset-y-2 */
+.ui-radio-item::after {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  bottom: -0.5rem;
+  left: -0.75rem;
+  right: -0.75rem;
+}
+
+.ui-radio-item:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px var(--ring-50);
+}
+
+.ui-radio-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ui-radio-item[data-state='checked'],
+.ui-radio-item[aria-checked='true'] {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.dark .ui-radio-item[data-state='checked'],
+.dark .ui-radio-item[aria-checked='true'] {
+  background-color: var(--primary);
+}
+
+.ui-radio-indicator {
+  display: flex;
+  width: 1rem;
+  height: 1rem;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ui-radio-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--primary-foreground);
+}

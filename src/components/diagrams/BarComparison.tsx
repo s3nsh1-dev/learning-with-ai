@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Bar, BarChart, Cell, LabelList, XAxis, YAxis } from 'recharts';
-import { Badge } from '@/components/ui/badge';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-import { Progress } from '@/components/ui/progress';
+import { Badge, ChartContainer, ChartTooltip, ChartTooltipContent, Progress, type ChartConfig } from '@/UI/UX';
 import { RichText } from '@/components/RichText';
 import { BAR_CHARTS } from '@/data/diagrams';
 import type { SemanticTone } from '@/types';
@@ -55,10 +53,10 @@ export function BarComparison({ chartId }: { chartId: string }) {
       onModeChange={setActiveKey}
       caption={activeMode.caption}
     >
-      <div className="space-y-4">
+      <div className="bar-cmp-stack">
         <ChartContainer
           config={chartConfig}
-          className="h-36 w-full"
+          className="bar-cmp-chart"
           initialDimension={{ width: 640, height: 144 }}
         >
           <BarChart data={chartData} layout="vertical" margin={{ left: 8, right: 92, top: 8, bottom: 8 }}>
@@ -76,9 +74,9 @@ export function BarComparison({ chartId }: { chartId: string }) {
               content={
                 <ChartTooltipContent
                   formatter={(_value, _name, item) => (
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-semibold">{String(item.payload.fullLabel)}</span>
-                      <span className="text-muted-foreground">
+                    <div className="bar-cmp-tooltip">
+                      <span className="bar-cmp-tooltip-label">{String(item.payload.fullLabel)}</span>
+                      <span className="bar-cmp-tooltip-meta">
                         {String(item.payload.barText)} ({String(item.payload.metaValue)})
                       </span>
                     </div>
@@ -94,30 +92,30 @@ export function BarComparison({ chartId }: { chartId: string }) {
                 dataKey="barText"
                 position="right"
                 offset={8}
-                className="fill-foreground text-xs font-semibold"
+                className="bar-cmp-label-list"
               />
             </Bar>
           </BarChart>
         </ChartContainer>
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="bar-cmp-grid">
           {activeMode.bars.map((bar, idx) => (
             <div
               key={idx}
               role="img"
               aria-label={bar.ariaLabel ?? `${bar.label}: ${bar.barText}`}
-              className={`space-y-2 rounded-lg border p-3 transition-opacity ${bar.dimmed ? 'opacity-60' : ''}`}
+              className={`bar-cmp-item ${bar.dimmed ? 'bar-cmp-item--dimmed' : ''}`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-medium leading-snug text-foreground">
+              <div className="bar-cmp-item-head">
+                <p className="bar-cmp-item-label">
                   <RichText text={bar.label} />
                 </p>
                 <Badge variant={bar.tone === 'warn' ? 'destructive' : bar.dimmed ? 'outline' : 'default'}>
                   {bar.barText}
                 </Badge>
               </div>
-              <Progress value={bar.percent} className="h-1.5" />
-              <p className="text-[11px] text-muted-foreground">{bar.metaValue}</p>
+              <Progress value={bar.percent} className="bar-cmp-progress" />
+              <p className="bar-cmp-meta">{bar.metaValue}</p>
             </div>
           ))}
         </div>

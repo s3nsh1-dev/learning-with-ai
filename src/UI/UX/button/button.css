@@ -1,0 +1,211 @@
+.ui-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: all 150ms var(--ease-default);
+}
+
+.ui-btn:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px var(--ring-50);
+}
+
+.ui-btn:active:not([aria-haspopup]) {
+  transform: translateY(1px);
+}
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.ui-btn[aria-invalid='true'] {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px var(--destructive-20);
+}
+
+.dark .ui-btn[aria-invalid='true'] {
+  border-color: var(--destructive-50);
+  box-shadow: 0 0 0 3px var(--destructive-40);
+}
+
+.ui-btn svg {
+  pointer-events: none;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Variants */
+.ui-btn--default {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.ui-btn--default:hover {
+  background-color: var(--primary-80);
+}
+
+.ui-btn--outline {
+  border-color: var(--border);
+  background-color: var(--background);
+}
+
+.ui-btn--outline:hover,
+.ui-btn--outline[aria-expanded='true'] {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.dark .ui-btn--outline {
+  border-color: var(--input);
+  background-color: var(--input-bg);
+}
+
+.dark .ui-btn--outline:hover,
+.dark .ui-btn--outline[aria-expanded='true'] {
+  background-color: var(--input-bg-hover);
+}
+
+.ui-btn--secondary {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.ui-btn--secondary:hover {
+  background-color: var(--secondary-hover);
+}
+
+.ui-btn--secondary[aria-expanded='true'] {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.ui-btn--ghost:hover,
+.ui-btn--ghost[aria-expanded='true'] {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.dark .ui-btn--ghost:hover,
+.dark .ui-btn--ghost[aria-expanded='true'] {
+  background-color: var(--muted-50);
+}
+
+.ui-btn--destructive {
+  background-color: var(--destructive-10);
+  color: var(--destructive);
+}
+
+.ui-btn--destructive:hover {
+  background-color: var(--destructive-20);
+}
+
+.ui-btn--destructive:focus-visible {
+  border-color: var(--destructive-40);
+  box-shadow: 0 0 0 3px var(--destructive-20);
+}
+
+.dark .ui-btn--destructive {
+  background-color: var(--destructive-20);
+}
+
+.dark .ui-btn--destructive:hover {
+  background-color: rgba(255, 100, 103, 0.3);
+}
+
+.dark .ui-btn--destructive:focus-visible {
+  box-shadow: 0 0 0 3px var(--destructive-40);
+}
+
+.ui-btn--link {
+  color: var(--primary);
+  text-underline-offset: 4px;
+}
+
+.ui-btn--link:hover {
+  text-decoration: underline;
+}
+
+/* Sizes */
+.ui-btn--size-default {
+  height: 2rem;
+  gap: 0.375rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+.ui-btn--size-xs {
+  height: 1.5rem;
+  gap: 0.25rem;
+  border-radius: min(var(--radius-md), 10px);
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.ui-btn--size-xs svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.ui-btn--size-sm {
+  height: 1.75rem;
+  gap: 0.25rem;
+  border-radius: min(var(--radius-md), 12px);
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  font-size: 0.8rem;
+}
+
+.ui-btn--size-sm svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.ui-btn--size-lg {
+  height: 2.25rem;
+  gap: 0.375rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+.ui-btn--size-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.ui-btn--size-icon-xs {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: min(var(--radius-md), 10px);
+}
+
+.ui-btn--size-icon-xs svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.ui-btn--size-icon-sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: min(var(--radius-md), 12px);
+}
+
+.ui-btn--size-icon-lg {
+  width: 2.25rem;
+  height: 2.25rem;
+}

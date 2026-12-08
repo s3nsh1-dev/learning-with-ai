@@ -9,23 +9,21 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { useTheme } from '@/components/ThemeProvider';
 import { type CSSProperties, Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { useTheme } from '@/components/ThemeProvider';
 import {
+  Badge,
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import {
+  Input,
+  ScrollArea,
+  Separator,
   Sidebar,
   SidebarContent,
   SidebarHeader,
@@ -33,9 +31,11 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   useSidebar,
-} from '@/components/ui/sidebar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+} from '@/UI/UX';
 import type { GlossaryItem } from '@/types';
 import { RichText } from './RichText';
 
@@ -71,7 +71,7 @@ function ThemeModeButton() {
     <Tooltip>
       <TooltipTrigger asChild>
         <Button type="button" variant="outline" size="icon-sm" onClick={toggle} aria-label={label}>
-          {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          {isDark ? <Sun className="app-icon-sm" /> : <Moon className="app-icon-sm" />}
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
@@ -91,11 +91,11 @@ function AppSidebar({
 
   return (
     <Sidebar variant="inset" collapsible="offcanvas">
-      <SidebarHeader className="border-b px-3 py-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-semibold text-sm">
-            <GraduationCap className="size-4 text-primary" aria-hidden="true" />
-            <span className="truncate">{sidebarToggleText}</span>
+      <SidebarHeader className="app-sidebar-header">
+        <div className="app-sidebar-header-row">
+          <div className="app-sidebar-title">
+            <GraduationCap className="app-sidebar-title-icon" aria-hidden="true" />
+            <span className="app-sidebar-title-text">{sidebarToggleText}</span>
           </div>
           <Button
             id="sidebar-close-btn"
@@ -104,9 +104,9 @@ function AppSidebar({
             size="icon-sm"
             onClick={closeMobile}
             aria-label={`Close ${sidebarToggleText}`}
-            className="md:hidden"
+            className="app-sidebar-close"
           >
-            <X className="size-4" />
+            <X className="app-icon-sm" />
           </Button>
         </div>
       </SidebarHeader>
@@ -162,8 +162,8 @@ export function Layout({
   }, [glossary, glossarySearch]);
 
   const topHeader = (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-background/60 sm:px-6">
-      <div className="flex items-center gap-2">
+    <header className="app-header">
+      <div className="app-header-left">
         {hasSidebar && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -172,16 +172,13 @@ export function Layout({
             <TooltipContent>Toggle {sidebarToggleText} (⌘B)</TooltipContent>
           </Tooltip>
         )}
-        <div className="flex items-center gap-2 font-semibold tracking-tight text-foreground">
-          {!hasSidebar && <GraduationCap className="size-5 text-primary" aria-hidden="true" />}
-          <span className="text-sm sm:text-base">Learning with AI</span>
+        <div className="app-brand">
+          {!hasSidebar && <GraduationCap className="app-brand-icon" aria-hidden="true" />}
+          <span className="app-brand-title">Learning with AI</span>
         </div>
       </div>
 
-      <nav
-        aria-label="Primary navigation"
-        className="order-3 flex w-full items-center gap-1 overflow-x-auto pt-1 md:order-2 md:w-auto md:pt-0"
-      >
+      <nav aria-label="Primary navigation" className="app-nav">
         {NAV_LINKS.map(({ to, label, Icon }) => {
           const active = pathname === to;
           return (
@@ -190,7 +187,7 @@ export function Layout({
               asChild
               size="sm"
               variant={active ? 'secondary' : 'ghost'}
-              className="flex-1 md:flex-initial"
+              className="app-nav-link"
             >
               <Link to={to} aria-current={active ? 'page' : undefined}>
                 <Icon aria-hidden="true" />
@@ -201,7 +198,7 @@ export function Layout({
         })}
       </nav>
 
-      <div className="order-2 flex items-center gap-1.5 md:order-3">
+      <div className="app-header-actions">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -213,8 +210,8 @@ export function Layout({
               aria-label="Open glossary"
             >
               <BookText aria-hidden="true" />
-              <span className="hidden sm:inline">Glossary</span>
-              <Badge variant="secondary" className="px-1.5 font-mono text-[11px] text-foreground">
+              <span className="app-glossary-label">Glossary</span>
+              <Badge variant="secondary" className="app-glossary-count">
                 {glossary.length}
               </Badge>
             </Button>
@@ -227,46 +224,43 @@ export function Layout({
   );
 
   const mainBody = (
-    <div id="main-content" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <div id="main-content" className="app-main-body">
       {children}
     </div>
   );
 
   const glossaryModal = (
     <Dialog open={glossaryOpen} onOpenChange={setGlossary}>
-      <DialogContent className="sm:max-w-lg" showCloseButton={false}>
+      <DialogContent className="app-glossary-dialog" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle id="help-title">{glossaryTitle}</DialogTitle>
           <DialogDescription>Quick reference definitions for key concepts on this page.</DialogDescription>
         </DialogHeader>
 
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+        <div className="app-glossary-search-wrap">
+          <Search className="app-glossary-search-icon" aria-hidden="true" />
           <Input
             value={glossarySearch}
             onChange={(e) => setGlossarySearch(e.target.value)}
             placeholder="Filter glossary terms..."
             aria-label="Filter glossary terms"
-            className="pl-8"
+            className="app-glossary-search-input"
           />
         </div>
 
-        <ScrollArea className="max-h-[55vh] pr-3">
+        <ScrollArea className="app-glossary-scroll">
           {filteredGlossary.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
+            <p className="app-glossary-empty">
               No glossary terms match "{glossarySearch}".
             </p>
           ) : (
-            <dl className="space-y-3">
+            <dl className="app-glossary-list">
               {filteredGlossary.map((item, idx) => (
                 <Fragment key={item.term}>
                   {idx > 0 && <Separator />}
-                  <div className="space-y-1">
-                    <dt className="font-mono text-xs font-semibold text-foreground">{item.term}</dt>
-                    <dd className="text-sm leading-relaxed text-muted-foreground">
+                  <div className="app-glossary-item">
+                    <dt className="app-glossary-term">{item.term}</dt>
+                    <dd className="app-glossary-def">
                       <RichText text={item.definition} />
                     </dd>
                   </div>
@@ -288,10 +282,7 @@ export function Layout({
   if (hasSidebar && renderSidebar) {
     return (
       <>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-primary-foreground"
-        >
+        <a href="#main-content" className="app-skip-link">
           Skip to content
         </a>
 
@@ -303,7 +294,7 @@ export function Layout({
           className={sidebarCollapsed ? 'sidebar-collapsed' : undefined}
         >
           <AppSidebar sidebarToggleText={sidebarToggleText} renderSidebar={renderSidebar} />
-          <SidebarInset className="min-w-0">
+          <SidebarInset>
             {topHeader}
             {mainBody}
           </SidebarInset>
@@ -315,15 +306,12 @@ export function Layout({
   }
 
   return (
-    <div id="shell" className="flex min-h-svh flex-col bg-background">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-primary-foreground"
-      >
+    <div id="shell" className="app-shell-nosidebar">
+      <a href="#main-content" className="app-skip-link">
         Skip to content
       </a>
       {topHeader}
-      <main className="flex-1">{mainBody}</main>
+      <main className="app-main-flex">{mainBody}</main>
       {glossaryModal}
     </div>
   );

@@ -1,0 +1,78 @@
+.ui-alert {
+  position: relative;
+  display: grid;
+  width: 100%;
+  gap: 0.125rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.ui-alert--has-action {
+  padding-right: 4.5rem;
+}
+
+.ui-alert--has-icon {
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+}
+
+.ui-alert--has-icon > svg {
+  grid-row: span 2 / span 2;
+  transform: translateY(2px);
+  color: currentColor;
+  width: 1rem;
+  height: 1rem;
+}
+
+.ui-alert--destructive {
+  color: var(--destructive);
+}
+
+.ui-alert-title {
+  font-weight: 500;
+}
+
+.ui-alert--has-icon .ui-alert-title {
+  grid-column-start: 2;
+}
+
+.ui-alert-title a,
+.ui-alert-description a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ui-alert-title a:hover,
+.ui-alert-description a:hover {
+  color: var(--foreground);
+}
+
+.ui-alert-description {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
+.ui-alert--has-icon .ui-alert-description {
+  grid-column-start: 2;
+}
+
+.ui-alert--destructive .ui-alert-description {
+  color: var(--destructive-90);
+}
+
+.ui-alert-description p:not(:last-child) {
+  margin-bottom: 1rem;
+}
+
+.ui-alert-action {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}

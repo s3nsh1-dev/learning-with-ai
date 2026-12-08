@@ -1,7 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { Toaster, TooltipProvider } from '@/UI/UX';
 import { DisposablePage } from '@/pages/DisposablePage';
 import { LessonPage } from '@/pages/LessonPage';
 import { McqPage } from '@/pages/McqPage';

@@ -1,10 +1,25 @@
 import { Check, Copy, Terminal } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
-import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Badge, Button, Card, CardContent, toast } from '@/UI/UX';
 import type { CodeBlockData } from '@/types';
+
+function legacyCopyText(text: string): boolean {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-9999px';
+  textarea.style.left = '-9999px';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } finally {
+    document.body.removeChild(textarea);
+  }
+  return ok;
+}
 
 export function CodeBlock({ block }: { block: CodeBlockData }) {
   const generatedId = useId();
@@ -19,7 +34,17 @@ export function CodeBlock({ block }: { block: CodeBlockData }) {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(block.code);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(block.code);
+        } catch {
+          if (!legacyCopyText(block.code)) {
+            throw new Error('Copy unsupported');
+          }
+        }
+      } else if (!legacyCopyText(block.code)) {
+        throw new Error('Copy unsupported');
+      }
       setCopyStatus('copied');
       toast.success(`Copied ${block.filename}`);
     } catch {
@@ -29,14 +54,14 @@ export function CodeBlock({ block }: { block: CodeBlockData }) {
   };
 
   return (
-    <Card className="gap-0 py-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-4 py-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Terminal className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span id={labelId} className="truncate font-mono text-xs font-medium text-foreground">
+    <Card className="code-card">
+      <div className="code-header">
+        <div className="code-meta">
+          <Terminal className="code-terminal-icon" aria-hidden="true" />
+          <span id={labelId} className="code-filename">
             {block.filename}
           </span>
-          <Badge variant="outline" className="font-mono text-[11px]">
+          <Badge variant="outline" className="code-lang-badge">
             {block.language}
           </Badge>
         </div>
@@ -48,18 +73,13 @@ export function CodeBlock({ block }: { block: CodeBlockData }) {
           onClick={handleCopy}
           aria-label={`Copy ${block.filename}`}
         >
-          {copyStatus === 'copied' ? <Check className="text-emerald-600" /> : <Copy />}
+          {copyStatus === 'copied' ? <Check className="code-copy-check" /> : <Copy />}
           <span>{copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Failed' : 'Copy'}</span>
         </Button>
       </div>
 
-      <CardContent className="p-0">
-        <pre
-          role="region"
-          aria-labelledby={labelId}
-          tabIndex={0}
-          className="overflow-x-auto bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100 sm:text-sm"
-        >
+      <CardContent className="code-body">
+        <pre role="region" aria-labelledby={labelId} tabIndex={0} className="code-pre">
           <code>{block.code}</code>
         </pre>
       </CardContent>

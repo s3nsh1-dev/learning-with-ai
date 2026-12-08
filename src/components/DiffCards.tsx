@@ -1,6 +1,5 @@
 import { Check, CheckCircle2, X, XCircle } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import { Card, CardContent, CardHeader, CardTitle, Separator } from '@/UI/UX';
 import type { DiffPairBlock } from '@/types';
 import { RichText } from './RichText';
 
@@ -11,36 +10,36 @@ export function DiffCards({ block }: { block: DiffPairBlock }) {
       data: block.before,
       HeaderIcon: XCircle,
       ItemIcon: X,
-      headerColor: 'text-destructive',
-      cardBorder: 'ring-destructive/25',
+      toneClass: 'diff-tone--before',
+      cardClass: 'diff-card--before',
     },
     {
       key: 'after',
       data: block.after,
       HeaderIcon: CheckCircle2,
       ItemIcon: Check,
-      headerColor: 'text-emerald-600 dark:text-emerald-400',
-      cardBorder: 'ring-emerald-500/25',
+      toneClass: 'diff-tone--after',
+      cardClass: 'diff-card--after',
     },
   ] as const;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {sides.map(({ key, data, HeaderIcon, ItemIcon, headerColor, cardBorder }) => (
-        <Card key={key} className={`gap-0 py-0 ${cardBorder}`}>
-          <CardHeader className="py-3">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <HeaderIcon className={`size-4 shrink-0 ${headerColor}`} aria-hidden="true" />
+    <div className="diff-grid">
+      {sides.map(({ key, data, HeaderIcon, ItemIcon, toneClass, cardClass }) => (
+        <Card key={key} className={`diff-card ${cardClass}`}>
+          <CardHeader className="diff-header">
+            <CardTitle className="diff-title">
+              <HeaderIcon className={`diff-icon ${toneClass}`} aria-hidden="true" />
               <span>{data.label}</span>
             </CardTitle>
           </CardHeader>
           <Separator />
-          <CardContent className="p-0">
-            <ul className="divide-y">
+          <CardContent className="diff-content">
+            <ul className="diff-list">
               {data.items.map((item, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 px-4 py-2.5 text-sm leading-relaxed">
-                  <ItemIcon className={`mt-0.5 size-4 shrink-0 ${headerColor}`} aria-hidden="true" />
-                  <span className="min-w-0">
+                <li key={idx} className="diff-item">
+                  <ItemIcon className={`diff-icon--item ${toneClass}`} aria-hidden="true" />
+                  <span className="diff-item-text">
                     <RichText text={item} />
                   </span>
                 </li>

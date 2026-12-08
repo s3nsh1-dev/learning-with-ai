@@ -1,5 +1,4 @@
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { Badge, Card, CardContent } from '@/UI/UX';
 import type { PipelineBlock, SemanticTone } from '@/types';
 import { RichText } from './RichText';
 
@@ -21,21 +20,21 @@ function toneVariant(tone?: SemanticTone) {
 export function PipelineCards({ block }: { block: PipelineBlock }) {
   const colsClass =
     block.nodes.length >= 4
-      ? 'sm:grid-cols-2 lg:grid-cols-4'
+      ? 'pipeline-grid--4'
       : block.nodes.length === 3
-        ? 'md:grid-cols-3'
-        : 'md:grid-cols-2';
+        ? 'pipeline-grid--3'
+        : 'pipeline-grid--2';
 
   return (
-    <div className={`grid gap-3 ${colsClass}`}>
+    <div className={`pipeline-grid ${colsClass}`}>
       {block.nodes.map((node, idx) => (
-        <Card key={idx} size="sm" className="h-full">
-          <CardContent className="flex flex-col gap-2">
+        <Card key={idx} size="sm" className="pipeline-card">
+          <CardContent className="pipeline-card-content">
             <Badge variant={toneVariant(node.tone)}>{node.eyebrow}</Badge>
-            <div className="text-sm font-semibold text-foreground">
+            <div className="pipeline-title">
               <RichText text={node.title} />
             </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
+            <p className="pipeline-desc">
               <RichText text={node.description} />
             </p>
           </CardContent>

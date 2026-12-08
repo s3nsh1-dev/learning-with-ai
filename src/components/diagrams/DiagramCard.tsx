@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, ToggleGroup, ToggleGroupItem } from '@/UI/UX';
 import { RichText } from '@/components/RichText';
 
 export interface DiagramModeOption {
@@ -26,9 +25,9 @@ export function DiagramCard({
   children,
 }: DiagramCardProps) {
   return (
-    <Card className="gap-0 py-0" role="figure">
-      <CardHeader className="flex flex-col gap-3 border-b bg-muted/40 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <CardTitle className="text-sm font-semibold">
+    <Card className="diagram-card" role="figure">
+      <CardHeader className="diagram-header">
+        <CardTitle className="diagram-title">
           <RichText text={title} />
         </CardTitle>
 
@@ -41,7 +40,7 @@ export function DiagramCard({
           onValueChange={(val) => {
             if (val) onModeChange(val);
           }}
-          className="flex-wrap justify-start sm:justify-end"
+          className="diagram-toggle-group"
         >
           {modes.map((mode) => (
             <ToggleGroupItem key={mode.key} value={mode.key} aria-pressed={activeMode === mode.key}>
@@ -51,10 +50,10 @@ export function DiagramCard({
         </ToggleGroup>
       </CardHeader>
 
-      <CardContent className="overflow-x-auto p-4 sm:p-5">{children}</CardContent>
+      <CardContent className="diagram-content">{children}</CardContent>
 
-      <CardFooter className="border-t bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-        <p className="leading-relaxed">
+      <CardFooter className="diagram-footer">
+        <p className="diagram-caption">
           <RichText text={caption} />
         </p>
       </CardFooter>
