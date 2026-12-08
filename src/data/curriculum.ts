@@ -11,55 +11,60 @@ export const CURRICULUM_LESSON: LessonConfig = {
   completeLabelPending: 'Mark Topic Complete',
   completeLabelDone: 'Completed ✓',
   nextButtonLabel: 'Next Topic',
-  heroTitle: 'Stages 2–4: Gateway Container → Defense & Logging → Compression & Caching',
+  heroTitle: 'Stages 2–4: Building Your Nginx Gateway From Scratch',
   heroLead:
-    'Topics **1–5** split `gateway` across dev/test/prod; Topics **6–10** harden upstreams, Express `trust proxy`, timing logs, and error pages; Topics **11–14** shrink bandwidth with `gzip_proxied any` and prevent broken deploys with Vite cache splitting.',
+    'Stage 1 studied your existing 2-container app and Nginx concepts on paper—no Nginx files exist in `docker-beginner-simulation` yet. Topics **1–5** build the `gateway` container across dev, test, and prod; Topics **6–10** add backend pools, real IP forwarding, logs, timeouts, and safe error pages; Topics **11–14** add compression and smart browser caching.',
   glossaryTitle: 'Stages 2–4 Plain-English Glossary',
   glossary: [
     {
+      term: 'Reverse proxy',
+      definition:
+        'A reception-desk server that receives every visitor request first and forwards it behind the scenes to the right internal container.',
+    },
+    {
       term: 'ports vs. expose',
       definition:
-        '`ports: "80:80"` opens a door to the host/internet; `expose: "80"` marks an internal port reachable only on Docker\'s bridge network.',
+        '`ports: "80:80"` opens a container port to the outside host and internet; `expose: ["80"]` lets only other containers on Docker\'s private network reach that port.',
     },
     {
       term: 'depends_on: service_healthy',
       definition:
-        'Compose rule forcing `gateway` to wait until backends pass their healthchecks before opening port 80.',
+        'A Docker Compose rule telling `gateway` to wait until `client` and `server` pass their healthchecks before accepting traffic.',
     },
     {
-      term: '127.0.0.1 vs localhost (Alpine)',
+      term: '127.0.0.1 vs. localhost (Alpine)',
       definition:
-        'Inside `nginx:stable-alpine`, BusyBox `wget http://localhost/` can try IPv6 `::1` and fail against IPv4 Nginx; `127.0.0.1` avoids that race.',
+        'Inside Alpine Linux, `wget http://localhost/` may try IPv6 `::1` and fail against IPv4 Nginx; using `127.0.0.1` avoids that mismatch.',
     },
     {
       term: 'upstream {} + static DNS',
       definition:
-        'Named backend pool in `http {}`; Nginx OSS caches its IP once at boot unless paired with `resolver 127.0.0.11` + a variable.',
+        'A named list of backend servers in `nginx.conf`; Nginx OSS looks up its container IP once at startup unless paired with `resolver 127.0.0.11` and a variable.',
     },
     {
       term: 'trust proxy',
       definition:
-        'Express setting (`app.set("trust proxy", 1)`) so `req.ip` reads `X-Forwarded-For` from Nginx instead of the gateway container IP.',
+        'An Express setting (`app.set("trust proxy", 1)`) telling Express to read the visitor\'s real IP from `X-Forwarded-For` sent by Nginx instead of recording the gateway\'s IP.',
     },
     {
-      term: 'proxy_buffering & intercept_errors',
+      term: 'proxy_buffering & proxy_intercept_errors',
       definition:
-        'Frees Express sockets from slow mobile clients and substitutes branded HTML pages for `502`/`504` failures.',
+        'Buffering lets Express finish quickly into Nginx memory while Nginx streams to slow phones; intercepting errors swaps raw `502`/`504` crashes for clean HTML pages.',
     },
     {
       term: 'gzip_proxied any;',
       definition:
-        'Required in reverse proxies so Nginx compresses responses arriving via `proxy_pass` (otherwise Nginx skips compression for proxied traffic).',
+        'Tells Nginx to compress responses it receives through `proxy_pass`—by default Nginx skips gzip for proxied traffic.',
     },
     {
       term: 'immutable vs. no-cache',
       definition:
-        'Content-hashed Vite files (`/assets/app-xyz.js`) cache for 1 year safely; unhashed `index.html` revalidates on each visit via ETag.',
+        'Content-hashed Vite assets (`/assets/index-abc.js`) can be cached safely for 1 year (`immutable`); `index.html` keeps a fixed URL so browsers must check for updates on each visit (`no-cache`).',
     },
     {
-      term: 'add_header inheritance drop',
+      term: 'add_header inheritance rule',
       definition:
-        'Any `add_header` inside a `location {}` clears *all* parent `server {}` / `http {}` `add_header` rules unless repeated.',
+        'Writing any `add_header` inside a `location {}` block cancels all `add_header` lines inherited from its parent `server {}` block unless you repeat them.',
     },
   ],
   topics: [
@@ -68,44 +73,46 @@ export const CURRICULUM_LESSON: LessonConfig = {
       stage: 'Stage 2 · Dedicated Gateway',
       eyebrow: '01 / Target Topology',
       navTitle: '1. The 3-Container Topology & Port Isolation',
-      heading: 'Split the Front Door From Internal Containers (3 Steps)',
-      goal: 'Turn the temporary 2-container `vite preview` hack into an isolated 3-container edge before writing any config.',
+      heading: 'Understand the 3-Container Setup Before Writing Any Config',
+      goal: 'See clearly what Stage 1 left us with, what Stage 2 actually creates, what a reverse proxy does, and why only `gateway` opens a public port.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Move Edge Ownership: What Leaves `client` and Enters `gateway`',
-          target: 'Architecture Diff',
-          why: "Only the building's **front lobby** (`gateway`) gets street doors. Your static UI room (`client`) and Express kitchen (`server`) move behind internal hallway doors so they only accept traffic from `gateway`.",
+          title: 'Where We Start (Stage 1), What Changes (Stage 2), and What a Reverse Proxy Does',
+          target: 'From → To Overview',
           blocks: [
             {
-              kind: 'diff',
-              before: {
-                label: 'Before · Stage 1 (Coupled Frontend)',
-                items: [
-                  '**Public port:** `client` binds `80:3000` directly on EC2.',
-                  '**Runtime inside `client`:** Heavy Node 24 + `vite preview`.',
-                  '**API proxy:** Mixed inside `client/vite.config.ts`.',
-                  '**Edit cost:** Changing headers/timeouts rebuilds the whole React image.',
-                ],
-              },
-              after: {
-                label: 'After · Stage 2 (3-Container Split)',
-                items: [
-                  '**`gateway`:** Owns host port `80`/`3000`, routing `/api/` + `/`.',
-                  '**`client`:** Tiny static `nginx:stable-alpine` on internal `expose: 80`.',
-                  '**`server`:** Isolated Express API on internal `expose: 5000`.',
-                  '**Edit cost:** Proxy/TLS changes rebuild only `gateway` in ~0.4s.',
-                ],
-              },
+              kind: 'prose',
+              paragraphs: [
+                '**Where your repo is right now:** In Stage 1, we only inspected your existing `docker-beginner-simulation` setup and learned how Nginx works on paper—we did **not** create any `gateway/` folder or `nginx.conf` file yet. Right now, your app runs with two application containers (`client` and `server`) plus PostgreSQL (`db`). Your `client` container currently runs Node 24 with `vite preview` on port `3000` (mapped to port `80` in production). Because `client` owns the front door, it is doing two separate jobs at once: serving your React files *and* forwarding `/api` calls to `server:5000` via `client/vite.config.ts`.',
+                '**What a reverse proxy actually is:** Think of a **reverse proxy** as a single reception desk sitting in front of your building. Visitors on the internet only ever walk up to that reception desk—they never walk directly into your back rooms. The receptionist checks what the visitor asked for: if the URL starts with `/api/`, the request goes to your Express kitchen (`server`); if it is anything else (`/` or `/assets/...`), it goes to your static file room (`client`).',
+                '**What changes in Stage 2 (and why `server` stays Node):** In Stage 2, we add a third container called **`gateway`** running Nginx to be that reception desk. Once `gateway` handles incoming requests and `/api/` forwarding, `client` no longer needs Node 24 or `vite preview` in production—we shrink `client` to a tiny static Nginx container serving only built HTML, CSS, and JS files. Meanwhile, `server` stays a Node/Express container (Nginx cannot execute Express JavaScript or query PostgreSQL; it only forwards `/api/` requests to Express). Putting `gateway` at the front door also avoids chaining two proxies together (`client` Nginx → `gateway` Nginx → Express), while letting us tweak proxy headers, timeouts, or HTTPS later by rebuilding only `gateway` in under a second instead of rebuilding the entire React app.',
+              ],
             },
           ],
         },
         {
           stepNumber: 2,
-          title: 'Lock the Host Port Contract Across Environments',
-          target: 'Port Matrix',
-          why: 'Keeping port `3000` on the host in dev/test guarantees Playwright (`client/playwright.config.ts`) hits the real `gateway` Nginx container with zero test URL changes.',
+          title: 'How `ports:` vs. `expose:` Isolates Containers Across Dev, Test, and Prod',
+          target: 'compose.yaml / prod-compose.yaml',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Docker Compose gives you two very different keywords for container ports, and mixing them up decides whether a container is open to the internet or locked inside Docker:',
+              ],
+              listType: 'ul',
+              items: [
+                '**`ports:` opens a street door to the host machine and internet.** Anything listed under `ports:` (like `"80:80"` on EC2 or `"3000:80"` on your laptop) lets your browser, Playwright, or any outside internet scanner connect directly from outside Docker.',
+                '**`expose:` opens only an internal hallway door.** Containers listed with `expose: ["80"]` or `expose: ["5000"]` are reachable **only** by other containers sharing the same private Docker Compose network. An outside browser or port scanner cannot connect to them at all.',
+              ],
+            },
+            {
+              kind: 'prose',
+              paragraphs: [
+                'In Stage 2, **only `gateway` keeps `ports:`**. In production (`prod-compose.yaml`), `gateway` maps `"80:80"` so visitors reach your site on normal HTTP port `80`. In local development (`compose.yaml`) and automated tests (`test-compose.yaml`), `gateway` maps `"3000:80"`—which means your laptop browser and Playwright (`http://localhost:3000`) still hit the same port `3000` URL with zero test rewrites, except now every request goes through the real `gateway` Nginx on container port `80`. Both `client` (`expose: ["80"]`) and `server` (`expose: ["5000"]`) lose host `ports:` completely.',
+              ],
+            },
             {
               kind: 'table',
               id: 't1-table-cap',
@@ -150,10 +157,20 @@ export const CURRICULUM_LESSON: LessonConfig = {
         },
         {
           stepNumber: 3,
-          title: 'Verify the Private Bridge Boundary (Spatial Flow)',
-          target: 'Network Isolation',
-          why: "Toggle modes below to inspect how Docker's bridge firewall rejects direct scans to port `5000` once `ports:` exists only on `gateway`.",
-          blocks: [{ kind: 'diagram', diagramId: 't1-topology' }],
+          title: 'Trace a Real Request vs. a Direct Port Scan on the Private Network',
+          target: 'Network Boundary',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'To see how this protects your app, trace two attempts hitting your EC2 server (`3.7.136.55`):',
+                'First, a real user opens your Todo app and fetches their list (`GET /api/todos`). The request arrives at host port `80`, enters `gateway`, matches the `/api/` rule, and travels across Docker\'s private bridge network to `http://server:5000/api/todos`. Express queries PostgreSQL and sends the JSON back through `gateway` to the browser.',
+                'Second, an automated scanner on the internet tries probing `3.7.136.55:5000` directly to bypass your gateway and attack Express. Because `server` only uses `expose: ["5000"]` and publishes no host `ports:`, the host has nothing listening on port `5000`—the connection is blocked before it can even reach the Docker bridge.',
+                'Use the toggles in the diagram below to compare production (`:80`), local dev/test (`:3000`), and a blocked direct port scan.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't1-topology' },
+          ],
         },
       ],
     },
@@ -162,69 +179,51 @@ export const CURRICULUM_LESSON: LessonConfig = {
       stage: 'Stage 2 · Dedicated Gateway',
       eyebrow: '02 / Build gateway/',
       navTitle: '2. Writing gateway/nginx.conf & Dockerfile',
-      heading: 'Create `gateway/nginx.conf` and `gateway/Dockerfile` (4 Steps)',
-      goal: 'Create a new `gateway/` folder at the root of `docker-beginner-simulation` and assemble the proxy layer piece by piece.',
+      heading: 'Create `gateway/nginx.conf` and `gateway/Dockerfile`',
+      goal: 'Create the new `gateway/` folder in `docker-beginner-simulation` and understand every line of your reverse-proxy config.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Own the Full Config Structure Instead of `conf.d/`',
+          title: 'How `gateway/nginx.conf` Is Organized (`events`, `http`, `server`)',
           target: 'gateway/nginx.conf',
-          why: 'Overwriting `/etc/nginx/nginx.conf` directly gives you complete control over worker connections, MIME types, and `server` blocks with zero surprise defaults left over from the base image.',
           blocks: [
             {
-              kind: 'pipeline',
-              nodes: [
-                {
-                  eyebrow: '1. Top Block',
-                  title: '`events {}`',
-                  description: '`worker_connections 1024;` sets open socket capacity per worker process.',
-                  tone: 'neutral',
-                },
-                {
-                  eyebrow: '2. HTTP Engine',
-                  title: '`http {}`',
-                  description: 'Loads `mime.types` and enables zero-copy `sendfile on;`.',
-                  tone: 'edge',
-                },
-                {
-                  eyebrow: '3. Listener',
-                  title: '`server { listen 80; }`',
-                  description:
-                    'Accepts all container port `80` traffic (`server_name _;`) and dispatches by URL path.',
-                  tone: 'api',
-                },
+              kind: 'prose',
+              paragraphs: [
+                'The base `nginx:stable-alpine` Docker image already ships with a default `/etc/nginx/nginx.conf` plus a drop-in folder `/etc/nginx/conf.d/default.conf`. For `gateway`, it is cleaner to replace `/etc/nginx/nginx.conf` completely so you can see and control every global setting in one file with no hidden defaults.',
+                'Your top-level config has three nested blocks, each with one job:',
+              ],
+              listType: 'ol',
+              items: [
+                '**`events {}` (connection capacity):** Sits at the very top and configures how Nginx handles raw network sockets. Writing `worker_connections 1024;` allows each Nginx worker process to hold up to 1,024 simultaneous open sockets.',
+                '**`http {}` (web engine rules):** Wraps all HTTP behavior—loading `/etc/nginx/mime.types` so browsers recognize `.css` and `.js` files properly, and turning on `sendfile on;` for efficient file transfers.',
+                '**`server {}` (your listening port and routes):** Lives inside `http {}`. `listen 80;` tells Nginx to accept incoming HTTP traffic on container port `80`, and `server_name _;` acts as a wildcard matching any domain or localhost request.',
               ],
             },
           ],
         },
         {
           stepNumber: 2,
-          title: 'Wire `/api/` and `/` Routing & Trace Every Request Path',
-          target: 'Location Precedence + Switchboard',
-          why: 'Longest prefix matching sends `/api/*` to Express (no trailing slash on `proxy_pass http://server:5000` so `/api/` is preserved!), while UI routes fall through to `http://client:80`.',
+          title: 'Route `/api/` vs. `/` and Avoid the `proxy_pass` Trailing-Slash Trap',
+          target: 'Routing & proxy_pass',
           blocks: [
             {
-              kind: 'table',
-              id: 't2-uri-cap',
-              caption: 'URL Decision & Trailing-Slash Effect',
-              headers: ['Browser Request', 'Matched Rule', 'Upstream Target Receives'],
-              rows: [
-                {
-                  rowHeader: '`GET /api/todos`',
-                  cells: ['`/api/` (5 chars > 1)', '`server:5000/api/todos` ✓'],
-                },
-                {
-                  rowHeader: '`GET /todos/42`',
-                  cells: ['`/` (fallback)', '`client:80/todos/42` → SPA'],
-                },
-                {
-                  rowHeader: '`GET /assets/app.js`',
-                  cells: ['`/` (fallback)', '`client:80/assets/app.js` ✓'],
-                },
-                {
-                  rowHeader: '*Trap:* `http://server:5000/;`',
-                  cells: ['Trailing `/` added', '`server:5000/todos` (404! ✗)'],
-                },
+              kind: 'prose',
+              paragraphs: [
+                'Inside `server {}`, we place two `location` blocks: `location /api/` and `location /`. When multiple prefix locations match a URL, Nginx always picks the **longest matching prefix**—not whichever appeared first in the file:',
+              ],
+              listType: 'ul',
+              items: [
+                '**`GET /api/todos`:** Matches both `/api/` (5 characters) and `/` (1 character). Because `5 > 1`, `/api/` wins and forwards the call to `http://server:5000`.',
+                '**`GET /todos/42`:** Does not start with `/api/`, so it falls back to `location /` and goes to `http://client:80`. Your static `client` Nginx hands back `index.html`, and React Router draws the `/todos/42` view in the browser.',
+                '**`GET /assets/app.js`:** Also falls to `location /` → `http://client:80`, which serves the compiled JavaScript file from disk.',
+              ],
+            },
+            {
+              kind: 'prose',
+              paragraphs: [
+                '**Watch out for the `proxy_pass` trailing-slash trap:** Notice we write `proxy_pass http://server:5000;` with **no** trailing slash after `5000`. Without a trailing slash, Nginx forwards the **full original path**—so `/api/todos` arrives at Express as `/api/todos`, which matches your Express routes. If you accidentally write `proxy_pass http://server:5000/;` (with a trailing `/`), Nginx **strips** the matched `/api/` prefix and sends `/todos` to Express, causing a `404`!',
+                'Note that inside Docker Compose, `server` and `client` are not guesses—Docker\'s internal DNS resolves those service names automatically to their private container IPs. Never use `localhost` here: inside the `gateway` container, `localhost` means `gateway` itself, not `server` or `client`.',
               ],
             },
             { kind: 'diagram', diagramId: 't2-switchboard' },
@@ -232,10 +231,16 @@ export const CURRICULUM_LESSON: LessonConfig = {
         },
         {
           stepNumber: 3,
-          title: 'Preserve Caller Identity Headers & Save Complete `gateway/nginx.conf`',
-          target: 'Header Table + File',
-          why: "Without explicit forwarding headers, Express only sees `gateway`'s private container IP instead of the real browser's domain, IP, and scheme.",
+          title: 'Forward Real Caller Headers and Write the Complete `gateway/nginx.conf`',
+          target: 'gateway/nginx.conf',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'When `gateway` forwards a request to `server:5000`, `gateway` opens a brand-new internal TCP connection from itself to Express. Without extra headers, Express sees only `gateway`\'s private container IP (like `172.18.0.2`), loses the original domain name, and assumes the visitor used plain `http` even after HTTPS is added later.',
+                'Adding four `proxy_set_header` lines alongside `proxy_http_version 1.1;` preserves the real caller details on every forwarded call:',
+              ],
+            },
             {
               kind: 'table',
               id: 't2-hdr-cap',
@@ -244,19 +249,19 @@ export const CURRICULUM_LESSON: LessonConfig = {
               rows: [
                 {
                   rowHeader: '`Host`',
-                  cells: ['`$host`', 'Original domain (`s3nsh1-dev.online`)'],
+                  cells: ['`$host`', 'Original domain (`s3nsh1-dev.online` or `localhost`)'],
                 },
                 {
                   rowHeader: '`X-Real-IP`',
-                  cells: ['`$remote_addr`', 'Real browser IP connecting to gateway'],
+                  cells: ['`$remote_addr`', 'Real visitor IP connecting to `gateway`'],
                 },
                 {
                   rowHeader: '`X-Forwarded-For`',
-                  cells: ['`$proxy_add_x_forwarded_for`', 'Appends client IP to proxy chain'],
+                  cells: ['`$proxy_add_x_forwarded_for`', 'Appends visitor IP to the proxy chain'],
                 },
                 {
                   rowHeader: '`X-Forwarded-Proto`',
-                  cells: ['`$scheme`', 'Preserves whether caller used `http` or `https`'],
+                  cells: ['`$scheme`', 'Records whether caller used `http` or `https`'],
                 },
               ],
             },
@@ -301,44 +306,26 @@ http {
         },
         {
           stepNumber: 4,
-          title: 'Package `gateway/Dockerfile` with `daemon off;`',
+          title: 'Package `gateway/Dockerfile` With `daemon off;`',
           target: 'gateway/Dockerfile',
-          why: 'Docker tracks PID 1. Normally Nginx forks to the background and exits its starter command—which tricks Docker into thinking the container crashed unless you pass `daemon off;`.',
           blocks: [
             {
-              kind: 'grid',
-              items: [
-                {
-                  kind: 'diff',
-                  before: {
-                    label: 'Default Nginx Startup',
-                    items: [
-                      'Starts worker in background.',
-                      'PID 1 starter exits immediately.',
-                      'Docker sees exit code 0 → **container stops!**',
-                    ],
-                  },
-                  after: {
-                    label: 'With `-g "daemon off;"`',
-                    items: [
-                      'Nginx stays attached to PID 1.',
-                      'Logs stream straight to `docker logs`.',
-                      'Container stays **Up & serving port 80 ✓**',
-                    ],
-                  },
-                },
-                {
-                  kind: 'code',
-                  filename: 'gateway/Dockerfile',
-                  language: 'dockerfile',
-                  code: `FROM nginx:stable-alpine
+              kind: 'prose',
+              paragraphs: [
+                'Create `gateway/Dockerfile` right next to `gateway/nginx.conf`. It starts from `nginx:stable-alpine`, copies your config over `/etc/nginx/nginx.conf`, documents port `80`, and launches Nginx.',
+                'Notice the final flag `-g "daemon off;"`: by default, Nginx forks into the background and immediately exits its starter process. Because Docker monitors whatever process started as PID 1, letting Nginx go into the background tricks Docker into thinking the container exited cleanly—so Docker stops the container right away. Passing `daemon off;` keeps Nginx running in the foreground as PID 1 and streams logs directly to `docker logs`.',
+              ],
+            },
+            {
+              kind: 'code',
+              filename: 'gateway/Dockerfile',
+              language: 'dockerfile',
+              code: `FROM nginx:stable-alpine
 
 COPY nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]`,
-                },
-              ],
             },
           ],
         },
@@ -349,49 +336,46 @@ CMD ["nginx", "-g", "daemon off;"]`,
       stage: 'Stage 2 · Dedicated Gateway',
       eyebrow: '03 / Decouple Frontend',
       navTitle: '3. Simplifying client/ to Pure Static Nginx',
-      heading: 'Replace `vite preview` With Pure Static Nginx in `client/` (3 Steps)',
-      goal: 'Now that `gateway` owns API proxying and host ports, strip Node.js out of the production `client` image.',
+      heading: 'Replace `vite preview` With Pure Static Nginx in `client/`',
+      goal: 'Remove Node 24 and `vite preview` from the production `client` container so it only serves compiled static files.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Measure the Runtime Gain: Node + `vite preview` vs. Alpine Nginx',
-          target: 'Runtime Footprint Chart',
-          why: 'Shipping Node 24 just to serve built HTML/JS/CSS wastes container weight and restarts your frontend whenever you edit an API proxy rule.',
-          blocks: [{ kind: 'diagram', diagramId: 't3-footprint' }],
+          title: 'Why Static Alpine Nginx Beats Running Node + `vite preview` in Prod',
+          target: 'client/ Runtime',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Before Stage 2, your `client` Dockerfile compiled your React app into static HTML/CSS/JS inside `/app/dist`, and then copied Node 24 plus `vite preview` into the final image just to serve those files and proxy `/api/` calls. That left you with a ~180+ MB Node runtime exposed to the internet, even though Vite itself explicitly warns that `vite preview` is meant for local previewing—not production.',
+                'Now that `gateway` handles public traffic and `/api/` forwarding, the final `client` container no longer needs Node.js, `pnpm`, or `vite.config.ts` at runtime. Switching the final image to `nginx:stable-alpine` shrinks `client` by roughly 75% (down to ~45 MB), removes unnecessary Node packages from your production surface, and means frontend containers only rebuild when React code changes.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't3-footprint' },
+          ],
         },
         {
           stepNumber: 2,
-          title: 'Create `client/nginx.conf` for Pure Static SPA Delivery',
+          title: 'Write `client/nginx.conf` With `try_files` for React Routing',
           target: 'client/nginx.conf',
-          why: "`gateway` already intercepted `/api/*` before anything reaches `client`, so `client/nginx.conf` only needs a 9-line `try_files` rule to serve real bundles or fall back to React's `index.html`.",
           blocks: [
             {
-              kind: 'grid',
+              kind: 'prose',
+              paragraphs: [
+                'Because `gateway` already intercepted `/api/` requests before anything reaches `client`, `client/nginx.conf` only needs one job: hand out static files from `/usr/share/nginx/html`. Here we drop a small `server {}` snippet into `/etc/nginx/conf.d/default.conf`, inheriting global `events {}` and `http {}` defaults from the base image.',
+                'Look at the line `try_files $uri $uri/ /index.html;` and trace two requests that `gateway` forwards to `client:80`:',
+              ],
+              listType: 'ol',
               items: [
-                {
-                  kind: 'pipeline',
-                  nodes: [
-                    {
-                      eyebrow: 'Case 1 · Asset File',
-                      title: '`/assets/index.js`',
-                      description:
-                        '`$uri` matches file on disk → serves static JS/CSS immediately.',
-                      tone: 'static',
-                    },
-                    {
-                      eyebrow: 'Case 2 · React Route',
-                      title: '`/todos/42`',
-                      description:
-                        'Not a file/folder → falls back to `/index.html` so React Router renders.',
-                      tone: 'api',
-                    },
-                  ],
-                },
-                {
-                  kind: 'code',
-                  filename: 'client/nginx.conf (→ /etc/nginx/conf.d/default.conf)',
-                  language: 'nginx',
-                  code: `server {
+                '**Real file on disk (`/assets/index.js`):** `$uri` matches `/usr/share/nginx/html/assets/index.js`, so Nginx serves that compiled JavaScript file directly.',
+                '**React route (`/todos/42`):** There is no file or folder named `/todos/42` on disk. Instead of returning a `404`, `try_files` falls back to `/index.html` while keeping `/todos/42` in the browser\'s address bar. Once the browser runs your React bundle, React Router reads `/todos/42` and displays the right screen.',
+              ],
+            },
+            {
+              kind: 'code',
+              filename: 'client/nginx.conf (→ /etc/nginx/conf.d/default.conf)',
+              language: 'nginx',
+              code: `server {
     listen 80;
     server_name _;
     root /usr/share/nginx/html;
@@ -401,39 +385,19 @@ CMD ["nginx", "-g", "daemon off;"]`,
         try_files $uri $uri/ /index.html;
     }
 }`,
-                },
-              ],
             },
           ],
         },
         {
           stepNumber: 3,
-          title: 'Swap `client/Dockerfile` Stage 2 & Keep Local `vite.config.ts` DX',
+          title: 'Update Stage 2 of `client/Dockerfile` (Keep `vite.config.ts` for Local Dev)',
           target: 'client/Dockerfile',
-          why: "Keep Stage 1's `pnpm run build` intact, replace Stage 2 with `nginx:stable-alpine` copying `/app/dist`, and leave `client/vite.config.ts`'s `server.proxy` untouched so local `pnpm dev` still works outside Docker.",
           blocks: [
             {
-              kind: 'table',
-              id: 't3-diff-cap',
-              caption: 'What Changes in client/Dockerfile Stage 2',
-              headers: ['Layer / Setting', 'Old Image', 'New Static Image'],
-              rows: [
-                {
-                  rowHeader: 'Base Image',
-                  cells: ['`node:24-bookworm-slim`', '`nginx:stable-alpine`'],
-                },
-                {
-                  rowHeader: 'Packages',
-                  cells: ['`pnpm install --prod` + Vite', 'Zero npm packages needed'],
-                },
-                {
-                  rowHeader: 'Files Copied',
-                  cells: ['`package.json`, `vite.config.ts`, `dist`', '`nginx.conf` + `/app/dist/`'],
-                },
-                {
-                  rowHeader: 'Exposed Port',
-                  cells: ['`3000` (with host mapping)', '`80` (internal bridge only)'],
-                },
+              kind: 'prose',
+              paragraphs: [
+                'In `client/Dockerfile`, keep Stage 1 (`node` + `pnpm run build` producing `/app/dist`) completely unchanged. Replace only Stage 2 so Docker copies `/app/dist/` and `client/nginx.conf` onto `nginx:stable-alpine` and exposes internal port `80`.',
+                'Leave `server.proxy` inside `client/vite.config.ts` alone—you still use that when running `pnpm dev` locally on your machine outside Docker, while Docker production containers never run `vite.config.ts` at all.',
               ],
             },
             {
@@ -458,15 +422,21 @@ CMD ["nginx", "-g", "daemon off;"]`,
       stage: 'Stage 2 · Dedicated Gateway',
       eyebrow: '04 / Compose Parity',
       navTitle: '4. Syncing All 3 Compose Files & Healthchecks',
-      heading: 'Wire `compose.yaml`, `test-compose.yaml` & `prod-compose.yaml` (3 Steps)',
-      goal: 'Keep local dev, CI Playwright tests, and EC2 production aligned so bugs in edge routing fail locally first.',
+      heading: 'Wire `compose.yaml`, `test-compose.yaml`, and `prod-compose.yaml`',
+      goal: 'Run the exact same 3-container topology across local dev, CI Playwright tests, and EC2 production—without startup `502` races.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Sync Service Configs Across All 3 Compose Files',
-          target: 'Environment Matrix',
-          why: 'Each Compose file adds the same `gateway` service and strips host `ports:` from `client`/`server`, differing only in build-vs-GHCR image source and host port (`3000:80` vs `80:80`).',
+          title: 'Why All 3 Compose Files Must Use `gateway`',
+          target: 'Environment Parity',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'It is tempting to put `gateway` only in `prod-compose.yaml` and leave local dev and CI tests on `vite preview`. Do not do that. Your GitHub Actions workflow runs Playwright end-to-end tests against `test-compose.yaml`. If `gateway` is missing from `test-compose.yaml`, Playwright tests Vite instead of Nginx—meaning a single typo or trailing-slash mistake in `gateway/nginx.conf` will pass every PR test and break only when it lands on EC2.',
+                'Updating all three files keeps local dev, CI, and production aligned: `compose.yaml` and `test-compose.yaml` build `./gateway` locally and bind `"3000:80"` (matching Playwright\'s `http://localhost:3000` setting), while `prod-compose.yaml` pulls your published GHCR image and binds `"80:80"`. Across all three, `client` and `server` switch from `ports:` to `expose:` only.',
+              ],
+            },
             {
               kind: 'table',
               id: 't4-parity-cap',
@@ -516,35 +486,30 @@ CMD ["nginx", "-g", "daemon off;"]`,
         },
         {
           stepNumber: 2,
-          title: 'Eliminate the `502` Startup Race With `service_healthy`',
-          target: 'Boot Timing Graph',
-          why: 'Nginx starts in ~0.1s while Express spends ~2s connecting to PostgreSQL. Toggle below to see how `condition: service_healthy` removes the premature `502 Bad Gateway` window.',
-          blocks: [{ kind: 'diagram', diagramId: 't4-boot-timeline' }],
+          title: 'Stop Startup `502` Races With `depends_on: service_healthy`',
+          target: 'Boot Ordering',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'When Docker Compose starts your stack, `gateway` (Nginx) boots in roughly `0.1s`, whereas `server` (Express) takes around `2s` to connect to PostgreSQL and bind port `5000`. If `gateway` only declares `depends_on: [client, server]` without a health condition, Docker starts `gateway` the moment the `server` container spawns—before Express is actually listening.',
+                'Any browser or Playwright test hitting `gateway` during that 2-second gap receives an immediate **`502 Bad Gateway`** error. Adding `condition: service_healthy` for both `client` and `server` forces Compose to wait until both backends pass their healthchecks before opening `gateway` to traffic.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't4-boot-timeline' },
+          ],
         },
         {
           stepNumber: 3,
-          title: 'Add the IPv4-Safe `client` Healthcheck (`127.0.0.1`)',
+          title: 'Use `127.0.0.1` Instead of `localhost` in the `client` Alpine Healthcheck',
           target: 'prod-compose.yaml',
-          why: 'Inside Alpine Linux, BusyBox `wget http://localhost/` can resolve to IPv6 `::1` and fail if Nginx binds IPv4 `listen 80;`. Pinning `127.0.0.1` forces IPv4 cleanly.',
           blocks: [
             {
-              kind: 'diff',
-              before: {
-                label: 'Avoid in Alpine Healthcheck',
-                items: [
-                  '`wget -qO- http://localhost/`',
-                  'May try IPv6 `[::1]:80` first.',
-                  'Marks `client` **unhealthy** → stalls `gateway` forever!',
-                ],
-              },
-              after: {
-                label: 'Safe IPv4 Probe',
-                items: [
-                  '`wget -qO- http://127.0.0.1/`',
-                  'Hits IPv4 loopback directly.',
-                  'Passes reliably → **unlocks `gateway` ✓**',
-                ],
-              },
+              kind: 'prose',
+              paragraphs: [
+                'Inside `nginx:stable-alpine`, BusyBox `wget` is used for healthchecks. If you write `wget -qO- http://localhost/`, Alpine may resolve `localhost` to the IPv6 address `::1` first. Because our `client/nginx.conf` listens only on IPv4 (`listen 80;`), that IPv6 probe gets refused, marks `client` unhealthy forever, and prevents `gateway` from ever starting.',
+                'Probing `http://127.0.0.1/` forces IPv4 loopback directly so the healthcheck passes reliably and unlocks `gateway`.',
+              ],
             },
             {
               kind: 'code',
@@ -579,22 +544,35 @@ CMD ["nginx", "-g", "daemon off;"]`,
       stage: 'Stage 2 · Dedicated Gateway',
       eyebrow: '05 / CI & Verify',
       navTitle: '5. Publishing -gateway in ci.yml & Verification',
-      heading: 'Publish `-gateway` in `.github/workflows/ci.yml` & Verify Locally (3 Steps)',
-      goal: 'Add the third image to GHCR in CI, then validate every container and route locally before merging.',
+      heading: 'Publish `-gateway` in `.github/workflows/ci.yml` and Verify Locally',
+      goal: 'Ship the third container image through GitHub Actions and verify the full 3-container stack locally before moving to Stage 3.',
       steps: [
         {
           stepNumber: 1,
-          title: 'See Where `-gateway` Hooks Into Your CI/CD Pipeline',
-          target: 'Workflow Flow',
-          why: 'Your `test-e2e` job already uses `test-compose.yaml`, so PRs immediately test the new gateway. On merge to `main`, `publish-images` needs the third build step so `deploy` can pull `-gateway` on EC2.',
-          blocks: [{ kind: 'diagram', diagramId: 't5-cicd-flow' }],
+          title: 'How Your CI/CD Pipeline Tests and Ships the Gateway Image',
+          target: '.github/workflows/ci.yml',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Your pipeline already splits work into pull-request tests and `main`-branch deployment. On every PR, the `test-e2e` job brings up `test-compose.yaml` and runs Playwright against `localhost:3000`—so once `test-compose.yaml` uses `gateway`, every PR automatically verifies your Nginx routing before code can merge.',
+                'When code merges to `main`, `publish-images` builds and pushes container images to GHCR. Right now it builds `-client` and `-server`; adding a third build-and-push pair for `-gateway` makes sure the `deploy` job on EC2 finds the matching `sha-...` tag when running `prod-compose.yaml`.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't5-cicd-flow' },
+          ],
         },
         {
           stepNumber: 2,
           title: 'Add the `-gateway` Build & Push Steps to `publish-images`',
           target: '.github/workflows/ci.yml',
-          why: 'Mirror your existing `-client` and `-server` metadata/push steps with `context: ./gateway`. Notice your EC2 `deploy` job pulls images from `prod-compose.yaml` without needing any extra script change.',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Inside the `publish-images` job of `.github/workflows/ci.yml`, mirror the existing `-client` and `-server` steps using `context: ./gateway` and the image name `ghcr.io/${{ github.repository }}-gateway`. Your EC2 `deploy` script already pulls every image listed in `prod-compose.yaml`, so no deploy-script change is needed.',
+              ],
+            },
             {
               kind: 'code',
               filename: '.github/workflows/ci.yml (Add inside publish-images)',
@@ -621,37 +599,13 @@ CMD ["nginx", "-g", "daemon off;"]`,
         },
         {
           stepNumber: 3,
-          title: 'Run the Local Verification Pipeline in Order',
-          target: 'Verification Sequence',
-          why: 'Confirm Compose syntax, static/API routes through `gateway`, and Playwright end-to-end tests in order before calling Stage 2 done.',
+          title: 'Verify Your Stage 2 Stack Locally Before Moving to Stage 3',
+          target: 'Local Verification',
           blocks: [
             {
-              kind: 'pipeline',
-              nodes: [
-                {
-                  eyebrow: 'Check 1 · Config',
-                  title: '`compose config`',
-                  description: 'Verify only `gateway` lists host `published:` ports.',
-                  tone: 'neutral',
-                },
-                {
-                  eyebrow: 'Check 2 · Boot Stack',
-                  title: '`up -d --build`',
-                  description: 'Builds `gateway` + static `client` + `server`.',
-                  tone: 'edge',
-                },
-                {
-                  eyebrow: 'Check 3 · Probe Routes',
-                  title: '`curl :3000/` & `/api/health`',
-                  description: 'Confirm 200 HTML from static Nginx and JSON from Express.',
-                  tone: 'static',
-                },
-                {
-                  eyebrow: 'Check 4 · E2E',
-                  title: '`pnpm test:e2e`',
-                  description: 'Full Todo browser flow runs end-to-end through `gateway` ✓',
-                  tone: 'api',
-                },
+              kind: 'prose',
+              paragraphs: [
+                'Run these four checks in order on your machine before committing. First, run `docker compose -f prod-compose.yaml config` to confirm the YAML merges cleanly and only `gateway` publishes a host port. Second, boot your local stack with `docker compose -f compose.yaml up -d --build`. Third, probe `http://localhost:3000/` and `http://localhost:3000/api/health` with `curl` to verify HTML comes from static Nginx and JSON comes from Express. Finally, run `pnpm test:e2e` to confirm every Playwright test passes through `gateway`.',
               ],
             },
             {
@@ -672,8 +626,8 @@ pnpm test:e2e`,
             {
               kind: 'callout',
               severity: 'success',
-              title: 'Stage 2 Ready-Check → Next: Stage 3',
-              body: 'Once `compose.yaml` serves your Todo app on `:3000` through `gateway`, `pnpm test:e2e` passes, and only `gateway` has `ports:`, continue straight into **Topic 6 (Stage 3)** or test both stages in [MCQ](/mcq)!',
+              title: 'Stage 2 Complete → Next: Stage 3',
+              body: 'Once `compose.yaml` serves your Todo app on `:3000` through `gateway`, `pnpm test:e2e` passes, and only `gateway` binds host `ports:`, continue to **Topic 6 (Stage 3)** or test yourself in [MCQ](/mcq).',
             },
           ],
         },
@@ -684,49 +638,55 @@ pnpm test:e2e`,
       stage: 'Stage 3 · Observable & Defensive Proxy',
       eyebrow: 'Stage 3 · 06 / Upstream Pools',
       navTitle: '6. Upstream Blocks & DNS Caching Trap',
-      heading: 'Named `upstream {}` Pools & the Docker DNS Caching Trap (3 Steps)',
-      goal: 'Move raw backend hostnames into reusable `upstream` pools inside `http {}`—and prevent `502` errors when Express restarts.',
+      heading: 'Use Named `upstream {}` Pools and Avoid Docker\'s DNS Caching Trap',
+      goal: 'Transition from inline `proxy_pass` addresses to named backend pools—and prevent `502` failures when backend containers restart.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Swap Inline Hostnames for Named `upstream {}` Speed-Dial Groups',
+          title: 'Move Backend Addresses Into Named `upstream {}` Blocks',
           target: 'http {} Context',
-          why: 'Think of an `upstream` block like a labeled speed-dial group in your lobby: your `location` block dials `http://server_api` by role instead of hardcoding single server addresses everywhere, unlocking load balancing and failure retries cleanly.',
           blocks: [
             {
-              kind: 'diff',
-              before: {
-                label: 'Before · Stage 2 (Inline Target)',
-                items: [
-                  '`proxy_pass http://server:5000;` repeated inside every API `location`.',
-                  'Zero retry health rules (`max_fails` / `fail_timeout`).',
-                  'Cannot pool multiple Express replicas with `least_conn;`.',
-                ],
-              },
-              after: {
-                label: 'After · Stage 3 (`upstream` Pool)',
-                items: [
-                  '`upstream server_api {}` defined once inside `http {}`.',
-                  'Supports `least_conn;` + `max_fails=3 fail_timeout=10s;`.',
-                  '`location /api/` simply calls `proxy_pass http://server_api;`.',
-                ],
-              },
+              kind: 'prose',
+              paragraphs: [
+                'In Stage 2, we wrote `proxy_pass http://server:5000;` directly inside `location /api/`. That works for one static address, but it gives you nowhere to list multiple backend replicas or define failure rules when an instance misbehaves.',
+                'In Stage 3, we move backend targets into named `upstream {}` blocks inside `http {}`—for example `upstream server_api` and `upstream client_spa`. Think of an `upstream` block like a speed-dial group: your `location /api/` block simply calls `proxy_pass http://server_api;`, while the `upstream` block controls failure tracking (`max_fails=3 fail_timeout=10s;`) and load balancing (`least_conn;` if you ever scale Express to two containers).',
+              ],
             },
           ],
         },
         {
           stepNumber: 2,
-          title: 'Spot the Nginx OSS Static DNS Cache Trap When `server` Recreates',
-          target: 'Interactive DNS State Flow',
-          why: "Nginx OSS resolves `server` in a static `upstream {}` only **once when Nginx boots**. If Docker recreates `server` (`172.18.0.4` → `172.18.0.7`) without reloading Nginx, static upstreams keep dialing the dead IP until you add Docker's dynamic DNS (`resolver 127.0.0.11`) + a variable!",
-          blocks: [{ kind: 'diagram', diagramId: 't6-dns-cache' }],
+          title: 'Understand Nginx OSS\'s Static DNS Cache Trap When `server` Recreates',
+          target: 'Docker DNS Behavior',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Here is a classic Docker + Nginx bug that catches almost everyone once. When `gateway` boots, Nginx OSS looks up `server` in Docker\'s DNS (`127.0.0.11`) **one time at startup** and caches the IP address (say `172.18.0.4`) in memory forever.',
+                'Suppose `gateway` stays running while you recreate only the backend (`docker compose up -d --no-deps --force-recreate server`). Docker starts a fresh `server` container and assigns it a new IP, such as `172.18.0.7`. Even though Docker DNS now points `server` to `.0.7`, Nginx\'s static `upstream` block keeps dialing the dead `.0.4` IP—returning **`502 Bad Gateway`** on every `/api/` request until `gateway` is reloaded.',
+                'Toggle the three states below to watch the IP mismatch happen and see how `resolver 127.0.0.11` fixes it.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't6-dns-cache' },
+          ],
         },
         {
           stepNumber: 3,
-          title: 'Choose Between Static `upstream {}` and Dynamic `resolver` in `gateway/nginx.conf`',
-          target: 'Matrix + Config',
-          why: 'Use named `upstream` blocks for clear multi-server pooling, or use `resolver 127.0.0.11 valid=10s;` + a variable (`set $api_upstream http://server:5000;`) when containers restart independently. Beware the variable URI quirk: variables require passing `$request_uri` explicitly if you write any path!',
+          title: 'Choose Static `upstream {}` vs. Dynamic `resolver 127.0.0.11` in `gateway/nginx.conf`',
+          target: 'gateway/nginx.conf',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'You have two clean ways to handle backend lookups depending on how your stack updates:',
+              ],
+              listType: 'ul',
+              items: [
+                '**Option A — Static `upstream {}` (best when deploys recreate/reload `gateway` too):** Supports `least_conn;`, `max_fails`, and connection pooling cleanly. If `server` restarts alone, run `nginx -s reload` inside `gateway`.',
+                '**Option B — Dynamic `resolver 127.0.0.11 valid=10s;` + a variable (best when `server` restarts independently):** Putting the target URL into a variable (`set $api_target "http://server:5000";`) forces Nginx to re-query Docker\'s DNS server (`127.0.0.11`) every 10 seconds instead of caching at boot. Watch out for one catch: when `proxy_pass` uses a variable and you pass any path, Nginx stops appending the original path automatically, so pass `$api_target$request_uri` (or keep `$api_target` bare without a trailing slash).',
+              ],
+            },
             {
               kind: 'table',
               id: 't6-mat-cap',
@@ -738,15 +698,15 @@ pnpm test:e2e`,
                   cells: [
                     'Boot / `nginx -s reload` only',
                     '`least_conn;`, `max_fails`, `keepalive` ✓',
-                    'All containers roll out cleanly or reload via CI/Compose',
+                    'All containers roll out together or reload `gateway`',
                   ],
                 },
                 {
-                  rowHeader: '`resolver 127.0.0.11 valid=10s;` + `set $api ...`',
+                  rowHeader: '`resolver 127.0.0.11 valid=10s;` + `set $api_target ...`',
                   cells: [
                     'Every `10s` automatically ✓',
-                    'Single service DNS hostname (no multi-server block)',
-                    '`server` / `client` recreate without reloading `gateway`',
+                    'Single service DNS name (no multi-server block)',
+                    '`server` / `client` restart without reloading `gateway`',
                   ],
                 },
               ],
@@ -779,42 +739,35 @@ pnpm test:e2e`,
       stage: 'Stage 3 · Observable & Defensive Proxy',
       eyebrow: 'Stage 3 · 07 / Forwarded Identity',
       navTitle: '7. Caller Identity & Express trust proxy',
-      heading: 'Forward Real Caller Identity & Configure `trust proxy` in Express (3 Steps)',
-      goal: 'Setting headers in Nginx is only half the handshake—Express ignores them unless you trust the 1 reverse-proxy hop in `server/src/index.ts`.',
+      heading: 'Make Express Read the Real Visitor IP With `trust proxy`',
+      goal: 'Complete the forwarding handshake between `gateway` and Express (`server/src/index.ts`) without allowing IP spoofing.',
       steps: [
         {
           stepNumber: 1,
-          title: "See Why Express Logs Gateway's Internal IP Without `trust proxy`",
-          target: 'Envelope Analogy',
-          why: 'Your front desk (`gateway`) stamps a sticky note (`X-Forwarded-For: 203.0.113.42`) on the request envelope before handing it to Express. By default, Express refuses to trust sticky notes (any browser can forge HTTP headers!) until you tell Express how many trusted proxy hops sit in front of it.',
+          title: 'Why Express Still Sees `gateway`\'s IP Until You Enable `trust proxy`',
+          target: 'Express Request Identity',
           blocks: [
             {
-              kind: 'diff',
-              before: {
-                label: 'Without `trust proxy` (Default Express)',
-                items: [
-                  '`req.ip` → `"::ffff:172.18.0.2"` (Nginx container IP!).',
-                  '`req.protocol` → always `"http"` even after TLS!',
-                  'Every user looks like the same IP to Express logs/limiters.',
-                ],
-              },
-              after: {
-                label: 'With `app.set("trust proxy", 1)`',
-                items: [
-                  'Express peels back **1** hop (`gateway`) and stops.',
-                  '`req.ip` → `"203.0.113.42"` (real browser IP ✓).',
-                  '`req.protocol` → reads `X-Forwarded-Proto` cleanly.',
-                ],
-              },
+              kind: 'prose',
+              paragraphs: [
+                'In Topic 2, we told Nginx to stamp `X-Forwarded-For` and `X-Forwarded-Proto` on every request forwarded to `server:5000`. Yet if you read `req.ip` inside Express right now, Express still returns `"::ffff:172.18.0.2"` (the `gateway` container\'s internal IP) and `req.protocol` still says `"http"` even after you enable HTTPS.',
+                'That happens by design. Any browser or attacker on the internet can forge an `X-Forwarded-For` HTTP header manually, so Express ignores forwarded headers completely until you explicitly tell it which proxy hops in front of it are real.',
+              ],
             },
           ],
         },
         {
           stepNumber: 2,
-          title: 'Never Use `trust proxy: true` — Compare Hop Counts',
-          target: 'Spoofing Security Matrix',
-          why: 'Setting `app.set("trust proxy", true)` tells Express to blindly trust *every* IP a client puts inside `X-Forwarded-For`, letting attackers spoof any fake IP! Pinning `1` matches your exact topology: Browser → 1 `gateway` container → Express.',
+          title: 'Why `trust proxy: 1` Is Safe and `trust proxy: true` Is Dangerous',
+          target: 'Spoofing Prevention',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'A common mistake is writing `app.set("trust proxy", true)`. Setting `true` tells Express to blindly trust **every** address inside `X-Forwarded-For`, allowing an attacker to send `X-Forwarded-For: 1.2.3.4` and trick your logs or rate limiters into thinking they came from `1.2.3.4`.',
+                'Because our architecture has **exactly one** trusted proxy hop between the internet and Express (`Browser → gateway → Express`), setting **`app.set("trust proxy", 1)`** tells Express to peel back only that single `gateway` hop and stop. Even if an attacker injects a fake `1.2.3.4` at the start of `X-Forwarded-For`, Nginx appends the real TCP peer IP (`203.0.113.42`) to the end, and trusting `1` hop makes Express read `203.0.113.42` reliably.',
+              ],
+            },
             {
               kind: 'table',
               id: 't7-tp-cap',
@@ -826,7 +779,7 @@ pnpm test:e2e`,
                   cells: [
                     '`1.2.3.4, 203.0.113.42`',
                     '`172.18.0.2` (gateway)',
-                    'Loses real user IP ❌',
+                    'Loses real visitor IP ❌',
                   ],
                 },
                 {
@@ -848,9 +801,14 @@ pnpm test:e2e`,
         {
           stepNumber: 3,
           title: 'Add `app.set("trust proxy", 1);` to `server/src/index.ts`',
-          target: 'docker-beginner-simulation/server/src/index.ts',
-          why: 'Place this right after `const app = express();` (line 14 of your existing `server/src/index.ts`) before CORS, JSON, and route middleware execute.',
+          target: 'server/src/index.ts',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Open `server/src/index.ts` in `docker-beginner-simulation` and add `app.set("trust proxy", 1);` immediately after `const app = express();`, before CORS, `express.json()`, and route handlers run.',
+              ],
+            },
             {
               kind: 'code',
               filename: 'server/src/index.ts (lines 14–26)',
@@ -873,22 +831,46 @@ app.use(express.json());`,
       stage: 'Stage 3 · Observable & Defensive Proxy',
       eyebrow: 'Stage 3 · 08 / Observability',
       navTitle: '8. Structured Access Logs & Timing Split',
-      heading: 'Split Proxy vs. Express Timing With Custom `log_format` (3 Steps)',
-      goal: "When an endpoint feels slow, structured gateway logs tell you instantly whether the delay came from Express/Postgres or the user's connection.",
+      heading: 'Tell Slow Express Queries Apart From Slow Client Networks in Gateway Logs',
+      goal: 'Add a custom `log_format` in `gateway/nginx.conf` so Docker logs pinpoint whether latency happened in Express/Postgres or on the user\'s network.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Compare `$request_time` vs. `$upstream_response_time` (Latency Waterfall)',
-          target: 'Timing Attribution Chart',
-          why: '`$request_time` starts at the first byte arriving from the browser and ends after the last byte leaves Nginx; `$upstream_response_time` measures *only* the time Express took to reply. Toggle scenarios below!',
-          blocks: [{ kind: 'diagram', diagramId: 't8-waterfall' }],
+          title: 'What `$request_time` vs. `$upstream_response_time` Tells You',
+          target: 'Latency Comparison',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'When a user complains that loading todos feels slow, you need to know whether to inspect your SQL queries or blame a slow mobile network. Nginx gives you two timing variables that split those apart:',
+              ],
+              listType: 'ul',
+              items: [
+                '**`$request_time` (total end-to-end time):** Starts the moment Nginx receives the first byte from the browser and stops only after the last response byte finishes downloading to the user.',
+                '**`$upstream_response_time` (backend time only):** Starts when Nginx connects to `server:5000` (or `client:80`) and stops as soon as the backend finishes handing the response to Nginx.',
+              ],
+            },
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Compare those two numbers side by side: if `$request_time` is `1.86s` and `$upstream_response_time` is `1.85s`, Express or PostgreSQL took `1.85s`—look at your backend query. If `$request_time` is `2.41s` while `$upstream_response_time` is only `0.011s` (`11ms`), Express answered almost instantly and the `2.4s` delay happened while a slow 3G client downloaded the response.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't8-waterfall' },
+          ],
         },
         {
           stepNumber: 2,
-          title: 'Decode Every Field in Your Custom Access Log',
-          target: 'Log Field Reference',
-          why: 'Standard Nginx logs miss upstream timing and forwarded headers. Logging structured fields to `/dev/stdout` feeds cleanly into `docker compose logs -f gateway`.',
+          title: 'Every Field in Your Custom `log_format`',
+          target: 'Log Fields',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Nginx\'s default `combined` access log omits upstream timing and which container handled the request. Defining a custom `log_format` named `gateway_obs` captures the visitor IP, incoming `X-Forwarded-For`, HTTP status, backend container IP (`$upstream_addr`), backend status (`$upstream_status`), and both timers.',
+                'Watch `$status` vs. `$upstream_status` in particular: if Express crashed or didn\'t answer, `$upstream_status` shows `-` or `502` while `$status` shows whatever error page `gateway` sent to the browser.',
+              ],
+            },
             {
               kind: 'table',
               id: 't8-log-cap',
@@ -897,23 +879,23 @@ app.use(express.json());`,
               rows: [
                 {
                   rowHeader: '`$remote_addr`',
-                  cells: ['`203.0.113.42`', 'Caller TCP IP hitting gateway'],
+                  cells: ['`203.0.113.42`', 'Caller TCP IP hitting `gateway`'],
                 },
                 {
                   rowHeader: '`$http_x_forwarded_for`',
-                  cells: ['`-` (or upstream proxy)', 'Incoming proxy chain header (if present)'],
+                  cells: ['`-` (or proxy chain)', 'Incoming `X-Forwarded-For` header (if present)'],
                 },
                 {
                   rowHeader: '`$upstream_addr`',
-                  cells: ['`172.18.0.4:5000`', 'Exact container IP & port that handled the call'],
+                  cells: ['`172.18.0.4:5000`', 'Exact container IP and port that handled the call'],
                 },
                 {
                   rowHeader: '`$status` / `$upstream_status`',
-                  cells: ['`200` / `200`', 'Notice if gateway swapped a backend `502` vs native `404`'],
+                  cells: ['`200` / `200`', 'Shows whether `gateway` replaced an upstream failure'],
                 },
                 {
                   rowHeader: '`$request_time` / `$upstream_response_time`',
-                  cells: ['`0.025` / `0.021`', 'Isolates client network lag from Postgres/Express lag'],
+                  cells: ['`0.025` / `0.021`', 'Separates client network lag from Express/Postgres lag'],
                 },
               ],
             },
@@ -921,10 +903,15 @@ app.use(express.json());`,
         },
         {
           stepNumber: 3,
-          title: 'Declare `log_format` in `http {}` and Enable `access_log`',
+          title: 'Declare `log_format` in `http {}` and Stream to `/dev/stdout`',
           target: 'gateway/nginx.conf',
-          why: '`log_format` is only legal in the `http {}` context; once declared there, `access_log /dev/stdout ...` emits clean machine-readable lines in Docker logs.',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                '`log_format` is only allowed inside the `http {}` block—putting it inside `server {}` will fail `nginx -t`. Sending `access_log` to `/dev/stdout` ensures every log line shows up immediately when you run `docker compose logs -f gateway`.',
+              ],
+            },
             {
               kind: 'code',
               filename: 'gateway/nginx.conf (Inside http {})',
@@ -946,27 +933,33 @@ access_log /dev/stdout gateway_obs;`,
       stage: 'Stage 3 · Observable & Defensive Proxy',
       eyebrow: 'Stage 3 · 09 / Defensive Limits',
       navTitle: '9. Proxy Timeouts & Buffering Protection',
-      heading: "Protect Express From Hangs & Slow Clients With Timeouts + Buffering (3 Steps)",
-      goal: "Tighten Nginx's generous 60-second defaults and use memory buffering so one slow phone or stalled Postgres query can't freeze your API.",
+      heading: 'Protect Express From Hung Queries and Slow Phones',
+      goal: 'Tighten Nginx\'s 60-second default timeouts and understand how `proxy_buffering` keeps slow downloads from tying up Node.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Understand the 3 Timeout Clocks & Replace 60s Defaults',
-          target: 'Timeout Comparison Matrix',
-          why: 'Nginx defaults all three timeouts to **60 seconds**—far too long for a snappy Todo CRUD API. Cutting dead connections fast returns a clean `504 Gateway Timeout` instead of hanging browser tabs for a full minute.',
+          title: 'Replace Nginx\'s 60-Second Defaults With Strict API Timeouts',
+          target: 'Timeout Clocks',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'By default, Nginx sets all three proxy timeouts to **60 seconds**. For a fast Todo CRUD API, waiting a full minute on a stalled database query freezes browser tabs and piles up open connections inside `gateway` and Express.',
+                'Instead, we tighten three separate clocks inside `location /api/`: `proxy_connect_timeout 3s` caps the initial TCP handshake to `server:5000`, `proxy_read_timeout 15s` caps how long Nginx waits between chunks of Express\'s reply (note: it resets on each chunk received, rather than capping total transfer time), and `proxy_send_timeout 15s` caps pauses while sending request data to Express. Tripping `proxy_read_timeout` fails cleanly with **`504 Gateway Timeout`** instead of hanging for 60 seconds.',
+              ],
+            },
             {
               kind: 'table',
               id: 't9-to-cap',
               caption: 'Timeout Guardrails for Express (/api/)',
-              headers: ['Directive', 'Default', 'Recommended', 'Clock Measures What?'],
+              headers: ['Directive', 'Default', 'Recommended', 'What It Measures'],
               rows: [
                 {
                   rowHeader: '`proxy_connect_timeout`',
                   cells: [
                     '`60s`',
                     '`3s`',
-                    'TCP handshake to `server:5000` (container down/unresponsive)',
+                    'TCP handshake to `server:5000` (container down or unreachable)',
                   ],
                 },
                 {
@@ -974,7 +967,7 @@ access_log /dev/stdout gateway_obs;`,
                   cells: [
                     '`60s`',
                     '`15s`',
-                    'Gap between two consecutive read chunks from Express (hung DB query → `504`)',
+                    'Wait between two consecutive reads from Express (hung DB query → `504`)',
                   ],
                 },
                 {
@@ -982,7 +975,7 @@ access_log /dev/stdout gateway_obs;`,
                   cells: [
                     '`60s`',
                     '`15s`',
-                    'Gap sending request bytes to Express (stalled Express accept queue)',
+                    'Wait between two writes sending the request body to Express',
                   ],
                 },
               ],
@@ -991,17 +984,30 @@ access_log /dev/stdout gateway_obs;`,
         },
         {
           stepNumber: 2,
-          title: 'See Why `proxy_buffering on;` Frees Node Sockets Early',
-          target: 'Interactive Buffering Flow',
-          why: "Think of `proxy_buffering on;` as a kitchen serving tray: Express dumps a 200 KB JSON list onto Nginx's tray in 5ms and immediately walks away to help the next user, while Nginx trickles bytes out to a slow 3G mobile client.",
-          blocks: [{ kind: 'diagram', diagramId: 't9-buffering' }],
+          title: 'How `proxy_buffering on;` Frees Express Sockets Immediately',
+          target: 'Buffering Mechanics',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Imagine a restaurant kitchen (`server`) and a serving tray at the counter (`gateway`). Without buffering (`proxy_buffering off`), Express cannot finish a request until a slow 3G mobile user finishes downloading every single byte—so one slow phone locks up that Express response socket for several seconds.',
+                'With `proxy_buffering on;` (Nginx\'s default), Express dumps the entire 200 KB JSON response onto Nginx\'s memory tray in a few milliseconds and immediately walks away to handle the next API call, while Nginx trickles the bytes out at whatever speed the user\'s phone can accept. (You only ever turn `proxy_buffering off;` on routes that push real-time streaming events like Server-Sent Events.)',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't9-buffering' },
+          ],
         },
         {
           stepNumber: 3,
-          title: 'Apply Timeouts & Buffers Inside `location /api/`',
+          title: 'Configure Timeouts & Buffers Inside `location /api/`',
           target: 'gateway/nginx.conf',
-          why: 'Nginx keeps `proxy_buffering on;` by default, and tuning `proxy_buffers` explicitly alongside your 3s/15s timeouts hardens every API call cleanly.',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Add the three tighter timeouts and explicit buffer sizes (`8 16k` + `16k` initial buffer) directly inside `location /api/` in `gateway/nginx.conf`.',
+              ],
+            },
             {
               kind: 'code',
               filename: 'gateway/nginx.conf (Inside location /api/)',
@@ -1028,15 +1034,21 @@ access_log /dev/stdout gateway_obs;`,
       stage: 'Stage 3 · Observable & Defensive Proxy',
       eyebrow: 'Stage 3 · 10 / Defensive Error Pages',
       navTitle: '10. Safe 502 / 504 Error Pages',
-      heading: 'Serve Branded `502.html` & `504.html` Without Hiding Express Errors (3 Steps)',
-      goal: 'Hide ugly Nginx version banners and dead upstream crashes cleanly while keeping real Express JSON `400`/`404` responses intact.',
+      heading: 'Show Clean `502.html` & `504.html` Pages Without Swallowing Express `4xx` JSON',
+      goal: 'Serve friendly maintenance pages when an upstream crashes or times out while leaving normal Express validation errors untouched.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Intercept Edge Crashes (`502/503/504`)—Not Normal API `4xx` JSON',
-          target: 'Error Matrix',
-          why: '`proxy_intercept_errors on;` only rewrites codes explicitly listed in `error_page`. By mapping **only** `502`, `503`, and `504`, your Todo app still receives normal JSON validation errors (`400`, `404`) from Express unchanged!',
+          title: 'Intercept Gateway Failures (`502/503/504`)—Not Normal Express `400`/`404` JSON',
+          target: 'proxy_intercept_errors',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'By default, when Express is stopped or hangs past `15s`, Nginx sends a stark white HTML error page showing the raw Nginx version banner. On the other hand, if you intercept *every* error status indiscriminately, you could accidentally replace valid JSON responses from Express—like `404 { "error": "Todo not found" }`—with an HTML page, breaking your React UI\'s error handling.',
+                'Turning on `proxy_intercept_errors on;` tells Nginx to check its `error_page` list when an upstream responds with an error. Because we map **only** `502`, `503`, and `504` in `error_page`, Express\'s `400` and `404` JSON responses pass straight through to React untouched, while dead-backend crashes (`502`) or timeouts (`504`) get cleanly replaced with static HTML.',
+              ],
+            },
             {
               kind: 'table',
               id: 't10-err-cap',
@@ -1047,7 +1059,7 @@ access_log /dev/stdout gateway_obs;`,
                   rowHeader: '`400` / `404`',
                   cells: [
                     'Express route / validator',
-                    '**No** (not in `error_page`)',
+                    '**No** (not listed in `error_page`)',
                     'Original Express JSON (`{ error: ... }`) ✓',
                   ],
                 },
@@ -1055,7 +1067,7 @@ access_log /dev/stdout gateway_obs;`,
                   rowHeader: '`502 Bad Gateway`',
                   cells: [
                     '`gateway` (`server` container stopped)',
-                    '**Yes** → `/errors/502.html`',
+                    '**Yes** → `/502.html`',
                     'Clean static maintenance page (status `502`) ✓',
                   ],
                 },
@@ -1063,7 +1075,7 @@ access_log /dev/stdout gateway_obs;`,
                   rowHeader: '`504 Gateway Timeout`',
                   cells: [
                     '`gateway` (`15s` read timeout tripped)',
-                    '**Yes** → `/errors/504.html`',
+                    '**Yes** → `/504.html`',
                     'Clean retry timeout page (status `504`) ✓',
                   ],
                 },
@@ -1073,10 +1085,16 @@ access_log /dev/stdout gateway_obs;`,
         },
         {
           stepNumber: 2,
-          title: 'Add Static Error HTML Files & Mark Error Locations `internal;`',
-          target: 'gateway/errors/ + nginx.conf',
-          why: "Marking `location = /502.html { internal; }` allows Nginx's own `error_page` handler to serve the file from `/etc/nginx/errors/` while blocking curious users from requesting internal templates directly—and `root` ensures it never recurses back to `client:80`!",
+          title: 'Bundle `gateway/errors/` and Mark Error Locations `internal;`',
+          target: 'gateway/Dockerfile + nginx.conf',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Create `gateway/errors/502.html` and `gateway/errors/504.html` with clean generic copy—never print internal hostnames (`server:5000`), container IPs, or stack traces. Update `gateway/Dockerfile` to copy `errors/` into `/etc/nginx/errors/`.',
+                'Inside `gateway/nginx.conf`, add exact-match blocks `location = /502.html` and `location = /504.html` with two crucial lines: `root /etc/nginx/errors;` (so Nginx reads the static file off its own disk instead of forwarding `/502.html` to `client:80`!) and `internal;` (so Nginx\'s own `error_page` handler can render it, while curious users visiting `/502.html` directly get a `404`).',
+              ],
+            },
             {
               kind: 'grid',
               items: [
@@ -1116,40 +1134,26 @@ location = /504.html {
         },
         {
           stepNumber: 3,
-          title: 'Verify All Stage 3 Capabilities Live',
-          target: 'Verification Drill',
-          why: 'Test real IP forwarding, structured logs, and your `502.html` fallback intentionally before moving on to Stage 4.',
+          title: 'Verify Stage 3 Logs, Real Client IP, and the `502` Fallback',
+          target: 'Stage 3 Verification',
           blocks: [
             {
-              kind: 'pipeline',
-              nodes: [
-                {
-                  eyebrow: '1. Observability',
-                  title: '`docker logs gateway`',
-                  description: 'Shows `upstream=172...`, `rt=`, and `urt=` on every call.',
-                  tone: 'api',
-                },
-                {
-                  eyebrow: '2. Real IP Check',
-                  title: 'Express `req.ip`',
-                  description:
-                    'Reads browser IP via `trust proxy: 1` instead of gateway container IP.',
-                  tone: 'edge',
-                },
-                {
-                  eyebrow: '3. Failure Drill',
-                  title: '`compose stop server`',
-                  description:
-                    '`curl http://localhost:3000/api/todos` returns status `502` + custom HTML ✓',
-                  tone: 'warn',
-                },
+              kind: 'prose',
+              paragraphs: [
+                'Test all three Stage 3 behaviors before moving on to Stage 4:',
+              ],
+              listType: 'ol',
+              items: [
+                '**Inspect structured logs:** Run `docker compose logs -f gateway` and hit `/api/todos`—confirm each line prints `upstream=172...`, `rt=`, and `urt=`.',
+                '**Check Express real IP:** Verify Express logs or returns the browser\'s `req.ip` (not `172.18.0.x`) thanks to `app.set("trust proxy", 1)`.',
+                '**Run the `502` failure drill:** Stop `server` briefly (`docker compose stop server`), run `curl -i http://localhost:3000/api/todos`, confirm you receive HTTP `502` with your clean `502.html` body, then start `server` back up (`docker compose start server`).',
               ],
             },
             {
               kind: 'callout',
               severity: 'success',
               title: 'Stage 3 Complete → Next: Stage 4 (Compression & Caching)',
-              body: 'Click **Next Topic** to enter **Topic 11 (Stage 4)** for `gzip_proxied`, hashed asset caching, and Nginx\'s `add_header` trap, or open [MCQ](/mcq) to quiz Stages 2–4!',
+              body: 'Click **Next Topic** to move into **Topic 11 (Stage 4)** for `gzip_proxied any;`, Vite cache splitting, and Nginx\'s `add_header` rule, or practice in [MCQ](/mcq).',
             },
           ],
         },
@@ -1160,22 +1164,36 @@ location = /504.html {
       stage: 'Stage 4 · Compression & Asset Caching',
       eyebrow: 'Stage 4 · 11 / Compression',
       navTitle: '11. Gzip & Why gzip_proxied any Matters',
-      heading: 'Compress Proxied Responses With `gzip_proxied any;` (3 Steps)',
-      goal: 'Shrink React bundles and JSON payloads by ~70% at `gateway`—and fix the hidden reason Nginx skips compression behind `proxy_pass`.',
+      heading: 'Compress Proxied Bundles and JSON With `gzip_proxied any;`',
+      goal: 'Cut download sizes by roughly 70% at `gateway`—and fix the reason `gzip on;` alone skips proxied responses.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Measure What Happens Without vs. With `gzip_proxied any;`',
-          target: 'Payload Savings Chart',
-          why: 'By default, when Nginx acts as a reverse proxy (forwarding from `client:80` or `server:5000`), it disables gzip assuming an upstream already handled it! Setting `gzip_proxied any;` tells `gateway` to compress proxied bundles and Express JSON responses too.',
-          blocks: [{ kind: 'diagram', diagramId: 't11-gzip' }],
+          title: 'Why `gzip on;` Alone Silently Skips Responses From `client` and `server`',
+          target: 'gzip_proxied any;',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Turning on `gzip on;` is enough when Nginx reads files straight off its own disk. However, `gateway` does not read your React bundles or JSON off local disk—it receives them over HTTP through `proxy_pass` from `client:80` and `server:5000`.',
+                'By default (`gzip_proxied off`), Nginx refuses to compress any response that came from a proxied upstream, assuming the backend already handled it. Because neither our static `client` nor Express compresses those payloads, every ~192 KB React bundle and ~64 KB JSON list ships raw unless you explicitly add **`gzip_proxied any;`**.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't11-gzip' },
+          ],
         },
         {
           stepNumber: 2,
-          title: 'Pick Safe `gzip_types`, `gzip_min_length`, and `gzip_vary`',
-          target: 'Directive Reference',
-          why: "Never gzip tiny JSON pings (gzip header overhead actually makes tiny payloads *bigger*!) or already-compressed binaries (`.png`/`.woff2`). Focus strictly on text/code formats in your repo, including `favicon.svg`'s `image/svg+xml`!",
+          title: 'Pick Safe `gzip_types`, `gzip_min_length`, and `gzip_vary` Settings',
+          target: 'Compression Tuning',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Compression is only a win on uncompressed text formats larger than roughly 1 KB. Trying to gzip a tiny 50-byte response like `/api/health` actually makes it *larger* once the gzip header is added, while re-compressing binary files like `.png` or `.woff2` wastes CPU for zero savings.',
+                'Configure `gzip_types` to cover CSS, JSON, JavaScript, plain text, and `image/svg+xml` (for `favicon.svg`—`text/html` is always included automatically when `gzip on;`). Pair that with `gzip_min_length 1024;` to skip sub-1 KB responses, and `gzip_vary on;` to attach `Vary: Accept-Encoding` so shared caches never hand gzipped bytes to a client that cannot decompress them.',
+              ],
+            },
             {
               kind: 'table',
               id: 't11-mat-cap',
@@ -1193,21 +1211,21 @@ location = /504.html {
                   rowHeader: '`gzip_types`',
                   cells: [
                     '`application/json text/css application/javascript image/svg+xml`',
-                    'Covers Express JSON + Vite CSS/JS + SVG icon (`text/html` is included automatically)',
+                    'Covers Express JSON + Vite CSS/JS + SVG icon (`text/html` included automatically)',
                   ],
                 },
                 {
                   rowHeader: '`gzip_min_length`',
                   cells: [
                     '`1024`',
-                    'Skips tiny payloads < 1 KB (like `/api/health`) where compression costs more than it saves',
+                    'Skips payloads under 1 KB (like `/api/health`) where compression adds overhead',
                   ],
                 },
                 {
                   rowHeader: '`gzip_vary`',
                   cells: [
                     '`on`',
-                    "Sends `Vary: Accept-Encoding` so shared caches don't serve gzipped bytes to non-gzip callers",
+                    'Adds `Vary: Accept-Encoding` so shared caches separate gzipped and plain versions',
                   ],
                 },
               ],
@@ -1216,10 +1234,15 @@ location = /504.html {
         },
         {
           stepNumber: 3,
-          title: 'Add Compression to `http {}` in `gateway/nginx.conf`',
+          title: 'Add the Gzip Configuration Inside `http {}` in `gateway/nginx.conf`',
           target: 'gateway/nginx.conf',
-          why: 'Putting `gzip` settings inside `http {}` applies compression uniformly across every proxied frontend asset and Express API endpoint.',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Place these directives inside the `http {}` block of `gateway/nginx.conf` so compression applies consistently to both frontend assets from `client:80` and API payloads from `server:5000`.',
+              ],
+            },
             {
               kind: 'code',
               id: 'code-s4-gzip',
@@ -1246,49 +1269,54 @@ gzip_types
       stage: 'Stage 4 · Compression & Asset Caching',
       eyebrow: 'Stage 4 · 12 / Cache Strategy',
       navTitle: '12. Cache Split: Hashed Assets vs. HTML',
-      heading: 'Split Cache Rules: Forever on Hashed `/assets/`, Revalidate `index.html` (3 Steps)',
-      goal: 'Understand how Vite filenames let browsers cache JS/CSS for 1 full year without ever breaking after a new EC2 deploy.',
+      heading: 'Cache Hashed `/assets/` for 1 Year While Always Revalidating `index.html`',
+      goal: 'Make repeat page loads instant using Vite\'s filename hashes without breaking users whenever you deploy a new build.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Trace What Breaks When `index.html` Is Cached Like Assets',
-          target: 'Interactive Cache Lifecycle SVG',
-          why: 'Vite builds deterministic content hashes inside `/assets/` (`index-A1B2.js` → new deploy creates `index-Z9Y8.js`), while `index.html` always keeps the same URL `/index.html`! Toggle the failure mode below.',
-          blocks: [{ kind: 'diagram', diagramId: 't12-cache-split' }],
+          title: 'Why `index.html` and `/assets/` Must Have Opposite Cache Rules',
+          target: 'Content-Hash Cache Busting',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'When Vite builds your React app, it embeds a hash of the file contents directly into every asset filename under `/assets/`—for example `/assets/index-A1B2.js`. When you change React code and deploy a new version to EC2, Vite generates a *brand-new* filename like `/assets/index-Z9Y8.js` and updates the `<script src="...">` tag inside `index.html`.',
+                'Because `/assets/index-A1B2.js` never changes its contents under that filename, browsers can safely cache `/assets/` files for an entire year (`31536000` seconds) without ever checking the server again. By contrast, `index.html` always keeps the same URL (`/` or `/index.html`). If you accidentally tell browsers to cache `index.html` for a year, returning users will load the old cached `index.html` after your EC2 deploy, request the deleted `index-A1B2.js`, get a `404`, and see a blank broken screen.',
+                'Toggle between the broken setup and the split cache strategy below to trace both paths.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't12-cache-split' },
+          ],
         },
         {
           stepNumber: 2,
-          title: 'Distinguish `no-cache` vs. `no-store`',
-          target: 'Mental Model Diff',
-          why: '`Cache-Control: no-cache` is notoriously misnamed: it **allows** storing `index.html`, requiring a fast ETag check (`304 Not Modified`) before reuse—while `no-store` forbids saving sensitive responses to disk completely.',
+          title: 'Understand `no-cache` vs. `no-store` (They Do Very Different Things)',
+          target: 'Cache-Control Semantics',
           blocks: [
             {
-              kind: 'diff',
-              before: {
-                label: '`no-store` → Dynamic JSON (`/api/`)',
-                items: [
-                  'Browser writes **zero bytes** to HTTP cache on disk.',
-                  'Every `/api/todos` request reads fresh Postgres state.',
-                  'Protects private Todo data on shared machines ✓',
-                ],
-              },
-              after: {
-                label: '`no-cache` → SPA Entry (`index.html`)',
-                items: [
-                  'Browser keeps `index.html` + checks ETag on revisit.',
-                  'If unchanged → tiny **`304 Not Modified`** (0 body bytes).',
-                  'If deployed → fetches fresh `index.html` with new asset hashes ✓',
-                ],
-              },
+              kind: 'prose',
+              paragraphs: [
+                'Two HTTP `Cache-Control` values sound almost identical but work completely differently:',
+              ],
+              listType: 'ul',
+              items: [
+                '**`Cache-Control: no-cache` (use for `index.html`):** Despite its confusing name, `no-cache` **does** allow the browser to store `index.html`. It simply requires the browser to make a quick check (`ETag`) with the server before reusing it. If you haven\'t deployed anything new, `gateway` replies with a tiny `304 Not Modified` (no HTML body downloaded). The moment you deploy a new version, `ETag` mismatches and the browser immediately gets the fresh `index.html` pointing to `/assets/index-Z9Y8.js`.',
+                '**`Cache-Control: no-store` (use for `/api/`):** `no-store` forbids the browser or shared caches from saving any copy of the response on disk at all. Every call to `/api/todos` hits Express for live PostgreSQL data, and private user todo items aren\'t left in browser disk cache.',
+              ],
             },
           ],
         },
         {
           stepNumber: 3,
-          title: 'Lock Down Exact `Cache-Control` Headers Per Path Group',
-          target: 'Cache Policy Table',
-          why: 'Match the four route groups in `docker-beginner-simulation` so immutable bundles fly from local disk while UI entrypoints and JSON stay accurate.',
+          title: 'Set Exact `Cache-Control` Headers Across All 3 Route Groups',
+          target: 'Cache Policy Reference',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Putting those rules together gives `gateway` three clean caching tiers matching the exact file types in `docker-beginner-simulation`.',
+              ],
+            },
             {
               kind: 'table',
               id: 't12-cache-cap',
@@ -1300,7 +1328,7 @@ gzip_types
                   cells: [
                     '`location ^~ /assets/`',
                     '`public, max-age=31536000, immutable`',
-                    'Hash guarantees immutability; zero revalidation for 1 year',
+                    'Hash guarantees file never mutates; zero network checks for 1 year',
                   ],
                 },
                 {
@@ -1308,7 +1336,7 @@ gzip_types
                   cells: [
                     '`location /`',
                     '`no-cache`',
-                    'Always revalidates ETag so new deploys take effect instantly',
+                    'Revalidates ETag on each visit so new deploys apply immediately',
                   ],
                 },
                 {
@@ -1316,7 +1344,7 @@ gzip_types
                   cells: [
                     '`location /api/`',
                     '`no-store`',
-                    'Never caches live Todo database state on disk',
+                    'Never saves live Todo database JSON to disk cache',
                   ],
                 },
               ],
@@ -1330,22 +1358,37 @@ gzip_types
       stage: 'Stage 4 · Compression & Asset Caching',
       eyebrow: 'Stage 4 · 13 / Critical Nginx Rule',
       navTitle: '13. The add_header Inheritance Trap',
-      heading: "Prevent Header Loss With Nginx's `add_header` Inheritance Rule (3 Steps)",
-      goal: 'Learn the #1 Nginx security pitfall before Stage 5: adding `Cache-Control` inside a `location` block wipes out parent `server {}` headers.',
+      heading: 'Prevent Silent Header Loss With Nginx\'s `add_header` Inheritance Rule',
+      goal: 'Learn why setting `Cache-Control` inside a `location` block erases parent `server {}` security headers—and prevent it cleanly.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Watch Parent `server {}` Headers Vanish When a `location` Calls `add_header`',
-          target: 'Interactive Inheritance Switch',
-          why: 'Nginx does **not** merge `add_header` arrays across blocks! If your parent `server {}` sets security headers (like `X-Content-Type-Options: nosniff`) and `location ^~ /assets/` runs `add_header Cache-Control ...;`, Nginx drops every parent `add_header` for `/assets/`!',
-          blocks: [{ kind: 'diagram', diagramId: 't13-add-header' }],
+          title: 'Why Adding `add_header` Inside a `location` Drops All Parent `server {}` Headers',
+          target: 'Inheritance Rule',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'This is the #1 Nginx pitfall before adding security headers in Stage 5. Most developers assume `add_header` rules combine cleanly from parent `server {}` down into child `location {}` blocks—just like CSS styles cascade. **Nginx does not work that way.**',
+                'Whenever a child `location` block defines **any** `add_header` directive at all—such as `add_header Cache-Control "public, max-age=31536000, immutable";` inside `location ^~ /assets/`—Nginx **throws away every single `add_header` defined in the parent `server {}` or `http {}` block** for requests matching that location! So if you put `X-Content-Type-Options: nosniff` in `server {}` and `Cache-Control` in `location ^~ /assets/`, every `/assets/` response silently loses `nosniff`.',
+                'Toggle the diagram below to see how the parent headers vanish and how `include` fixes it.',
+              ],
+            },
+            { kind: 'diagram', diagramId: 't13-add-header' },
+          ],
         },
         {
           stepNumber: 2,
-          title: 'Compare Which Nginx Array Directives Drop Inheritance',
-          target: 'Inheritance Table',
-          why: 'Notice `proxy_set_header` behaves the *exact same way* in Nginx: declaring one directive in a child resets the inherited parent array for that directive type. Keeping shared snippets via `include` avoids repetition and silent bugs!',
+          title: 'Watch Out: `proxy_set_header` Has the Exact Same Override Rule',
+          target: 'Array Directive Rule',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'This "child clears parent if any directive is defined" rule is not unique to `add_header`—`proxy_set_header` behaves the exact same way. If you declare shared `proxy_set_header` lines inside `server {}` and then add just one `proxy_set_header` inside `location /api/`, Nginx clears all the parent `proxy_set_header` lines for `/api/`.',
+                'The cleanest solution in Nginx is storing shared headers in small snippet files (for example `/etc/nginx/snippets/proxy_headers.conf` and `/etc/nginx/snippets/security_headers.conf`) and `include`-ing them wherever you add per-location headers. You avoid copy-paste errors and never silently drop headers.',
+              ],
+            },
             {
               kind: 'table',
               id: 't13-inh-cap',
@@ -1360,14 +1403,14 @@ gzip_types
                   rowHeader: '`add_header`',
                   cells: [
                     'Inherits all parent `server {}` response headers',
-                    'Drops **all** parent `add_header` rules—use `include snippets/...` inside the child too!',
+                    'Drops **all** parent `add_header` rules—`include` shared headers inside the child too',
                   ],
                 },
                 {
                   rowHeader: '`proxy_set_header`',
                   cells: [
                     'Inherits parent forwarded identity headers',
-                    'Drops **all** parent `proxy_set_header` rules—include shared proxy header snippet!',
+                    'Drops **all** parent `proxy_set_header` rules—`include` shared proxy headers inside the child',
                   ],
                 },
               ],
@@ -1376,10 +1419,15 @@ gzip_types
         },
         {
           stepNumber: 3,
-          title: 'Use `location ^~ /assets/` + Shared Header Snippets Cleanly',
+          title: 'Wire `location ^~ /assets/` and `location /` Safely in `gateway/nginx.conf`',
           target: 'gateway/nginx.conf',
-          why: "Using `^~` priority prefix on `/assets/` stops future regex rules (like Stage 5's dotfile rules) from interfering while cleanly separating 1-year immutable asset caching from `no-cache` HTML.",
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Notice the `^~` modifier on `location ^~ /assets/`: it makes `/assets/` a priority prefix match, meaning Nginx stops checking later regex blocks once `/assets/` matches. That prevents future regex rules (such as Stage 5 security or caching regexes) from accidentally overriding your 1-year `immutable` asset caching. Remember to add `always` at the end of `add_header` too so headers still appear on error responses (`4xx`/`5xx`), not only `200`/`304`.',
+              ],
+            },
             {
               kind: 'code',
               id: 'code-s4-cache',
@@ -1408,46 +1456,26 @@ location / {
       stage: 'Stage 4 · Compression & Asset Caching',
       eyebrow: 'Stage 4 · 14 / Wire Verification',
       navTitle: '14. Verifying Gzip & Cache With curl',
-      heading: 'Verify Compression & Cache Headers Over HTTP With `curl` (3 Steps)',
-      goal: 'Confirm actual wire headers from `gateway` across compressed JSON, revalidated HTML, and immutable JS chunks.',
+      heading: 'Verify Compression and Cache Headers Directly With `curl`',
+      goal: 'Inspect exact HTTP headers returned by `gateway` across HTML, hashed JS assets, large JSON payloads, and small healthcheck responses.',
       steps: [
         {
           stepNumber: 1,
-          title: 'Run the 4-Probe `curl` Verification Checklist',
-          target: 'CLI Pipeline',
-          why: 'Testing directly with `curl -I` shows the exact HTTP response headers sent by `gateway` without browser cache quirks getting in the way.',
+          title: 'Probe All 4 Route Types Using `curl -H "Accept-Encoding: gzip" -I`',
+          target: 'CLI Verification',
           blocks: [
             {
-              kind: 'pipeline',
-              nodes: [
-                {
-                  eyebrow: 'Probe 1 · HTML',
-                  title: '`curl -I :3000/`',
-                  description:
-                    'Must return `Cache-Control: no-cache` so deploys never serve stale bundles.',
-                  tone: 'edge',
-                },
-                {
-                  eyebrow: 'Probe 2 · Vite JS',
-                  title: '`curl -I /assets/...js`',
-                  description:
-                    'Must return `public, max-age=31536000, immutable` + `Content-Encoding: gzip`.',
-                  tone: 'static',
-                },
-                {
-                  eyebrow: 'Probe 3 · API JSON (>1 KB)',
-                  title: '`Accept-Encoding: gzip`',
-                  description:
-                    'Proxied `/api/todos` JSON ≥1024 bytes includes `Content-Encoding: gzip` + `Vary: Accept-Encoding`.',
-                  tone: 'api',
-                },
-                {
-                  eyebrow: 'Probe 4 · Tiny Healthcheck',
-                  title: '`/api/health`',
-                  description:
-                    'Stays raw (<1024 bytes skipped cleanly by `gzip_min_length 1024;`).',
-                  tone: 'neutral',
-                },
+              kind: 'prose',
+              paragraphs: [
+                'Browsers hide cached responses and decompress gzip automatically, which makes it hard to verify what `gateway` actually sent over the wire. Using `curl` with `-H "Accept-Encoding: gzip"` lets you inspect raw HTTP response headers directly.',
+                'Run four quick probes against `http://localhost:3000`:',
+              ],
+              listType: 'ol',
+              items: [
+                '**`GET /` (`index.html`):** Confirm `Cache-Control: no-cache` appears so deploys never leave browsers stuck on stale HTML.',
+                '**`GET /assets/index-*.js`:** Confirm `Cache-Control: public, max-age=31536000, immutable`, `Content-Encoding: gzip`, and `Vary: Accept-Encoding`.',
+                '**`GET /api/todos` (when body ≥ 1 KB):** Confirm `Content-Encoding: gzip` and `Cache-Control: no-store`.',
+                '**`GET /api/health` (~50 bytes):** Confirm `Content-Encoding: gzip` is **omitted**, proving `gzip_min_length 1024;` skipped the tiny healthcheck cleanly.',
               ],
             },
             {
@@ -1469,10 +1497,15 @@ curl -H "Accept-Encoding: gzip" -i http://localhost:3000/api/todos | head -n 20`
         },
         {
           stepNumber: 2,
-          title: 'Cross-Check Expected Headers Across Every Route',
-          target: 'Verification Matrix',
-          why: 'Compare your live `curl` output against this table—if `Content-Encoding: gzip` is missing on proxied calls, check `gzip_proxied any;` and `gzip_types` spelling first!',
+          title: 'Match Your Live Headers and Diagnose Common Mistakes',
+          target: 'Expected Wire Headers',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Compare your `curl` output against the expected headers below. If `Content-Encoding: gzip` is missing on `/assets/*.js` or `/api/todos`, check two things first: confirm `gzip_proxied any;` is present inside `http {}`, and confirm the exact MIME type (`application/javascript` or `application/json`) is spelled correctly in `gzip_types`. Note also that `/api/todos` only compresses once there are enough todos in PostgreSQL to cross `1024` bytes.',
+              ],
+            },
             {
               kind: 'table',
               id: 't14-exp-cap',
@@ -1505,15 +1538,20 @@ curl -H "Accept-Encoding: gzip" -i http://localhost:3000/api/todos | head -n 20`
         },
         {
           stepNumber: 3,
-          title: 'Complete Stages 2–4 With the Assessment Checkpoint',
-          target: 'MCQ Assessment (20 Questions)',
-          why: 'Your assessment page tests Stage 2 topology & Compose parity, Stage 3 upstreams, identity, logging & defensive limits, and Stage 4 gzip + cache rules.',
+          title: 'Test Yourself on Stages 2–4 With the MCQ Checkpoint',
+          target: 'MCQ Assessment',
           blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Once your live `curl` checks confirm `no-cache` on `index.html`, 1-year `immutable` caching on `/assets/`, and `gzip` on proxied bundles and JSON, take the 20-question assessment to lock in the concepts from Stages 2–4 before moving on to Stage 5 security hardening.',
+              ],
+            },
             {
               kind: 'callout',
               severity: 'success',
               title: 'Stage 4 Ready-Check',
-              body: 'Once hashed `/assets/` return `max-age=31536000, immutable`, `/` returns `no-cache`, and `/api/todos` JSON returns `Content-Encoding: gzip`, jump to [MCQ Assessment (Stages 2–4)](/mcq)!',
+              body: 'Open [MCQ Assessment (Stages 2–4)](/mcq) to test port isolation, Compose parity, DNS caching, `trust proxy`, `gzip_proxied`, cache splitting, and `add_header` inheritance.',
             },
           ],
         },
