@@ -1,10 +1,17 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Separator } from '@/components/ui/separator';
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Label,
+  RadioGroup,
+  RadioGroupItem,
+  Separator,
+} from '@/UI/UX';
 import type { McqQuestion } from '@/types';
 import { RichText } from './RichText';
 
@@ -30,27 +37,22 @@ export function McqQuestionCard({
   return (
     <Card
       id={`card-${question.id}`}
-      className={`h-full gap-0 py-0 ${
-        isMissing ? 'ring-2 ring-destructive' : ''
-      }`}
+      className={`mcq-q-card ${isMissing ? 'mcq-q-card--missing' : ''}`}
     >
-      <CardHeader className="flex flex-row items-center justify-between gap-2 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground"
-          >
+      <CardHeader className="mcq-q-header">
+        <div className="mcq-q-meta">
+          <span aria-hidden="true" className="mcq-q-index">
             {indexNumber}
           </span>
           <div>
-            <CardTitle className="text-sm font-semibold">Question {indexNumber}</CardTitle>
-            <p className="text-xs text-muted-foreground">{question.topic}</p>
+            <CardTitle className="mcq-q-title">Question {indexNumber}</CardTitle>
+            <p className="mcq-q-topic">{question.topic}</p>
           </div>
         </div>
 
         {isGraded ? (
-          <Badge variant={isCorrect ? 'default' : 'destructive'} className="gap-1">
-            {isCorrect ? <CheckCircle2 className="size-3" /> : <XCircle className="size-3" />}
+          <Badge variant={isCorrect ? 'default' : 'destructive'} className="mcq-q-badge">
+            {isCorrect ? <CheckCircle2 className="app-icon-xs" /> : <XCircle className="app-icon-xs" />}
             <span>{isCorrect ? 'Correct' : 'Incorrect'}</span>
           </Badge>
         ) : (
@@ -60,13 +62,13 @@ export function McqQuestionCard({
 
       <Separator />
 
-      <CardContent className="space-y-4 p-4 sm:p-5">
-        <h3 id={`q-title-${question.id}`} className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">
+      <CardContent className="mcq-q-content">
+        <h3 id={`q-title-${question.id}`} className="mcq-q-prompt">
           <RichText text={question.question} />
         </h3>
 
         <RadioGroup
-          className="options-group space-y-2"
+          className="options-group mcq-options"
           name={`mcq-${question.id}`}
           aria-labelledby={`q-title-${question.id}`}
           value={selectedOption !== undefined ? String(selectedOption) : ''}
@@ -77,25 +79,25 @@ export function McqQuestionCard({
             const isSelected = selectedOption === optIdx;
             const isRight = optIdx === question.correct;
 
-            let toneClass = 'border-border hover:bg-muted/50';
+            let toneClass = '';
             if (isGraded) {
               if (isRight) {
-                toneClass = 'border-emerald-500/60 bg-emerald-500/10';
+                toneClass = 'mcq-option--correct';
               } else if (isSelected && !isRight) {
-                toneClass = 'border-destructive/60 bg-destructive/10';
+                toneClass = 'mcq-option--wrong';
               }
             } else if (isSelected) {
-              toneClass = 'border-primary bg-primary/5';
+              toneClass = 'mcq-option--selected';
             }
 
             return (
               <Label
                 key={optIdx}
                 htmlFor={inputId}
-                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm font-normal leading-relaxed transition-colors ${toneClass}`}
+                className={`mcq-option ${toneClass}`}
               >
-                <RadioGroupItem id={inputId} value={String(optIdx)} className="mt-0.5 shrink-0" />
-                <span className="min-w-0">
+                <RadioGroupItem id={inputId} value={String(optIdx)} className="mcq-option-radio" />
+                <span className="mcq-option-text">
                   <RichText text={opt} />
                 </span>
               </Label>
@@ -104,7 +106,7 @@ export function McqQuestionCard({
         </RadioGroup>
 
         {isMissing && (
-          <p className="text-xs font-medium text-destructive">
+          <p className="mcq-missing-msg">
             Please select an answer before grading.
           </p>
         )}
@@ -113,7 +115,7 @@ export function McqQuestionCard({
           <Alert id={`feedback-${question.id}`} variant={isCorrect ? 'default' : 'destructive'}>
             {isCorrect ? <CheckCircle2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}
             <AlertDescription>
-              <strong className="font-semibold">{isCorrect ? 'Correct: ' : 'Review: '}</strong>
+              <strong className="mcq-feedback-strong">{isCorrect ? 'Correct: ' : 'Review: '}</strong>
               <RichText text={question.explanation} />
             </AlertDescription>
           </Alert>

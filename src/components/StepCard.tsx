@@ -1,8 +1,5 @@
 import { FileCode2, Info } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import { Alert, AlertDescription, Badge, Card, CardContent, CardHeader, CardTitle, Separator } from '@/UI/UX';
 import type { LessonStep, StepContentBlock } from '@/types';
 import { Callout } from './Callout';
 import { CodeBlock } from './CodeBlock';
@@ -28,21 +25,21 @@ function BlockRenderer({ block }: { block: StepContentBlock }) {
       return <Callout block={block} />;
     case 'prose':
       return (
-        <div className="space-y-2.5">
+        <div className="step-prose">
           {block.heading && (
-            <h4 className="text-sm font-semibold text-foreground">
+            <h4 className="step-prose-heading">
               <RichText text={block.heading} />
             </h4>
           )}
           {block.paragraphs?.map((p, idx) => (
-            <p key={idx} className="text-sm leading-7 text-foreground sm:text-[15px]">
+            <p key={idx} className="step-prose-p">
               <RichText text={p} />
             </p>
           ))}
           {block.items && block.items.length > 0 && (
             <ul
-              className={`space-y-1.5 pl-5 text-sm leading-relaxed text-foreground sm:text-[15px] ${
-                block.listType === 'ol' ? 'list-decimal' : 'list-disc'
+              className={`step-prose-list ${
+                block.listType === 'ol' ? 'step-prose-list--ol' : 'step-prose-list--ul'
               }`}
             >
               {block.items.map((item, idx) => (
@@ -56,7 +53,7 @@ function BlockRenderer({ block }: { block: StepContentBlock }) {
       );
     case 'grid':
       return (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="step-block-grid">
           {block.items.map((item, idx) => (
             <BlockRenderer key={idx} block={item} />
           ))}
@@ -67,17 +64,14 @@ function BlockRenderer({ block }: { block: StepContentBlock }) {
 
 export function StepCard({ step }: { step: LessonStep }) {
   return (
-    <li className="list-none">
-      <Card className="gap-0 py-0">
-        <CardHeader className="flex flex-wrap items-center justify-between gap-2 py-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
-            >
+    <li className="step-item">
+      <Card className="step-card">
+        <CardHeader className="step-header">
+          <div className="step-title-wrap">
+            <span aria-hidden="true" className="step-number">
               {step.stepNumber}
             </span>
-            <CardTitle className="text-base font-semibold sm:text-lg">
+            <CardTitle className="step-title">
               <h3>
                 <RichText text={step.title} />
               </h3>
@@ -85,8 +79,8 @@ export function StepCard({ step }: { step: LessonStep }) {
           </div>
 
           {step.target && (
-            <Badge variant="outline" className="gap-1 font-mono text-xs">
-              <FileCode2 className="size-3" aria-hidden="true" />
+            <Badge variant="outline" className="step-target-badge">
+              <FileCode2 className="app-icon-xs" aria-hidden="true" />
               <span>{step.target}</span>
             </Badge>
           )}
@@ -94,12 +88,12 @@ export function StepCard({ step }: { step: LessonStep }) {
 
         <Separator />
 
-        <CardContent className="space-y-4 p-4 sm:p-5">
+        <CardContent className="step-content">
           {step.why && (
-            <Alert className="bg-muted/40">
+            <Alert className="step-why-alert">
               <Info aria-hidden="true" />
-              <AlertDescription className="text-foreground">
-                <strong className="font-semibold">Why: </strong>
+              <AlertDescription className="step-why-desc">
+                <strong className="step-why-strong">Why: </strong>
                 <RichText text={step.why} />
               </AlertDescription>
             </Alert>

@@ -1,0 +1,107 @@
+.ui-dialog-content {
+  margin: 0;
+  border: 0;
+  padding: 1rem;
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border-radius: var(--radius-xl);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  box-shadow: 0 0 0 1px var(--foreground-10), var(--shadow-lg);
+  width: 100%;
+  max-width: calc(100% - 2rem);
+  max-height: calc(100vh - 2rem);
+  overflow: visible;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.ui-dialog-content[open] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  display: grid;
+  gap: 1rem;
+  animation: ui-dialog-in 100ms var(--ease-default);
+}
+
+@media (min-width: 640px) {
+  .ui-dialog-content {
+    max-width: 24rem;
+  }
+}
+
+.ui-dialog-content::backdrop {
+  background-color: rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: ui-fade-in 100ms var(--ease-default);
+}
+
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.ui-dialog-close-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.ui-dialog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ui-dialog-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  margin-left: -1rem;
+  margin-right: -1rem;
+  margin-bottom: -1rem;
+  border-bottom-left-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
+  border-top: 1px solid var(--border);
+  background-color: var(--muted-50);
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .ui-dialog-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+.ui-dialog-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.ui-dialog-description {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
+.ui-dialog-description a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ui-dialog-description a:hover {
+  color: var(--foreground);
+}

@@ -80,7 +80,7 @@ export function useLessonState(
       if (!target) return;
       setState((prev) => ({ ...prev, current: id }));
       setAnnouncement(`Topic: ${target.heading}`);
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     },
     [topics],
   );

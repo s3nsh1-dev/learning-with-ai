@@ -1,19 +1,25 @@
 import { AlertTriangle, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Progress,
+} from '@/UI/UX';
 import type { QuizEvaluation } from '@/types';
 
 export function ScoreBanner({ evaluation }: { evaluation: QuizEvaluation }) {
   return (
     <Card id="score-banner">
-      <CardContent className="space-y-4">
+      <CardContent className="score-banner-content">
         <Alert variant={evaluation.passed ? 'default' : 'destructive'}>
           {evaluation.passed ? <CheckCircle2 aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
-          <AlertTitle className="text-base font-bold">
+          <AlertTitle className="score-banner-title">
             Score: {evaluation.totalCorrect}/{evaluation.totalQuestions} ({evaluation.percentage}%)
           </AlertTitle>
           <AlertDescription>
@@ -31,15 +37,15 @@ export function ScoreBanner({ evaluation }: { evaluation: QuizEvaluation }) {
           </AlertAction>
         </Alert>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="score-stages-grid">
           {evaluation.stageScores.map((s) => {
             const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
             return (
               <Card key={s.key} size="sm">
-                <CardContent className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold">{s.key}</span>
-                    <span className="font-mono text-muted-foreground">
+                <CardContent className="score-stage-body">
+                  <div className="score-stage-row">
+                    <span className="score-stage-name">{s.key}</span>
+                    <span className="score-stage-ratio">
                       {s.correct}/{s.total}
                     </span>
                   </div>
@@ -51,11 +57,9 @@ export function ScoreBanner({ evaluation }: { evaluation: QuizEvaluation }) {
         </div>
 
         {evaluation.weakTopics.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Topics to review
-            </p>
-            <div className="flex flex-wrap gap-1.5">
+          <div className="score-weak-wrap">
+            <p className="score-weak-label">Topics to review</p>
+            <div className="score-weak-badges">
               {evaluation.weakTopics.map((topic) => (
                 <Badge key={topic} variant="outline">
                   {topic}

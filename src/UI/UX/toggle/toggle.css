@@ -1,0 +1,98 @@
+.ui-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: all 150ms var(--ease-default);
+}
+
+.ui-toggle:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.ui-toggle:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px var(--ring-50);
+}
+
+.ui-toggle:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.ui-toggle[aria-invalid='true'] {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px var(--destructive-20);
+}
+
+.dark .ui-toggle[aria-invalid='true'] {
+  box-shadow: 0 0 0 3px var(--destructive-40);
+}
+
+.ui-toggle[aria-pressed='true'],
+.ui-toggle[data-state='on'] {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+.ui-toggle svg {
+  pointer-events: none;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.ui-toggle--default {
+  background-color: transparent;
+}
+
+.ui-toggle--outline {
+  border-color: var(--input);
+  background-color: transparent;
+}
+
+.ui-toggle--outline:hover {
+  background-color: var(--muted);
+}
+
+.ui-toggle--outline[aria-pressed='true'],
+.ui-toggle--outline[data-state='on'] {
+  background-color: var(--muted);
+}
+
+.ui-toggle--size-default {
+  height: 2rem;
+  min-width: 2rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+.ui-toggle--size-sm {
+  height: 1.75rem;
+  min-width: 1.75rem;
+  border-radius: min(var(--radius-md), 12px);
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  font-size: 0.8rem;
+}
+
+.ui-toggle--size-sm svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.ui-toggle--size-lg {
+  height: 2.25rem;
+  min-width: 2.25rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}

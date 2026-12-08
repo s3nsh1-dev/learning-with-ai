@@ -1,0 +1,14 @@
+.ui-separator {
+  flex-shrink: 0;
+  background-color: var(--border);
+}
+
+.ui-separator[data-orientation='horizontal'] {
+  height: 1px;
+  width: 100%;
+}
+
+.ui-separator[data-orientation='vertical'] {
+  width: 1px;
+  align-self: stretch;
+}

@@ -1,28 +1,30 @@
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import {
+  Card,
+  CardHeader,
+  CardTitle,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/UI/UX';
 import type { TableBlock } from '@/types';
 import { RichText } from './RichText';
 
 export function DataTable({ table }: { table: TableBlock }) {
   return (
-    <Card className="gap-0 py-0" role="region" aria-labelledby={table.id} tabIndex={0}>
-      <CardHeader className="border-b bg-muted/40 py-2.5">
-        <CardTitle id={table.id} className="text-xs font-semibold tracking-wide text-muted-foreground">
+    <Card className="data-table-card" role="region" aria-labelledby={table.id} tabIndex={0}>
+      <CardHeader className="data-table-header">
+        <CardTitle id={table.id} className="data-table-title">
           <RichText text={table.caption} />
         </CardTitle>
       </CardHeader>
       <Table>
-        <TableHeader className="bg-muted/25">
+        <TableHeader className="data-table-thead">
           <TableRow>
             {table.headers.map((header) => (
-              <TableHead key={header} scope="col" className="px-4 font-semibold">
+              <TableHead key={header} scope="col" className="data-table-th-col">
                 {header}
               </TableHead>
             ))}
@@ -31,11 +33,11 @@ export function DataTable({ table }: { table: TableBlock }) {
         <TableBody>
           {table.rows.map((row, idx) => (
             <TableRow key={idx}>
-              <TableHead scope="row" className="h-auto px-4 py-2.5 font-medium whitespace-normal">
+              <TableHead scope="row" className="data-table-th-row">
                 <RichText text={row.rowHeader} />
               </TableHead>
               {row.cells.map((cell, cIdx) => (
-                <TableCell key={cIdx} className="px-4 py-2.5 whitespace-normal">
+                <TableCell key={cIdx} className="data-table-td">
                   <RichText text={cell} />
                 </TableCell>
               ))}

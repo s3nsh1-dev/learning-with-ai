@@ -20,10 +20,7 @@ function renderText(input: string, keyPrefix: string): ReactNode[] {
 
     if (token.startsWith('`') && token.endsWith('`')) {
       nodes.push(
-        <code
-          key={key}
-          className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.87em] font-medium text-foreground"
-        >
+        <code key={key} className="rich-code">
           {token.slice(1, -1)}
         </code>,
       );
@@ -32,23 +29,19 @@ function renderText(input: string, keyPrefix: string): ReactNode[] {
       const label = token.slice(1, splitIdx);
       const to = token.slice(splitIdx + 2, -1);
       nodes.push(
-        <Link
-          key={key}
-          to={to}
-          className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
-        >
+        <Link key={key} to={to} className="rich-link">
           {label}
         </Link>,
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
       nodes.push(
-        <strong key={key} className="font-semibold text-foreground">
+        <strong key={key} className="rich-strong">
           {renderText(token.slice(2, -2), key)}
         </strong>,
       );
     } else if (token.startsWith('*') && token.endsWith('*')) {
       nodes.push(
-        <em key={key} className="italic">
+        <em key={key} className="rich-em">
           {renderText(token.slice(1, -1), key)}
         </em>,
       );
