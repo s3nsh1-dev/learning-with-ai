@@ -1,5 +1,5 @@
 import { FileCode2, Info } from 'lucide-react';
-import { Alert, AlertDescription, Badge, Card, CardContent, CardHeader, CardTitle, Separator } from '@/UI/UX';
+import { Badge } from '@/UI/UX';
 import type { LessonStep, StepContentBlock } from '@/types';
 import { Callout } from './Callout';
 import { CodeBlock } from './CodeBlock';
@@ -65,17 +65,15 @@ function BlockRenderer({ block }: { block: StepContentBlock }) {
 export function StepCard({ step }: { step: LessonStep }) {
   return (
     <li className="step-item">
-      <Card className="step-card">
-        <CardHeader className="step-header">
+      <article id={`step-${step.stepNumber}`} className="step-article">
+        <header className="step-header">
           <div className="step-title-wrap">
             <span aria-hidden="true" className="step-number">
               {step.stepNumber}
             </span>
-            <CardTitle className="step-title">
-              <h3>
-                <RichText text={step.title} />
-              </h3>
-            </CardTitle>
+            <h3 className="step-title">
+              <RichText text={step.title} />
+            </h3>
           </div>
 
           {step.target && (
@@ -84,26 +82,24 @@ export function StepCard({ step }: { step: LessonStep }) {
               <span>{step.target}</span>
             </Badge>
           )}
-        </CardHeader>
+        </header>
 
-        <Separator />
-
-        <CardContent className="step-content">
+        <div className="step-content">
           {step.why && (
-            <Alert className="step-why-alert">
-              <Info aria-hidden="true" />
-              <AlertDescription className="step-why-desc">
-                <strong className="step-why-strong">Why: </strong>
+            <div className="step-why-note">
+              <Info className="step-why-icon" aria-hidden="true" />
+              <p className="step-why-desc">
+                <strong className="step-why-strong">Why it matters: </strong>
                 <RichText text={step.why} />
-              </AlertDescription>
-            </Alert>
+              </p>
+            </div>
           )}
 
           {step.blocks.map((block, idx) => (
             <BlockRenderer key={idx} block={block} />
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </article>
     </li>
   );
 }

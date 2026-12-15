@@ -13,7 +13,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Progress,
@@ -155,18 +154,14 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
       )}
     >
       <div className="lesson-stack">
-        <Card>
-          <CardHeader>
-            <CardTitle className="lesson-hero-title">
-              <h1>
-                <RichText text={config.heroTitle} />
-              </h1>
-            </CardTitle>
-            <CardDescription className="lesson-hero-lead">
-              <RichText text={config.heroLead} />
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <header className="lesson-masthead">
+          <h1 className="lesson-hero-title">
+            <RichText text={config.heroTitle} />
+          </h1>
+          <p className="lesson-hero-lead">
+            <RichText text={config.heroLead} />
+          </p>
+        </header>
 
         {activeTopic && (
           <section
@@ -174,7 +169,7 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
             data-id={activeTopic.id}
             aria-labelledby={`topic-heading-${activeTopic.id}`}
           >
-            <div className="topic-header">
+            <header className="topic-header">
               <div className="topic-header-top">
                 <Breadcrumb>
                   <BreadcrumbList>
@@ -218,7 +213,25 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
                   <RichText text={activeTopic.goal} />
                 </p>
               )}
-            </div>
+
+              {activeTopic.steps.length > 1 && (
+                <nav aria-label="Steps in this lesson" className="topic-toc">
+                  <span className="topic-toc-label">Steps in this lesson</span>
+                  <ol className="topic-toc-list">
+                    {activeTopic.steps.map((step) => (
+                      <li key={step.stepNumber}>
+                        <a href={`#step-${step.stepNumber}`} className="topic-toc-link">
+                          <span className="topic-toc-num">{step.stepNumber}.</span>
+                          <span>
+                            <RichText text={step.title} />
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+            </header>
 
             {activeTopic.questionQuote && (
               <Card>
@@ -255,40 +268,38 @@ export function LessonViewer({ config }: { config: LessonConfig }) {
           </section>
         )}
 
-        <Card size="sm">
-          <CardContent className="lesson-pager">
+        <nav aria-label="Topic pagination" className="lesson-pager">
+          <Button
+            id="prev-btn"
+            type="button"
+            variant="outline"
+            disabled={isFirst}
+            onClick={goPrevious}
+          >
+            <ArrowLeft />
+            <span>Previous</span>
+          </Button>
+
+          <div className="lesson-pager-center">
             <Button
-              id="prev-btn"
+              id="complete-btn"
               type="button"
-              variant="outline"
-              disabled={isFirst}
-              onClick={goPrevious}
+              variant={isCurrentCompleted ? 'default' : 'outline'}
+              aria-pressed={isCurrentCompleted}
+              onClick={handleToggleComplete}
             >
-              <ArrowLeft />
-              <span>Previous</span>
+              {isCurrentCompleted && <Check />}
+              <span>
+                {isCurrentCompleted ? config.completeLabelDone : config.completeLabelPending}
+              </span>
             </Button>
+          </div>
 
-            <div className="lesson-pager-center">
-              <Button
-                id="complete-btn"
-                type="button"
-                variant={isCurrentCompleted ? 'default' : 'outline'}
-                aria-pressed={isCurrentCompleted}
-                onClick={handleToggleComplete}
-              >
-                {isCurrentCompleted && <Check />}
-                <span>
-                  {isCurrentCompleted ? config.completeLabelDone : config.completeLabelPending}
-                </span>
-              </Button>
-            </div>
-
-            <Button id="next-btn" type="button" disabled={isLast} onClick={goNext}>
-              <span>{config.nextButtonLabel}</span>
-              <ArrowRight />
-            </Button>
-          </CardContent>
-        </Card>
+          <Button id="next-btn" type="button" disabled={isLast} onClick={goNext}>
+            <span>{config.nextButtonLabel}</span>
+            <ArrowRight />
+          </Button>
+        </nav>
       </div>
 
       <div

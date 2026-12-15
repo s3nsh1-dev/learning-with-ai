@@ -32,7 +32,7 @@ export function useSvgPalette() {
     textSecondary: 'var(--muted-foreground)',
     divider: 'var(--border)',
     fontUi: 'var(--font-sans)',
-    fontMono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+    fontMono: 'var(--font-mono)',
   };
 }
 
