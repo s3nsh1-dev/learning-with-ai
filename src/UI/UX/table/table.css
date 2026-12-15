@@ -7,8 +7,8 @@
 .ui-table {
   width: 100%;
   caption-side: bottom;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
 }
 
 .ui-table-header tr {
@@ -44,19 +44,19 @@
 }
 
 .ui-table-head {
-  height: 2.5rem;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
+  min-height: 2.5rem;
+  height: auto;
+  padding: 0.65rem 0.75rem;
   text-align: left;
   vertical-align: middle;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   color: var(--foreground);
 }
 
 .ui-table-cell {
-  padding: 0.5rem;
-  vertical-align: middle;
+  padding: 0.75rem;
+  vertical-align: top;
   white-space: nowrap;
 }
 

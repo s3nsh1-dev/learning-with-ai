@@ -90,7 +90,7 @@ function AppSidebar({
   const closeMobile = useCallback(() => setOpenMobile(false), [setOpenMobile]);
 
   return (
-    <Sidebar variant="inset" collapsible="offcanvas">
+    <Sidebar variant="sidebar" collapsible="offcanvas">
       <SidebarHeader className="app-sidebar-header">
         <div className="app-sidebar-header-row">
           <div className="app-sidebar-title">
@@ -290,7 +290,7 @@ export function Layout({
           id="shell"
           open={!sidebarCollapsed}
           onOpenChange={(nextOpen) => onSetSidebarCollapsed?.(!nextOpen)}
-          style={{ '--sidebar-width': '18rem' } as CSSProperties}
+          style={{ '--sidebar-width': 'clamp(23.5rem, 26.5vw, 27rem)' } as CSSProperties}
           className={sidebarCollapsed ? 'sidebar-collapsed' : undefined}
         >
           <AppSidebar sidebarToggleText={sidebarToggleText} renderSidebar={renderSidebar} />

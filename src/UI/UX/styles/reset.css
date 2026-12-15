@@ -14,15 +14,24 @@
 html {
   -webkit-text-size-adjust: 100%;
   tab-size: 4;
-  line-height: 1.5;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  word-spacing: 0.14em;
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size-adjust: from-font;
 }
 
 h1,
@@ -51,6 +60,9 @@ samp,
 pre {
   font-family: var(--font-mono);
   font-size: 1em;
+  letter-spacing: 0.015em;
+  word-spacing: normal;
+  font-size-adjust: from-font;
 }
 
 table {

@@ -1,12 +1,22 @@
 /* Design tokens matching shadcn/neutral + Geist theme, Chrome 101 compatible (no oklch/color-mix) */
 
+@font-face {
+  font-family: 'OpenDyslexicMono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src:
+    url('open-dyslexic/otf/OpenDyslexicMono-Regular.otf') format('opentype'),
+    url('open-dyslexic/ttf/OpenDyslexicMono-Regular.ttf') format('truetype');
+}
+
 :root {
   color-scheme: light;
 
   /* Typography */
-  --font-sans: 'Times New Roman', Times, serif;
+  --font-sans: 'OpenDyslexic', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-mono: 'OpenDyslexicMono', 'OpenDyslexic', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Spacing & Radius */
   --spacing: 0.25rem;

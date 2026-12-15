@@ -8,8 +8,8 @@
   background-color: var(--card);
   padding-top: var(--card-spacing);
   padding-bottom: var(--card-spacing);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
   color: var(--card-foreground);
   box-shadow: 0 0 0 1px var(--foreground-10);
 }
@@ -43,18 +43,22 @@
 
 .ui-card-title {
   font-family: var(--font-heading);
-  font-size: 1rem;
-  line-height: 1.375;
-  font-weight: 500;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  word-spacing: 0.1em;
+  font-weight: 600;
 }
 
 .ui-card[data-size='sm'] .ui-card-title {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .ui-card-description {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  word-spacing: 0.14em;
   color: var(--muted-foreground);
 }
 

@@ -13,7 +13,7 @@ export const CURRICULUM_LESSON: LessonConfig = {
   nextButtonLabel: 'Next Topic',
   heroTitle: 'Stages 2–4: Building Your Nginx Gateway From Scratch',
   heroLead:
-    'Stage 1 studied your existing 2-container app and Nginx concepts on paper—no Nginx files exist in `docker-beginner-simulation` yet. Topics **1–5** build the `gateway` container across dev, test, and prod; Topics **6–10** add backend pools, real IP forwarding, logs, timeouts, and safe error pages; Topics **11–14** add compression and smart browser caching.',
+    'Topics **1–5** (plus the **Stage 2 Summary**) split \`docker-beginner-simulation\` into a 3-container edge across dev, test, and prod; Topics **6–10** harden backend pools, real IP forwarding, logs, timeouts, and error pages; Topics **11–14** add compression and smart browser caching.',
   glossaryTitle: 'Stages 2–4 Plain-English Glossary',
   glossary: [
     {
@@ -626,8 +626,207 @@ pnpm test:e2e`,
             {
               kind: 'callout',
               severity: 'success',
-              title: 'Stage 2 Complete → Next: Stage 3',
-              body: 'Once `compose.yaml` serves your Todo app on `:3000` through `gateway`, `pnpm test:e2e` passes, and only `gateway` binds host `ports:`, continue to **Topic 6 (Stage 3)** or test yourself in [MCQ](/mcq).',
+              title: 'Stage 2 Build Verified → Review Stage 2 Summary Next',
+              body: 'With `compose.yaml` serving your app on `:3000` through `gateway` and `pnpm test:e2e` passing, review the **Stage 2 Summary** next to see every file changed in `docker-beginner-simulation` and what stays pending for **Topic 6 (Stage 3)** or [MCQ](/mcq).',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 's2-stage2-summary',
+      stage: 'Stage 2 · Dedicated Gateway',
+      eyebrow: 'Stage 2 Summary / Ready for Stage 3',
+      navTitle: 'Stage 2 Summary: Changes & Stage 3 Prep',
+      heading: 'Stage 2 Summary: Everything Changed in `docker-beginner-simulation` & What Is Pending',
+      goal: 'Review the exact 3-container baseline now sitting on branch `stage-5-prod-compose`—what was added, what checks pass locally, and what gaps Stage 3 (plus Stages 4–8) still must close.',
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Every File Created or Updated in `docker-beginner-simulation`',
+          target: 'Repo Diff Inventory',
+          why: 'Having an exact map of what Stage 2 changed lets you move straight into Stage 3 without guessing which files already exist or still belong to Stage 1.',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'All Stage 2 architecture work is now implemented inside `docker-beginner-simulation` (currently uncommitted local changes on branch `stage-5-prod-compose`). Your repo has been split into the **3-container edge** (`gateway` → `client` + `server`), shrinking the `client` Docker image from `623MB` (`Node 24 + vite preview`) down to `102MB` (`nginx:stable-alpine`, `28.6MB` content size).',
+              ],
+            },
+            {
+              kind: 'table',
+              id: 's2-summary-files',
+              caption: 'Files Modified or Added During Stage 2 Implementation',
+              headers: ['File Path', 'Change', 'Role in Stage 2 Baseline'],
+              rows: [
+                {
+                  rowHeader: '`gateway/nginx.conf`',
+                  cells: [
+                    '**Created**',
+                    'Routes `/api/` → `http://server:5000` (intact path) and `/` → `http://client:80` on `:80`, injecting `Host`, `X-Real-IP`, `X-Forwarded-For`, and `X-Forwarded-Proto`.',
+                  ],
+                },
+                {
+                  rowHeader: '`gateway/Dockerfile`',
+                  cells: [
+                    '**Created**',
+                    'Packages `nginx:stable-alpine` on port `80` with `CMD ["nginx", "-g", "daemon off;"]`.',
+                  ],
+                },
+                {
+                  rowHeader: '`client/nginx.conf`',
+                  cells: [
+                    '**Created**',
+                    'Static `/usr/share/nginx/html` server (`listen 80;`) using `try_files $uri $uri/ /index.html;` with no `/api/` proxy.',
+                  ],
+                },
+                {
+                  rowHeader: '`client/Dockerfile`',
+                  cells: [
+                    '**Updated**',
+                    'Replaced Node 24 + `vite preview` in Stage 2 with `nginx:stable-alpine` exposing internal port `80` only.',
+                  ],
+                },
+                {
+                  rowHeader: '`compose.yaml`',
+                  cells: [
+                    '**Updated**',
+                    'Adds `gateway` (`3000:80`) waiting on `client` (`wget -qO- http://127.0.0.1/`) + `server` (`service_healthy`); `client` (`80`) and `server` (`5000`) use `expose:` only.',
+                  ],
+                },
+                {
+                  rowHeader: '`test-compose.yaml`',
+                  cells: [
+                    '**Updated**',
+                    'Mirrors `gateway` (`3000:80`) for Playwright E2E; `client` (`80`), `server` (`5000`), and `test-db` (`5432`, replacing `5433:5432`) use `expose:` only.',
+                  ],
+                },
+                {
+                  rowHeader: '`prod-compose.yaml`',
+                  cells: [
+                    '**Updated**',
+                    'Runs `ghcr.io/...-gateway:${IMAGE_TAG:-latest}` on `"80:80"`, waiting on healthy `client` (`expose: ["80"]`) and `server` (`expose: ["5000"]`).',
+                  ],
+                },
+                {
+                  rowHeader: '`.github/workflows/ci.yml`',
+                  cells: [
+                    '**Updated**',
+                    'Extracts `sha-...` metadata and builds/pushes `ghcr.io/${{ github.repository }}-gateway` alongside `-client` and `-server`.',
+                  ],
+                },
+                {
+                  rowHeader: '`package.json`',
+                  cells: [
+                    '**Updated**',
+                    'Added `dev:up` / `dev:down` (`compose.yaml` stack) and `client:up` / `client:down` (standalone static `client` Nginx on `:8080`) next to `test:e2e`.',
+                  ],
+                },
+                {
+                  rowHeader: '`client/vite.config.ts`',
+                  cells: [
+                    '**Kept intact**',
+                    'Preserved `server.proxy` solely for local non-Docker `pnpm dev` / `pnpm preview` workflows.',
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          stepNumber: 2,
+          title: 'What Works Now vs. What Is Still Pending for Stage 3 (and Beyond)',
+          target: 'Stage 3 Readiness Gap Check',
+          why: 'Stage 2 separated the containers cleanly, but `gateway` and `server` still run bare defaults—knowing exact open gaps keeps Stage 3 focused.',
+          blocks: [
+            {
+              kind: 'prose',
+              paragraphs: [
+                'Local Stage 2 validation passes cleanly on your machine: all 3 Compose files pass `docker compose config -q`, `pnpm test:e2e` passes all `4` Playwright tests through `gateway` (`test-compose.yaml` on `:3000`), `pnpm dev:up` serves `/`, `/todos/42`, and `/api/health` through `gateway`, and `nginx -t` passes inside the running Compose network.',
+                'However, notice two real behaviors discovered right at this Stage 2 handoff: first, standalone `docker run --rm docker-beginner-simulation-gateway nginx -t` (outside a Compose network) currently exits non-zero because `server` in `proxy_pass http://server:5000;` cannot resolve without Compose DNS (`resolver 127.0.0.11` arrives in Stage 3, and CI `nginx -t` handling in Stage 7). Second, the changes are still uncommitted locally on `stage-5-prod-compose`, so GHCR does not have a published `-gateway` tag yet until pushed/merged to `main`.',
+              ],
+            },
+            {
+              kind: 'table',
+              id: 's2-summary-gaps',
+              caption: 'Stage 2 Ready Baseline vs. Remaining Gaps Heading Into Stage 3',
+              headers: ['Area', 'Verified Ready (Stage 2)', 'Pending Action (Stage 3 / Git)'],
+              rows: [
+                {
+                  rowHeader: 'Port boundary & Compose parity',
+                  cells: [
+                    '`gateway` owns host ports (`3000:80` dev/test, `80:80` prod); `client` (`80`), `server` (`5000`), and `test-db` (`5432`) use `expose:` only; `pnpm test:e2e` passes `4/4`.',
+                    'Commit & push local `stage-5-prod-compose` edits so GitHub Actions builds and publishes `-gateway:sha-...` to GHCR.',
+                  ],
+                },
+                {
+                  rowHeader: 'Upstream routing & DNS refresh',
+                  cells: [
+                    '`gateway/nginx.conf` proxies `/api/` → `http://server:5000` and `/` → `http://client:80` cleanly inside Compose.',
+                    'Move targets into `upstream {}` blocks (`max_fails`, `least_conn`) and add `resolver 127.0.0.11 valid=10s` + variable `proxy_pass` so backend restarts do not serve stale-IP `502`s.',
+                  ],
+                },
+                {
+                  rowHeader: 'Visitor identity (`X-Forwarded-*`)',
+                  cells: [
+                    '`gateway/nginx.conf` stamps `Host`, `X-Real-IP`, `X-Forwarded-For`, and `X-Forwarded-Proto`.',
+                    'Add `app.set("trust proxy", 1);` inside `server/src/index.ts` so Express reads the visitor IP instead of `gateway`\'s bridge IP.',
+                  ],
+                },
+                {
+                  rowHeader: 'Logs, timeouts & error pages',
+                  cells: [
+                    '`depends_on: service_healthy` + `127.0.0.1` probe stops boot-time `502` races.',
+                    'Add custom `log_format` (`$upstream_addr`, `$request_time`, `$upstream_response_time`), proxy timeouts/buffering, and custom `/502.html` + `/504.html` pages.',
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          stepNumber: 3,
+          title: 'How Stage 2 Hands Off Into Stage 3 and Remaining Pipeline Work',
+          target: 'Stage 2 → Stage 8 Roadmap',
+          blocks: [
+            {
+              kind: 'pipeline',
+              nodes: [
+                {
+                  eyebrow: 'STAGE 2 · DONE ✓',
+                  title: '3-Container Edge',
+                  description:
+                    '`gateway`, static `client`, Compose parity, `ci.yml` build, and local E2E green (`pnpm test:e2e`).',
+                  tone: 'api',
+                },
+                {
+                  eyebrow: 'STAGE 3 · NEXT',
+                  title: 'Pools, IP, Logs & 502',
+                  description:
+                    'Add `upstream {}` + `resolver 127.0.0.11`, `trust proxy: 1`, timing logs, timeouts, and `502`/`504` pages.',
+                  tone: 'proxy',
+                },
+                {
+                  eyebrow: 'STAGE 4 · PENDING',
+                  title: 'Gzip & Cache Split',
+                  description:
+                    'Enable `gzip_proxied any;` plus `immutable` `/assets/` vs. `no-cache` `index.html` without breaking `add_header`.',
+                  tone: 'static',
+                },
+                {
+                  eyebrow: 'STAGES 5–8 + GIT',
+                  title: 'Ship, Harden & TLS',
+                  description:
+                    'Commit & push to publish `-gateway` to GHCR, then add rate limits (`429`), security headers, HTTPS, and CI `nginx -t`.',
+                  tone: 'warn',
+                },
+              ],
+            },
+            {
+              kind: 'callout',
+              severity: 'info',
+              title: 'Ready to Begin Stage 3',
+              body: 'Before starting Stage 3 edits on `docker-beginner-simulation`, commit or test your `stage-5-prod-compose` branch cleanly—then move directly to **Topic 6 (Upstream Blocks & DNS Caching Trap)** or test Stage 2 mastery in [MCQ](/mcq).',
             },
           ],
         },
